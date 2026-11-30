@@ -196,7 +196,7 @@ function partyCongressPendingText(pending, ui, labels) {
 
 function partyCongressGrantOptions(vote, labels) {
   return '<option value="">No grant</option>' + (vote?.bargains || []).map(grant => {
-    const cash = Ic(grant.cash * 1e6 * JH(), KU());
+    const cash = Ic(grant.cash * 1e6 * JH(), eK());
     return '<option value="' + y(grant.label) + '"' + (grant.affordable ? "" : " disabled") + '>' +
       y((labels?.get(grant.label) || grant.label) + " · +" + grant.extraYes + " yes · " + cash + (grant.affordable ? "" : " · Unaffordable")) + '</option>';
   }).join("");
@@ -206,7 +206,7 @@ function partyCongressGrantDetail(vote, labels) {
   if (!vote?.bargain) return "Offer one faction a grant to gain votes. You pay only if the motion passes.";
   const { label, extraYes, cash } = vote.bargain;
   return (labels?.get(label) || label) + " adds " + extraYes + " yes " + (extraYes === 1 ? "vote" : "votes") + ". If adopted, the party treasury pays " +
-    Ic(cash * 1e6 * JH(), KU()) + ".";
+    Ic(cash * 1e6 * JH(), eK()) + ".";
 }
 
 function partyCongressPriorityDetail(data, priority, ui) {
@@ -690,7 +690,7 @@ function partyCongressCurrentHtml(currents, ui) {
   const numbers = new Intl.NumberFormat(pl());
   return currents.map(current => {
     const { cashM, activistsK } = current.cost || {};
-    const costs = [Number.isFinite(cashM) ? Ic(cashM * 1e6 * JH(), KU()) : "",
+    const costs = [Number.isFinite(cashM) ? Ic(cashM * 1e6 * JH(), eK()) : "",
       Number.isFinite(activistsK) ? numbers.format(Math.round(activistsK * 1000)) + " activists" : ""].filter(Boolean);
     const members = Number.isFinite(current.members) ? numbers.format(current.members) +
       (current.members === 1 ? " affiliated member" : " affiliated members") : "";
@@ -905,7 +905,7 @@ function bindPartyCongress(panel, view, party, ui) {
     const pending = currentData.pendingResize;
     if (pending && input.valueAsNumber !== pending.size) input.value = String(pending.size);
     const proposed = input.valueAsNumber;
-    const voteKey = JSON.stringify([proposed, bargain.value, state.sizeFeedback, state.ballotKey, JH(), KU()]);
+    const voteKey = JSON.stringify([proposed, bargain.value, state.sizeFeedback, state.ballotKey, JH(), eK()]);
     if (voteKey === state.sizeVoteKey) return state.sizeVote;
     const numbers = new Intl.NumberFormat(pl());
     setText(get("current-size"), numbers.format(current));
@@ -942,7 +942,7 @@ function bindPartyCongress(panel, view, party, ui) {
     setHtml(get("size-rows"), pending ? partyCongressPendingRows(currentData, state.factions || [], pending, state.factionLabels) :
       partyCongressVoteRows(sizeVote, state.factionLabels));
     setResult(get("result"), currentData.lastVote, state.sizeFeedback);
-    state.sizeVoteKey = JSON.stringify([proposed, selected, state.sizeFeedback, state.ballotKey, JH(), KU()]);
+    state.sizeVoteKey = JSON.stringify([proposed, selected, state.sizeFeedback, state.ballotKey, JH(), eK()]);
     return state.sizeVote = sizeVote;
   };
 

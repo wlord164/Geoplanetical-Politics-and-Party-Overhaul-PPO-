@@ -143,7 +143,7 @@ function gpmDomesticOutreach(sim, country, party, groups, policy, reserve, elect
     if (quote.ok && gpmDomesticCanCommit(sim, country, party, {
       cashM: quote.cost.budgetM, activistsK: quote.cost.activistsK, influence: quote.cost.influence,
     }, policy, { reserve, endDay: quote.effect.endDay })) {
-      N8t(sim, country, party.id, option.id);
+      gbt(sim, country, party.id, option.id);
       return;
     }
   }

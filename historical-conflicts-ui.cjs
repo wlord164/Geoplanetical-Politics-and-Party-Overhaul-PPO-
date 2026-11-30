@@ -540,7 +540,7 @@ function gpmCloseRegionalControlBox(ui) {
   selection.shell.remove();
 }
 
-function gpmOpenRegionalControlBox(ui, session, { region, mode, map, opener, x = ym[0], y = ym[1] }) {
+function gpmOpenRegionalControlBox(ui, session, { region, mode, map, opener, x = ym[0], y: pointerY = ym[1] }) {
   if (ui.sim !== session || !map || !region.fronts[0] || !(region.fronts[0].contested || region.fronts[0].captured)) return;
   gpmCloseRegionalControlBox(ui);
   ui.tooltip(null);
@@ -552,7 +552,7 @@ function gpmOpenRegionalControlBox(ui, session, { region, mode, map, opener, x =
   document.body.append(shell);
   const place = () => {
     const left = x + 12 + shell.offsetWidth <= window.innerWidth - 8 ? x + 12 : x - shell.offsetWidth - 12;
-    const top = y + 12 + shell.offsetHeight <= window.innerHeight - 8 ? y + 12 : y - shell.offsetHeight - 12;
+    const top = pointerY + 12 + shell.offsetHeight <= window.innerHeight - 8 ? pointerY + 12 : pointerY - shell.offsetHeight - 12;
     shell.style.left = Math.max(8, Math.min(left, window.innerWidth - shell.offsetWidth - 8)) + "px";
     shell.style.top = Math.max(8, Math.min(top, window.innerHeight - shell.offsetHeight - 8)) + "px";
   };
@@ -1239,7 +1239,7 @@ function patchHistoricalConflictsRenderer(source, replaceOnce) {
   const event = 'if(Array.isArray(r)&&!ub(this.sim,r))return;let i=TK(a,{sim:this.sim,presentation:n}),s=';
   js = replaceOnce(js, event, 'if(Array.isArray(r)&&!ub(this.sim,r))return;if(a.type==="gpm.war_entered"){gpmQueueWarAlert(this,a.payload,a.id);return}if(a.type==="gpm.war_choices_available"){const session=this.sim;void gpmSyncUprisingControl(session).then(()=>{if(session.playerKey===a.payload?.countryKey)gpmOpenHistoricalDecisions(this.ui,session)}).catch(error=>console.warn("[PPO] Could not open war decisions",error));return}let i=TK(a,{sim:this.sim,presentation:n});if((a.type==="war.player_attacked"||a.type==="war.player_attacked_news")&&this._gpmDirectBatch?.has(a.payload?.warId)){if(a.type==="war.player_attacked")this.ui.recordPassiveEvent?.(i,n);return}let s=');
   const news = "E4a=Object.freeze({\"war.ai_started\"";
-  js = replaceOnce(js, news, "E4a=Object.freeze({\"military.support_activated\":ui(\"war\",[\"supportId\",\"conflictId\",\"donorKey\",\"recipientKey\",\"shippedUnits\",\"promisedUnits\",\"shippedAmmunitionLots\",\"promisedAmmunitionLots\"],[\"donorKey\",\"recipientKey\"]),\"military.support_refused\":ui(\"war\",[\"supportId\",\"conflictId\",\"donorKey\",\"recipientKey\",\"modeId\"],[\"donorKey\",\"recipientKey\"]),\"war.ai_started\"");
+  js = replaceOnce(js, news, "E4a=Object.freeze({\"military.support_activated\":pi(\"war\",[\"supportId\",\"conflictId\",\"donorKey\",\"recipientKey\",\"shippedUnits\",\"promisedUnits\",\"shippedAmmunitionLots\",\"promisedAmmunitionLots\"],[\"donorKey\",\"recipientKey\"]),\"military.support_refused\":pi(\"war\",[\"supportId\",\"conflictId\",\"donorKey\",\"recipientKey\",\"modeId\"],[\"donorKey\",\"recipientKey\"]),\"war.ai_started\"");
   const newsHeadline = 'case"war.player_declared":return o("news.war.head",{a:a(t.playerKey),b:a(t.enemyKey)});';
   js = replaceOnce(js, newsHeadline, 'case"military.support_activated":return `${a(t.donorKey)} agreed to support ${a(t.recipientKey)}`;case"military.support_refused":return t.modeId==="offer"?`${a(t.recipientKey)} declined support from ${a(t.donorKey)}`:`${a(t.donorKey)} declined a support request from ${a(t.recipientKey)}`;' + newsHeadline);
   const refresh = '_refreshTabUnsafe(e=null){gpmRefreshRegionalMap(this);';

@@ -395,7 +395,7 @@ function partyOrganizingDetail(quote, ui) {
   };
   const contacts = quote.effects.some(effect => effect.contacts > 0)
     ? "<li>Builds Outreach contacts.</li>" : "";
-  const cash = Ic(quote.cash * 1e6 * JH(), KU());
+  const cash = Ic(quote.cash * 1e6 * JH(), eK());
   const activists = Math.round(quote.activistsK * 1e3).toLocaleString(pl());
   const costs = `${cash} · ${quote.influence} influence · ${activists} activists`;
   const discount = quote.discount ? ` · ${Math.round(quote.discount * 100)}% small-party discount` : "";

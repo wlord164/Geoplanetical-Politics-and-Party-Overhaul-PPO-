@@ -23,7 +23,7 @@ function gpmRenderForeignFunding() {
 }
 
 function gpmForeignFundingMoney(amountM) {
-  return Ic(amountM * 1e6 * JH(), KU());
+  return Ic(amountM * 1e6 * JH(), eK());
 }
 
 function gpmForeignFundingDonorName(donor) {
