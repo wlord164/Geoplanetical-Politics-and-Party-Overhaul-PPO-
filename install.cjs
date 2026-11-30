@@ -64,10 +64,10 @@ const previousStock = [{
 
 // Exact earlier PPO releases built against currentStock.
 const previousPpo = [{
-  // Geoplanetical 1.2.0 compatibility checkpoint, source 0a429ed4d28be765c9f6e3e4d890782d28e46f2d.
-  archive: "70d8d3f9487ad09ad7c897032d653d9ed804617153bb60a2289f2c140e112140",
-  executable: "61835c605fc4ef43cc13a710fe8f9c40701700952cbe93878298d5d166e3ed2a",
-  worker: "74f31461d734754b77f92fdd7087c5d1d7a718ee6eec95937bd65752e71e0d17",
+  // Geoplanetical 1.2.0 compatibility checkpoint, source 28a3f03f8403241c002c563c9dbe16dc2db279dc.
+  archive: "11f25128f177c744a7969e8d115b82429c7c6a0e012d3f76570ad19b32bb8a62",
+  executable: "c4b86b11a669d5a9b264f43f377b860413cb7b559925e45302af3a9f3d46e1c5",
+  worker: "dc0469fad66b930111030280e1fc085b27663f3c7b873965a3dae55e0ea6b350",
   renderer: "e332380bd387aca38456f4e38fcbc9a596fb64ecaa21f1149355d09f6dd1de7b",
 }];
 const backups = { archive: "backupArchive", worker: "backupWorker", executable: "backupExecutable" };
