@@ -2,16 +2,16 @@
 
 function partyAgreementContext(country) {
   if (!country?.pol) return null;
-  const institution = Qt(country);
+  const institution = gt(country);
   const government = institution?.government;
-  const power = YO(country, "confidence");
-  const chamber = I5e(country, "confidence");
+  const power = UG(country, "confidence");
+  const chamber = O6e(country, "confidence");
   if (government?.status !== "minority" || !government.leadPartyId || !chamber ||
       power?.target !== "head_of_gov" || power.holder !== `chamber:${chamber.id}` ||
       !government.confidenceOrganIds?.includes(power.holder)) return null;
   const contestId = `election:chamber:${chamber.id}`;
   const contest = institution.contests?.[contestId];
-  const holder = yt(country, power.target);
+  const holder = It(country, power.target);
   if (!holder || contest?.type !== "chamber" || contest.targetOrganId !== power.holder ||
       government.formationProcedureId !== contestId) return null;
   const seats = Object.entries(chamber.composition || {}).sort(([a], [b]) => a.localeCompare(b));
@@ -38,7 +38,7 @@ function partyAgreementStatus(country, day, agreement, context = undefined) {
   if (!agreement || !["offered", "active"].includes(agreement.status)) return agreement?.status || null;
   if (context === undefined) context = partyAgreementContext(country);
   if (!context || context.key !== agreement.scopeKey || context.government.leadPartyId !== agreement.leadId ||
-      !partyCongressEligible(Gq(country, agreement.leadId), true) ||
+      !partyCongressEligible(Uj(country, agreement.leadId), true) ||
       !partyAgreementPartners(country, context, true).some(party => party.id === agreement.supportId)) return "lapsed";
   if (day >= (agreement.status === "offered" ? agreement.offerUntilDay : agreement.untilDay)) return "expired";
   if (agreement.status === "active" && agreement.tabledDay == null && day >= agreement.billDueDay) return "missed";
@@ -59,22 +59,22 @@ function partyAgreementReview(sim, country) {
 }
 
 function partyAgreementTerms(sim, country, leadId, supportId, existing = false) {
-  const lead = Gq(country, leadId);
-  const support = Gq(country, supportId);
+  const lead = Uj(country, leadId);
+  const support = Uj(country, supportId);
   if (!partyCongressEligible(lead, existing) || !partyCongressEligible(support, existing)) return [];
   const day = sim.day || 0;
-  const candidates = Qda(sim, country, supportId, false).map(entry => ({
+  const candidates = R2a(sim, country, supportId, false).map(entry => ({
     ...entry,
-    interest: Kst(lead, entry.law, country.laws[entry.law.id], country) -
-      Kst(lead, entry.law, entry.choice.value, country),
+    interest: Pct(lead, entry.law, country.laws[entry.law.id], country) -
+      Pct(lead, entry.law, entry.choice.value, country),
     programme: partyCongressProgrammeLawBonus(support, entry.law.id, day, entry.choice.value),
-  })).filter(entry => entry.interest >= -8 && CDt(country, entry.law).ok)
+  })).filter(entry => entry.interest >= -8 && Y_t(country, entry.law).ok)
     .sort((a, b) => b.programme - a.programme || b.appeal + b.interest - (a.appeal + a.interest) ||
       a.law.id.localeCompare(b.law.id));
   const terms = [];
   for (const entry of candidates.slice(0, 8)) {
     const lawId = entry.law.id;
-    const value = pa(entry.choice.value);
+    const value = da(entry.choice.value);
     const forecast = sim.forecastBillFor(country, entry.law, value, { sponsorKind: "government", sponsorPartyId: leadId });
     if (!forecast?.fc || !forecast.procedureKind || forecast.decreed) continue;
     terms.push({ id: JSON.stringify([lawId, entry.choice.id, value]), lawId, value,
@@ -86,7 +86,7 @@ function partyAgreementTerms(sim, country, leadId, supportId, existing = false) 
 
 function partyAgreementOpenReason(sim, country, context, partyId) {
   if (!context) return "government";
-  if (!partyCongressEligible(Gq(country, partyId))) return "party";
+  if (!partyCongressEligible(Uj(country, partyId))) return "party";
   const day = sim.day || 0;
   if (day - context.government.installedDay > 90) return "window";
   const state = partyAgreementState(country);
@@ -146,7 +146,7 @@ function partyAgreementApply(sim, country, party, action, input) {
       return { ok: true, changed: true };
     }
     const term = partyAgreementTerms(sim, country, agreement.leadId, agreement.supportId, true)
-      .find(option => option.lawId === agreement.lawId && ir(option.value, agreement.value));
+      .find(option => option.lawId === agreement.lawId && tr(option.value, agreement.value));
     if (!term) return { ok: false, reason: "stale" };
     const untilDay = Math.min(day + 120, context.contest.nextDay ?? Infinity);
     if (untilDay - day < 14) return { ok: false, reason: "window" };
@@ -168,7 +168,7 @@ function partyAgreementApply(sim, country, party, action, input) {
     if (sim.playerControlsParty?.(country, party.id) && !sim.playerControlsGovernment(country)) {
       return { ok: false, reason: "government" };
     }
-    const bill = lh(sim, country, agreement.lawId, agreement.value,
+    const bill = Ph(sim, country, agreement.lawId, agreement.value,
       { sponsorKind: "government", sponsorPartyId: party.id, notify: sim.playerKey === country.key });
     return bill.ok ? { ok: true, changed: true } : bill;
   }
@@ -179,7 +179,7 @@ function partyAgreementBillTabled(sim, country, bill) {
   const agreement = partyAgreementState(country)?.current;
   if (bill.sponsorKind !== "government" || agreement?.status !== "active" ||
       agreement.tabledDay != null || agreement.leadId !== bill.sponsorPartyId ||
-      agreement.lawId !== bill.lawId || !ir(agreement.value, bill.target) ||
+      agreement.lawId !== bill.lawId || !tr(agreement.value, bill.target) ||
       partyAgreementStatus(country, sim.day, agreement) !== "active") return;
   agreement.tabledDay = sim.day;
   agreement.procedureId = bill.id;
@@ -193,7 +193,7 @@ function partyAgreementConfidenceRows(sim, country, sponsorId, rows, motion = nu
   if (active && (active.day0 < agreement.acceptedDay || active.targetOfficeId !== "head_of_gov" ||
       agreement.priorMotionIds?.includes(active.id))) return rows;
   const day = sim.day || 0;
-  const voteDay = resolving ? day : Math.max(day, active?.voteDay ?? day + eda);
+  const voteDay = resolving ? day : Math.max(day, active?.voteDay ?? day + p2a);
   if (partyAgreementStatus(country, voteDay, agreement) !== "active") return rows;
   return rows.map(row => row.id === agreement.supportId && row.seats > 0
     ? { ...row, pYes: 0, yesSeats: 0, vote: false, gpmAgreementId: agreement.id } : row);
@@ -220,7 +220,7 @@ function partyAgreementView(sim, country, partyId, includeOptions = false) {
 function partyAgreementQuery(sim) {
   const country = sim.player;
   if (!country?.pol) return null;
-  return partyAgreementView(sim, country, Lo(country), true);
+  return partyAgreementView(sim, country, Xo(country), true);
 }
 
 function partyAgreementAgenda(sim, country, partyId) {
@@ -243,7 +243,7 @@ function advancePartyAgreementsAI(sim, country, party) {
   const agreement = state?.current;
   if (agreement?.status === "offered" && agreement.targetId === party.id) {
     const compatible = partyAgreementTerms(sim, country, agreement.leadId, agreement.supportId, true)
-      .some(term => term.lawId === agreement.lawId && ir(term.value, agreement.value));
+      .some(term => term.lawId === agreement.lawId && tr(term.value, agreement.value));
     return partyAgreementApply(sim, country, party, compatible ? "accept" : "decline", { id: agreement.id });
   }
   if (agreement?.status === "active" && agreement.leadId === party.id && agreement.tabledDay == null) {
@@ -263,10 +263,10 @@ function advancePartyAgreementsAI(sim, country, party) {
 
 function registerPartyAgreements() {
   for (const action of ["offer", "accept", "decline", "withdraw", "end", "table"]) {
-    gNt("gpm.party.agreement." + action, {
+    iRt("gpm.party.agreement." + action, {
       apply(sim, country, input) {
-        if (country.key !== sim.playerKey || Lo(country) !== input.partyId) return { ok: false, reason: "party" };
-        return partyAgreementApply(sim, country, Gq(country, input.partyId), action, input);
+        if (country.key !== sim.playerKey || Xo(country) !== input.partyId) return { ok: false, reason: "party" };
+        return partyAgreementApply(sim, country, Uj(country, input.partyId), action, input);
       },
     });
   }
@@ -277,27 +277,27 @@ function patchAgreementWorker(source, replaceOnce) {
     partyAgreementReview, partyAgreementTerms, partyAgreementOpenReason, partyAgreementOptions, partyAgreementApply,
     partyAgreementBillTabled, partyAgreementConfidenceRows, partyAgreementView, partyAgreementQuery, partyAgreementAgenda,
     advancePartyAgreementsAI, registerPartyAgreements].join("\n");
-  const anchor = "function Eda(e,t,A=null){";
+  const anchor = "function M2a(e,t,A=null){";
   source = replaceOnce(source, anchor, methods + "\n" + anchor);
   source = replaceOnce(source, "registerPartyCongressSize();\n",
     "registerPartyCongressSize();\nregisterPartyAgreements();\n");
   const changes = [
-    ['function Jz(e,t){let A=Eda(e,e.approval,t),', 'function Jz(e,t,sim,motion=null,resolving=false){let A=partyAgreementConfidenceRows(sim,e,t,Eda(e,e.approval,t),motion,resolving),'],
-    ['let n=dda(e,t,A),i=Jz(t,A);', 'let n=dda(e,t,A),i=Jz(t,A,e);'],
-    ['forecast:Jz(t,A)}}}function vDt', 'forecast:Jz(t,A,e)}}}function vDt'],
-    ['fc:Jz(t,A)};return t.procedures', 'fc:Jz(t,A,e)};return t.procedures'],
-    ['let l=Jz(t,A.sponsorPartyId),c={targetOrgan:r}', 'let l=Jz(t,A.sponsorPartyId,e,A,true),c={targetOrgan:r}'],
-    ['FZr(e,t,i.id,Jz(t,i.id))', 'FZr(e,t,i.id,Jz(t,i.id,e))'],
-    ['partyConfidenceForecastFor(t,A){return Jz(t,A)}', 'partyConfidenceForecastFor(t,A){return Jz(t,A,this)}'],
-    ['function Fda(e){for(let t of e.countries.values())if(t?.procedures?.length){',
-      'function Fda(e){for(let t of e.countries.values())if(t?.gpmSupportAgreement&&partyAgreementReview(e,t),t?.procedures?.length){'],
-    ['return t.procedures.push(g),u==="government"&&(t.approval=', 'return t.procedures.push(g),partyAgreementBillTabled(e,t,g),u==="government"&&(t.approval='],
-    ['appeal:B6(v+i*b,2)', 'appeal:B6(v+i*b+6*partyCongressProgrammeLawBonus(r,p.id,e.day||0,y.value),2)'],
+    ["function jV(e,t){let A=M2a(e,e.approval,t),", "function jV(e,t,sim,motion=null,resolving=false){let A=partyAgreementConfidenceRows(sim,e,t,M2a(e,e.approval,t),motion,resolving),"],
+    ["let n=C2a(e,t,A),i=jV(t,A);", "let n=C2a(e,t,A),i=jV(t,A,e);"],
+    ["forecast:jV(t,A)}}}function U_t", "forecast:jV(t,A,e)}}}function U_t"],
+    ["fc:jV(t,A)};return t.procedures", "fc:jV(t,A,e)};return t.procedures"],
+    ["let l=jV(t,A.sponsorPartyId),c={targetOrgan:r}", "let l=jV(t,A.sponsorPartyId,e,A,true),c={targetOrgan:r}"],
+    ["Mao(e,t,i.id,jV(t,i.id))", "Mao(e,t,i.id,jV(t,i.id,e))"],
+    ["partyConfidenceForecastFor(t,A){return jV(t,A)}", "partyConfidenceForecastFor(t,A){return jV(t,A,this)}"],
+    ["function tpa(e){for(let t of e.countries.values())if(t?.procedures?.length){",
+      "function tpa(e){for(let t of e.countries.values())if(t?.gpmSupportAgreement&&partyAgreementReview(e,t),t?.procedures?.length){"],
+    ["return t.procedures.push(h),u===\"government\"&&(t.approval=", "return t.procedures.push(h),partyAgreementBillTabled(e,t,h),u===\"government\"&&(t.approval="],
+    ["appeal:x6(v+i*b,2)", "appeal:x6(v+i*b+6*partyCongressProgrammeLawBonus(r,p.id,e.day||0,y.value),2)"],
     ['let s=n.reaction.appeal*.65+n.reaction.partyFit*.25+(n.feasibility.score||0)*.1;return i.reaction.appeal*.65+i.reaction.partyFit*.25+(i.feasibility.score||0)*.1-s',
-      'let s=u=>u.reaction.appeal*.65+u.reaction.partyFit*.25+(u.feasibility.score||0)*.1+(u.promise.kind===bz ? .12*partyCongressProgrammeLawBonus(r,u.promise.subjectId,e.day||0,u.promise.target) : 0);return s(i)-s(n)'],
+      "let s=u=>u.reaction.appeal*.65+u.reaction.partyFit*.25+(u.feasibility.score||0)*.1+(u.promise.kind===hV ? .12*partyCongressProgrammeLawBonus(r,u.promise.subjectId,e.day||0,u.promise.target) : 0);return s(i)-s(n)"],
     ['score:s.reaction.appeal*.65+s.reaction.partyFit*.25+(s.feasibility?.score||0)*o',
-      'score:s.reaction.appeal*.65+s.reaction.partyFit*.25+(s.feasibility?.score||0)*o+(s.promise.kind===bz ? .12*partyCongressProgrammeLawBonus(A,s.promise.subjectId,e.day||0,s.promise.target) : 0)'],
-    ['Oot(a,A,t.params||{})', '(A==="gpm.partyAgreement"?partyAgreementQuery(a):Oot(a,A,t.params||{}))'],
+      "score:s.reaction.appeal*.65+s.reaction.partyFit*.25+(s.feasibility?.score||0)*o+(s.promise.kind===hV ? .12*partyCongressProgrammeLawBonus(A,s.promise.subjectId,e.day||0,s.promise.target) : 0)"],
+    ["Iit(a,A,t.params||{})", "(A===\"gpm.partyAgreement\"?partyAgreementQuery(a):Iit(a,A,t.params||{}))"],
     ['|| margin(b) - margin(a) || b.gain - a.gain || k(a.lawId, b.lawId));',
       '|| Number(b.programme || partyCongressProgrammeLawBonus(party,b.lawId,day,b.value))-Number(a.programme || partyCongressProgrammeLawBonus(party,a.lawId,day,a.value))\n    || margin(b) - margin(a) || b.gain - a.gain || k(a.lawId, b.lawId));'],
   ];
@@ -322,27 +322,27 @@ function partyAgreementReason(reason) {
 
 function partyAgreementPartyName(view, partyId) {
   const party = view.player?.pol?.parties?.find(item => item.id === partyId);
-  return party ? Sa(party, view.player.key) : partyId;
+  return party ? _a(party, view.player.key) : partyId;
 }
 
 function partyAgreementLawName(view, terms) {
-  const name = Gn(terms.lawId);
-  const definition = Ds(terms.lawId);
-  const value = definition ? hi(definition, terms.value, view.player) : "";
+  const name = qn(terms.lawId);
+  const definition = js(terms.lawId);
+  const value = definition ? ai(definition, terms.value, view.player) : "";
   return value ? name + " · " + value : name;
 }
 
 function partyAgreementContents(view, party, ui, data, choices, working) {
   const record = data.agreement;
-  const date = day => b(ui.gameDate(day));
+  const date = day => y(ui.gameDate(day));
   const button = (action, label, attributes = "") =>
-    `<button class="k" type="button" data-gpm-agreement="${action}" ${attributes}${working ? " disabled" : ""}>${b(label)}</button>`;
+    `<button class="k" type="button" data-gpm-agreement="${action}" ${attributes}${working ? " disabled" : ""}>${y(label)}</button>`;
   if (record && ["offered", "active"].includes(record.status)) {
     const partner = partyAgreementPartyName(view, record.supportId);
     const lead = partyAgreementPartyName(view, record.leadId);
     const law = partyAgreementLawName(view, record);
     const heading = record.status === "offered" ? "Proposed agreement" : "Active agreement";
-    const terms = `<p><b>${b(lead)}</b> will introduce ${b(law)}. <b>${b(partner)}</b> will vote against covered motions of no confidence.</p>`;
+    const terms = `<p><b>${y(lead)}</b> will introduce ${y(law)}. <b>${y(partner)}</b> will vote against covered motions of no confidence.</p>`;
     if (record.status === "offered") {
       const actions = record.targetId === party.id ? button("accept", "Accept offer") + button("decline", "Decline offer") :
         record.offererId === party.id ? button("withdraw", "Withdraw offer") : "";
@@ -363,15 +363,15 @@ function partyAgreementContents(view, party, ui, data, choices, working) {
     missed: "The deadline to introduce the bill passed.",
     ended: "A party ended the agreement.",
   };
-  const result = record && outcomes[record.status] ? `<p>${b(outcomes[record.status])}</p>` : "";
-  if (!data.canOffer) return result + `<p>${b(partyAgreementReason(data.reason))}</p>`;
+  const result = record && outcomes[record.status] ? `<p>${y(outcomes[record.status])}</p>` : "";
+  if (!data.canOffer) return result + `<p>${y(partyAgreementReason(data.reason))}</p>`;
   const rows = (choices?.options || []).map((term, index) => {
     const otherId = term.leadId === party.id ? term.supportId : term.leadId;
-    return `<li class="gpm-congress-faction"><strong>${b(partyAgreementPartyName(view, otherId))}</strong>
-      <span>${b(partyAgreementLawName(view, term))}</span><small>${term.passes ? "Bill forecast to pass" : "Bill faces opposition"}</small>
+    return `<li class="gpm-congress-faction"><strong>${y(partyAgreementPartyName(view, otherId))}</strong>
+      <span>${y(partyAgreementLawName(view, term))}</span><small>${term.passes ? "Bill forecast to pass" : "Bill faces opposition"}</small>
       ${button("offer", "Offer agreement", 'data-gpm-agreement-option="' + index + '"')}</li>`;
   }).join("");
-  const status = choices?.reason ? `<p>${b(partyAgreementReason(choices.reason))}</p>` : "";
+  const status = choices?.reason ? `<p>${y(partyAgreementReason(choices.reason))}</p>` : "";
   return result + `<p>Offer confidence support in exchange for introducing one bill. An agreement lasts up to 120 days.</p>
     ${button("refresh", choices ? "Refresh terms" : "Check available terms")}${status}
     ${rows ? `<ul class="gpm-congress-vote-rows" aria-label="Possible support agreements">${rows}</ul>` : ""}`;
@@ -431,7 +431,7 @@ function bindPartyAgreement(host, view, party, ui) {
           withdraw: "Offer withdrawn.", end: "Support agreement ended.", table: "Agreed bill introduced.",
         })[action];
       }
-      const current = await Ze(session, "gpm.partyAgreement", {});
+      const current = await Ye(session, "gpm.partyAgreement", {});
       if (!isCurrent() || current?.partyId !== party.id) return;
       state.choices = current;
       state.data = current;

@@ -6,7 +6,7 @@ const { readCatalog } = require("./historical-conflicts.cjs");
 function gpmApplyOpeningPersonIdentity(person, identityId) {
   const identity = gpmRegisterPersonData.people[identityId];
   if (!identity || !person?.alive || (person.gpmHistoricalPerson && person.gpmHistoricalPerson !== identityId)) return false;
-  Object.assign(person, ait(identity.name), { name: identity.name, gpmHistoricalPerson: identityId });
+  Object.assign(person, Jst(identity.name), { name: identity.name, gpmHistoricalPerson: identityId });
   if (identity.biography) {
     person.g = identity.biography.gender;
     person.born = identity.biography.born;
@@ -15,7 +15,7 @@ function gpmApplyOpeningPersonIdentity(person, identityId) {
 }
 
 function gpmApplyIllustratedRepresentative(person, illustration) {
-  Object.assign(person, ait(illustration.name), { name: illustration.name, g: illustration.gender });
+  Object.assign(person, Jst(illustration.name), { name: illustration.name, g: illustration.gender });
 }
 
 function gpmRestoreRegisterPortraitPeople(sim) {
@@ -34,7 +34,7 @@ function gpmRestoreRegisterPortraitPeople(sim) {
 }
 
 function gpmOpeningOfficeHolder(country, role) {
-  const office = D8(country, role);
+  const office = X8(country, role);
   const mandate = office?.mandate;
   return office?.status === "occupied" && !office.acting && mandate?.startedDay === 0 &&
     mandate.ordinal === 1 && !mandate.sourceContestId && !mandate.sourceProcedureId
@@ -44,7 +44,7 @@ function gpmOpeningOfficeHolder(country, role) {
 function gpmRegisterExecutiveOffices(country, executive) {
   const offices = new Map();
   for (const [role, identityId] of executive) {
-    const resolved = rt(country, role) || (role === "council_chair" ? bl(country) : null);
+    const resolved = nt(country, role) || (role === "council_chair" ? _l(country) : null);
     if (resolved && !offices.has(resolved)) offices.set(resolved, identityId);
   }
   return offices;
@@ -55,10 +55,10 @@ function gpmRegisterPersonSequence(person) {
 }
 
 function gpmOriginalExecutivePerson(country, person) {
-  if (person.seeded && person.name === cd.seed[country.key]?.name) return true;
-  if (person.seeded && person.role === "monarch" && person.name === cd.monarchSeed?.[country.key]?.name &&
-      person._seed === Hu(country.key + ":crown")) return true;
-  return person._seed === Hu(country.key + ":headgov:2026:" + (gpmRegisterPersonSequence(person) - 1));
+  if (person.seeded && person.name === I0.seed[country.key]?.name) return true;
+  if (person.seeded && person.role === "monarch" && person.name === I0.monarchSeed?.[country.key]?.name &&
+      person._seed === cd(country.key + ":crown")) return true;
+  return person._seed === cd(country.key + ":headgov:2026:" + (gpmRegisterPersonSequence(person) - 1));
 }
 
 function gpmMoveMisassignedDeputyChair(sim, country, deputy, replacementId, heads) {
@@ -67,7 +67,7 @@ function gpmMoveMisassignedDeputyChair(sim, country, deputy, replacementId, head
   if (!gpmRegisterPersonData.people[replacementId] || !identityId || identityId === replacementId ||
       !chair || chair.partyId !== deputy.party ||
       !heads.some(([partyId, identities]) => partyId === deputy.party && identities.includes(identityId))) return;
-  const chairActor = nIt(sim, country, chair.partyId);
+  const chairActor = vCt(sim, country, chair.partyId);
   if (!gpmApplyOpeningPersonIdentity(chairActor, identityId)) return;
   chairActor.gpmRegisterChair = chair;
   delete deputy.gpmRegisterChair;
@@ -80,9 +80,9 @@ function gpmAssignOpeningGovernment(sim, country, register, restoring) {
   const deputy = sim.people.get(country.deputyId);
   const chief = sim.people.get(country.militaryLoyalty?.chiefId);
   const validPerson = (person, role) => person?.alive && person.role === role && person.countryKey === country.key;
-  const poolSeed = (person, slot) => Hu(country.key + ":pool:" + slot + ":" + (gpmRegisterPersonSequence(person) - 1));
+  const poolSeed = (person, slot) => cd(country.key + ":pool:" + slot + ":" + (gpmRegisterPersonSequence(person) - 1));
   const initialDeputy = validPerson(deputy, "deputy") && deputy._seed === poolSeed(deputy, "deputy");
-  const initialGovernment = gpmOpeningOfficeHolder(country, bl(country)) && ln(country)?.installedDay === 0;
+  const initialGovernment = gpmOpeningOfficeHolder(country, _l(country)) && Qn(country)?.installedDay === 0;
   if (validPerson(deputy, "deputy") && (!restoring || (initialGovernment && initialDeputy))) {
     if (restoring) gpmMoveMisassignedDeputyChair(sim, country, deputy, government.deputy, heads);
     gpmApplyOpeningPersonIdentity(deputy, government.deputy);
@@ -90,7 +90,7 @@ function gpmAssignOpeningGovernment(sim, country, register, restoring) {
   for (const id of country.cabinetIds || []) {
     const minister = sim.people.get(id);
     if (!validPerson(minister, "minister")) continue;
-    const portfolio = II.indexOf(minister.office);
+    const portfolio = XI.indexOf(minister.office);
     const initialMinister = portfolio >= 0 && minister._seed === poolSeed(minister, "min" + portfolio) &&
       (sim.day === 0 || (initialDeputy &&
         gpmRegisterPersonSequence(minister) === gpmRegisterPersonSequence(deputy) + 1 + portfolio));
@@ -100,7 +100,7 @@ function gpmAssignOpeningGovernment(sim, country, register, restoring) {
   }
   if (!validPerson(chief, "chief_of_staff")) return;
   if (restoring) {
-    const initialChief = person => person._seed === qA("chief:" + country.key + ":0:" + (gpmRegisterPersonSequence(person) - 1));
+    const initialChief = person => person._seed === FA("chief:" + country.key + ":0:" + (gpmRegisterPersonSequence(person) - 1));
     if (!initialChief(chief)) return;
     for (const person of sim.people.values()) {
       if (person.countryKey === country.key && gpmRegisterPersonSequence(person) < gpmRegisterPersonSequence(chief) &&
@@ -121,7 +121,7 @@ function gpmOpeningExecutiveDisplay(sim, country, actor) {
   const target = [...offices].find(([role]) => {
     if (gpmOpeningOfficeHolder(country, role) === actor.id) return true;
     if (domestic) return false;
-    const office = D8(country, role);
+    const office = X8(country, role);
     return office?.status === "occupied" && !office.acting && office.principal?.personId === actor.id &&
       office.mandate?.startedDay === 0 && office.mandate.sourceProcedureId === "sovereign-office";
   });
@@ -177,7 +177,7 @@ function gpmAssignOpeningRegisterPeople(sim, restoring) {
       country.leaderId, country.headGovId, country.monarchId, country.regentId,
       country.deputyId, country.partyDeputyId, country.militaryLoyalty?.chiefId, ...(country.cabinetIds || []),
     ]);
-    const nativeOffices = Qt(country)?.offices || {};
+    const nativeOffices = gt(country)?.offices || {};
     for (const office of Object.values(nativeOffices)) {
       occupied.add(office.principal?.personId);
       occupied.add(office.acting?.personId);
@@ -211,7 +211,7 @@ function gpmAssignOpeningRegisterPeople(sim, restoring) {
           person = (country.partyBench?.[partyId] || []).map(id => sim.people.get(id)).find(candidate =>
             candidate?.alive && candidate.countryKey === country.key && candidate.party === partyId &&
             !occupied.has(candidate.id) && !candidate.gpmHistoricalPerson);
-          person ||= nIt(sim, country, partyId);
+          person ||= vCt(sim, country, partyId);
           if (!gpmApplyOpeningPersonIdentity(person, identityId)) continue;
           assigned.set(identityId, person);
           occupied.add(person.id);
@@ -221,7 +221,7 @@ function gpmAssignOpeningRegisterPeople(sim, restoring) {
         if (person.alive && chair.partyId === (person.party ?? null)) chair.affiliations.push({ partyId, order });
       }
       if (fictionalRepresentative) {
-        const representative = nIt(sim, country, partyId);
+        const representative = vCt(sim, country, partyId);
         if (representative) {
           const illustration = gpmRegisterPersonData.illustrations[fictionalRepresentative.illustration];
           if (illustration) gpmApplyIllustratedRepresentative(representative, illustration);
@@ -238,7 +238,7 @@ function gpmAssignOpeningRegisterPeople(sim, restoring) {
       const identity = gpmRegisterPersonData.people[identityId];
       let person = assigned.get(identityId);
       if (!person) {
-        person = ac(sim, { countryKey: country.key, name: identity.name });
+        person = Bc(sim, { countryKey: country.key, name: identity.name });
         if (!gpmApplyOpeningPersonIdentity(person, identityId)) continue;
         assigned.set(identityId, person);
       }
@@ -252,7 +252,7 @@ function gpmOpeningRegisterPartyCards(view, party) {
   if (["aggregate", "unaffiliated", "affiliation-unverified"].includes(kind)) return "";
   const bench = view.player.partyBench?.[party.id] || [];
   const render = people => people.map(person =>
-    M2(view, person, person.gpmRegisterChair?.fictionalRepresentative
+    D2(view, person, person.gpmRegisterChair?.fictionalRepresentative
       ? "Fictional party representative" : gpmOpeningRegisterRoles[person.gpmHistoricalPerson] || "")).join("");
   const benchPeople = ids => ids.map(id => view.people.get(id)).filter(Boolean);
   if (!kind) return render(benchPeople(bench.slice(0, 2)));
@@ -293,7 +293,7 @@ function gpmOpeningRegisterGovernmentCards(view) {
     person.gpmRegisterOpeningOffice && !booked.has(person.id)).map(person => {
     const { role, label } = person.gpmRegisterOpeningOffice;
     const title = label || (role === "head_of_gov" ? "Head of government" : "Head of state");
-    return M2(view, person, "Opening " + title);
+    return D2(view, person, "Opening " + title);
   }).join("");
 }
 
@@ -307,8 +307,8 @@ function gpmOpeningRepresentativeCards(view) {
   return `<section class="mcard wide" data-gpm-opening-representatives>
     <div class="gov-section-head"><h3>Opening representatives</h3></div>
     <div class="gov-members">${portraits.map(person => `<div class="k k-ghost gov-person" data-gpm-opening-representative>
-      <span class="gov-face"><img src="${b(gpmHistoricalAssetUrl(person.portrait.asset))}" alt=""></span>
-      <span class="gov-person-copy"><small>${b(person.role)}</small><b>${b(person.name)}</b></span>
+      <span class="gov-face"><img src="${y(gpmHistoricalAssetUrl(person.portrait.asset))}" alt=""></span>
+      <span class="gov-person-copy"><small>${y(person.role)}</small><b>${y(person.name)}</b></span>
     </div>`).join("")}</div></section>`;
 }
 
@@ -369,9 +369,9 @@ function gpmRenderOpeningSetupLeader(row, countryKey, organs, sovereignKey, gene
   const person = opening ? { ...generated?.portrait, ...opening } : generated.portrait;
   const role = gpmHistoricalPeople[opening?.gpmHistoricalPerson]?.role;
   row.classList.remove("hidden");
-  Y("card-leader-ic").innerHTML = Sr(person, 2026, { size: "sm" });
-  Y("card-leader-name").textContent = opening?.name || Ct(person);
-  Y("card-leader-role").textContent = role || o(`role.${generated?.roleToken || "president"}${generated?.g === "f" ? ".f" : ""}`);
+  Z("card-leader-ic").innerHTML = pme(person, 2026, { size: "sm" });
+  Z("card-leader-name").textContent = opening?.name || xt(person);
+  Z("card-leader-role").textContent = role || o(`role.${generated?.roleToken || "president"}${generated?.g === "f" ? ".f" : ""}`);
 }
 
 function openingPeopleData(data) {
@@ -413,7 +413,7 @@ function openingPeopleData(data) {
 }
 
 function patchRegisterPeopleWorker(source, replaceOnce, data) {
-  const anchor = "function nIt(e,t,A){";
+  const anchor = "function vCt(e,t,A){";
   let patched = replaceOnce(source, anchor,
     `const gpmRegisterPersonData = ${JSON.stringify(openingPeopleData(data))};\n` +
     [gpmApplyOpeningPersonIdentity, gpmApplyIllustratedRepresentative, gpmRestoreRegisterPortraitPeople,
@@ -422,24 +422,24 @@ function patchRegisterPeopleWorker(source, replaceOnce, data) {
       gpmOpeningExecutiveDisplay, gpmOpeningAliasedGovernment, gpmAssignOpeningRegisterPeople, anchor].join("\n"));
   const capture = "!r&&gpmUprising.captureStartingIdentities(g)";
   patched = replaceOnce(patched, capture, "gpmAssignOpeningRegisterPeople(g,!!r)," + capture);
-  patched = replaceOnce(patched, "nationalExecutive:nc(d),headOfGovernment:nc(u),headOfState:nc(c)",
-    "nationalExecutive:nc(gpmOpeningExecutiveDisplay(e,o,d)),headOfGovernment:nc(gpmOpeningExecutiveDisplay(e,o,u)),headOfState:nc(gpmOpeningExecutiveDisplay(e,o,c)),gpmOpeningHeadOfGovernment:gpmOpeningAliasedGovernment(e,o)");
-  patched = replaceOnce(patched, "leader:r?Object.freeze(nc(r)):null,executiveLeader:o?Object.freeze(nc(o)):null,playerControl:a",
-    "leader:r?Object.freeze(nc(gpmOpeningExecutiveDisplay(e,a,r))):null,executiveLeader:o?Object.freeze(nc(gpmOpeningExecutiveDisplay(e,a,o))):null,playerControl:a");
-  patched = replaceOnce(patched, "headOfGovernment:nc(fc(e,t,\"head_of_gov\")),headOfStateId:yt(t,\"head_of_state\"),headOfState:nc(fc(e,t,\"head_of_state\"))",
-    "headOfGovernment:nc(gpmOpeningExecutiveDisplay(e,t,fc(e,t,\"head_of_gov\"))),headOfStateId:yt(t,\"head_of_state\"),headOfState:nc(gpmOpeningExecutiveDisplay(e,t,fc(e,t,\"head_of_state\")))");
-  patched = replaceOnce(patched, "representative:nc(r),sanctionDrag:",
-    "representative:nc(gpmOpeningExecutiveDisplay(e,a,r)),sanctionDrag:");
-  patched = replaceOnce(patched, "o.headOfState=kbe(s),o.headOfGovernment=kbe(l)",
-    "o.headOfState=kbe(gpmOpeningExecutiveDisplay(e,t,s)),o.headOfGovernment=kbe(gpmOpeningExecutiveDisplay(e,t,l))");
-  patched = replaceOnce(patched, ".filter(p=>p&&(p.countryKey===t.key||p.id===n||t.dynastyId&&p.dynastyId===t.dynastyId)).map(kbe)",
-    ".filter(p=>p&&(p.countryKey===t.key||p.id===n||t.dynastyId&&p.dynastyId===t.dynastyId)).map(p=>kbe(p.countryKey===t.key&&(p.id===n||p.id===s)?gpmOpeningExecutiveDisplay(e,t,p):p))");
-  return replaceOnce(patched, "person:kbe(A),people:[...n].map(u=>kbe(e.people?.get?.(u))).filter(Boolean)",
-    "person:kbe(gpmOpeningExecutiveDisplay(e,n,A)),people:[...n].map(u=>kbe(gpmOpeningExecutiveDisplay(e,n,e.people?.get?.(u)))).filter(Boolean)");
+  patched = replaceOnce(patched, "nationalExecutive:nc(d,e.people),headOfGovernment:nc(u,e.people),headOfState:nc(c,e.people)",
+    "nationalExecutive:nc(gpmOpeningExecutiveDisplay(e,r,d),e.people),headOfGovernment:nc(gpmOpeningExecutiveDisplay(e,r,u),e.people),headOfState:nc(gpmOpeningExecutiveDisplay(e,r,c),e.people),gpmOpeningHeadOfGovernment:gpmOpeningAliasedGovernment(e,r)");
+  patched = replaceOnce(patched, "leader:r?Object.freeze(nc(r,e.people)):null,executiveLeader:o?Object.freeze(nc(o,e.people)):null,playerControl:a",
+    "leader:r?Object.freeze(nc(gpmOpeningExecutiveDisplay(e,A,r),e.people)):null,executiveLeader:o?Object.freeze(nc(gpmOpeningExecutiveDisplay(e,A,o),e.people)):null,playerControl:a");
+  patched = replaceOnce(patched, 'headOfGovernment:nc(Mc(e,t,"head_of_gov"),e.people),headOfStateId:It(t,"head_of_state"),headOfState:nc(Mc(e,t,"head_of_state"),e.people)',
+    'headOfGovernment:nc(gpmOpeningExecutiveDisplay(e,t,Mc(e,t,"head_of_gov")),e.people),headOfStateId:It(t,"head_of_state"),headOfState:nc(gpmOpeningExecutiveDisplay(e,t,Mc(e,t,"head_of_state")),e.people)');
+  patched = replaceOnce(patched, "representative:nc(r,e.people),sanctionDrag:",
+    "representative:nc(gpmOpeningExecutiveDisplay(e,A,r),e.people),sanctionDrag:");
+  patched = replaceOnce(patched, "o.headOfState=Hve(s,e.people),o.headOfGovernment=Hve(l,e.people)",
+    "o.headOfState=Hve(gpmOpeningExecutiveDisplay(e,t,s),e.people),o.headOfGovernment=Hve(gpmOpeningExecutiveDisplay(e,t,l),e.people)");
+  patched = replaceOnce(patched, ".filter(p=>p&&(p.countryKey===t.key||p.id===n||t.dynastyId&&p.dynastyId===t.dynastyId)).map(p=>Hve(p,e.people))",
+    ".filter(p=>p&&(p.countryKey===t.key||p.id===n||t.dynastyId&&p.dynastyId===t.dynastyId)).map(p=>Hve(p.countryKey===t.key&&(p.id===n||p.id===i)?gpmOpeningExecutiveDisplay(e,t,p):p,e.people))");
+  return replaceOnce(patched, "person:Hve(A,e.people),people:[...n].map(u=>Hve(e.people?.get?.(u),e.people)).filter(Boolean)",
+    "person:Hve(gpmOpeningExecutiveDisplay(e,o,A),e.people),people:[...n].map(u=>Hve(gpmOpeningExecutiveDisplay(e,o,e.people?.get?.(u)),e.people)).filter(Boolean)");
 }
 
 function patchRegisterPeopleRenderer(source, replaceOnce, data) {
-  const partyCard = 'function M2(e,t,a,n=""){';
+  const partyCard = "function D2(e,t,a,n=\"\"){";
   const previewData = openingPeopleData(data);
   const setupOffices = Object.fromEntries(Object.entries(previewData.countries).map(([key, { executive }]) =>
     [key, executive.map(([role, id]) => [role, id, previewData.people[id].name])]));
@@ -457,22 +457,22 @@ function patchRegisterPeopleRenderer(source, replaceOnce, data) {
     `${gpmOpeningSetupIdentity}\n${gpmRenderOpeningSetupLeader}\n` +
     `${gpmOpeningRegisterPartyCards}\n${gpmOpeningRegisterGovernmentCards}\n${gpmOpeningRepresentativeCards}\n${partyCard}`);
   const setupPreview = 'return Object.freeze({countryKey:String(e.key),governmentPartyId:s,parties:';
-  const setupLeader = 'let d=Y("card-leader"),p=az(e.__key,i,Bf(e.__key));p&&p.playAs?(d.classList.remove("hidden"),Y("card-leader-ic").innerHTML=Sr(p.portrait,2026,{size:"sm"}),Y("card-leader-name").textContent=Ct(p.portrait),Y("card-leader-role").textContent=o(`role.${p.roleToken}${p.g==="f"?".f":""}`)):d.classList.add("hidden")';
+  const setupLeader = "let d=Z(\"card-leader\"),p=Qz(e.__key,i,rh(e.__key));p&&p.playAs?(d.classList.remove(\"hidden\"),Z(\"card-leader-ic\").innerHTML=gr(p.portrait,2026,{size:\"sm\"}),Z(\"card-leader-name\").textContent=xt(p.portrait),Z(\"card-leader-role\").textContent=o(`role.${p.roleToken}${p.g===\"f\"?\".f\":\"\"}`)):d.classList.add(\"hidden\")";
   const withSetup = replaceOnce(replaceOnce(patched, setupPreview,
     'return Object.freeze({countryKey:String(e.key),gpmOpeningOrgans:t.constitution.organs,governmentPartyId:s,parties:'), setupLeader,
-    'gpmRenderOpeningSetupLeader(Y("card-leader"),e.__key,this._suPreview?.gpmOpeningOrgans,e.__sovereign,az(e.__key,i,Bf(e.__key)))');
-  const partyBench = 'g=(e.player.partyBench?.[i.id]||[]).slice(0,2).map(v=>e.people.get(v)).filter(Boolean).map(v=>M2(e,v,"","")).join("")';
+    "gpmRenderOpeningSetupLeader(Z(\"card-leader\"),e.__key,this._suPreview?.gpmOpeningOrgans,e.__sovereign,Qz(e.__key,i,rh(e.__key)))");
+  const partyBench = "g=(e.player.partyBench?.[i.id]||[]).slice(0,2).map(v=>e.people.get(v)).filter(Boolean).map(v=>D2(e,v,\"\",\"\")).join(\"\")";
   const withCards = replaceOnce(withSetup, partyBench, "g=gpmOpeningRegisterPartyCards(e,i)");
-  const government = '${h&&h.id!==g?M2(t,h,o("role."+gQ(a.constitution)+(h.g==="f"?".f":""))):""}';
+  const government = "${h&&h.id!==g?D2(t,h,o(\"role.\"+AJ(a.constitution)+(h.g===\"f\"?\".f\":\"\"))):\"\"}";
   let withGovernment = replaceOnce(withCards, government, government + '${gpmOpeningRegisterGovernmentCards(t)}');
-  const cabinet = '${HQe(this,t,s)}';
+  const cabinet = "${Zet(this,t,s)}";
   withGovernment = replaceOnce(withGovernment, cabinet, cabinet + '${gpmOpeningRepresentativeCards(t)}');
-  withGovernment = replaceOnce(withGovernment, 'd&&l.push(M2(t,d,a));for(let h of t.player.cabinetIds',
-    'd&&l.push(M2(t,d,gpmOpeningRegisterRoles[d.gpmHistoricalPerson]||a));for(let h of t.player.cabinetIds');
-  withGovernment = replaceOnce(withGovernment, 'y=M2(t,f,g),v=r.get(String(h))',
-    'y=M2(t,f,gpmOpeningRegisterRoles[f.gpmHistoricalPerson]||g),v=r.get(String(h))');
-  return replaceOnce(withGovernment, 'M2(t,p,o("fiche.role.chief_of_staff"),',
-    'M2(t,p,gpmOpeningRegisterRoles[p.gpmHistoricalPerson]||o("fiche.role.chief_of_staff"),');
+  withGovernment = replaceOnce(withGovernment, "d&&l.push(D2(t,d,a));for(let h of t.player.cabinetIds",
+    "d&&l.push(D2(t,d,gpmOpeningRegisterRoles[d.gpmHistoricalPerson]||a));for(let h of t.player.cabinetIds");
+  withGovernment = replaceOnce(withGovernment, "b=D2(t,f,g),v=r.get(String(h))",
+    "b=D2(t,f,gpmOpeningRegisterRoles[f.gpmHistoricalPerson]||g),v=r.get(String(h))");
+  return replaceOnce(withGovernment, "D2(t,p,o(\"fiche.role.chief_of_staff\"),",
+    "D2(t,p,gpmOpeningRegisterRoles[p.gpmHistoricalPerson]||o(\"fiche.role.chief_of_staff\"),");
 }
 
 module.exports = { patchRegisterPeopleWorker, patchRegisterPeopleRenderer };

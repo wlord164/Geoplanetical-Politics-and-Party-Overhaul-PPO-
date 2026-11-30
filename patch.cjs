@@ -39,11 +39,10 @@ const { workerFunctions: domesticForecast } = require("./party-domestic-forecast
 const { patchDomesticWorker } = require("./party-domestic-worker.cjs");
 const { patchAgreementWorker } = require("./party-agreements.cjs");
 const { patchPartyDomesticRenderer } = require("./party-domestic-ui.cjs");
-const { patchSimulationViewTimeout } = require("./simulation-view-timeout.cjs");
 
-const version = "1.1.9";
-const rendererHash = "5bf93822d46c2a59bca6dfb382bfcbaa9dfdf775af60bbb05e1f998bc753decc";
-const workerHash = "346cb7a4d21cc9d9c963c8340a621acbb85e67e80400788a206d090ae74d8bc5";
+const version = "1.2.0";
+const rendererHash = "05460a05c05ca22186bdfe33bf9bac8f6ac124f238a5d62118af867bca27d46c";
+const workerHash = "b2461e8b3dfcf97eabfb327f28cbdfd339cf4fde094ba4bf5171f9ea02ff8a0c";
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const axes = [
   { id: "econ", title: "Economy", low: "Statist", high: "Market" },
@@ -142,7 +141,7 @@ function partyIdeologyLabel(party) {
   if (Object.hasOwn(gpmPresets, id)) return gpmPresets[id].label;
   if (party?.nameDesc?.gpmOpeningKind === "aggregate") return "";
   if (party?.nameDesc?.gpmOpeningName && !party.nameDesc.gpmOpeningIdeologySource) return "Ideology unverified";
-  return estimatePartyIdeology(party?.ideology) ?? o("pol.family." + rN(party));
+  return estimatePartyIdeology(party?.ideology) ?? o("pol.family." + GN(party));
 }
 
 function partyIdeologyBadge(party) {
@@ -162,11 +161,11 @@ function partyIdeologyBadge(party) {
   const historical = party.nameDesc?.gpmHistoricalIdeology;
   const historicalEquivalent = party.nameDesc?.gpmHistoricalIdeologyEquivalent;
   const founding = historical || historicalEquivalent
-    ? (historical ? `<small>Historical ideology · ${b(historical)}</small>` : "") +
-      (historicalEquivalent ? `<small>PPO equivalent · ${b(historicalEquivalent)}</small>` : "")
-    : preset ? (label !== preset.label ? `<small>Founding preset · ${b(preset.label)}</small>` : "") +
-      (preset.program ? `<small>${b(preset.program)}</small>` : "") : "";
-  return `<span class="gpm-party-ideology"${tooltip}>${b(label)}${founding}</span>`;
+    ? (historical ? `<small>Historical ideology · ${y(historical)}</small>` : "") +
+      (historicalEquivalent ? `<small>PPO equivalent · ${y(historicalEquivalent)}</small>` : "")
+    : preset ? (label !== preset.label ? `<small>Founding preset · ${y(preset.label)}</small>` : "") +
+      (preset.program ? `<small>${y(preset.program)}</small>` : "") : "";
+  return `<span class="gpm-party-ideology"${tooltip}>${y(label)}${founding}</span>`;
 }
 
 function partyAxisScore(value) {
@@ -238,12 +237,12 @@ function partyDialog({ create, parties = [], selectedPartyId, countryKey, submit
   const save = form.querySelector('[type="submit"]');
   const target = form.elements.targetParty;
   if (target) {
-    for (const party of parties) target.add(new Option(Sa(party, countryKey), party.id));
+    for (const party of parties) target.add(new Option(_a(party, countryKey), party.id));
     target.value = selectedPartyId;
     const fillIdentity = () => {
       const party = parties.find(item => item.id === target.value);
-      nameField.value = party ? Sa(party, countryKey) : "";
-      tagField.value = party ? party.nameDesc?.gpmTag ?? _c(party, parties, countryKey) : "";
+      nameField.value = party ? _a(party, countryKey) : "";
+      tagField.value = party ? party.nameDesc?.gpmTag ?? Cc(party, parties, countryKey) : "";
       error.hidden = true;
     };
     target.addEventListener("change", fillIdentity);
@@ -376,12 +375,12 @@ function mountPartyButtons() {
   document.addEventListener("click", async event => {
     const trigger = event.target.closest?.("[data-gpm-rename]");
     if (!trigger || openingRename || document.querySelector(".gpm-party-dialog")) return;
-    const session = Ve;
+    const session = He;
     const { countryKey, partyId, campaignId, controlRevision } = session?.playerControl || {};
     if (!partyId || !countryKey) return;
     const isCurrent = () => {
       const current = session.playerControl;
-      return Ve === session && current?.partyId === partyId && current.countryKey === countryKey &&
+      return He === session && current?.partyId === partyId && current.countryKey === countryKey &&
         current.campaignId === campaignId && current.controlRevision === controlRevision;
     };
     openingRename = trigger.disabled = true;
@@ -395,7 +394,7 @@ function mountPartyButtons() {
         parties, selectedPartyId: partyId, countryKey,
         submit: async draft => {
           if (!isCurrent()) throw new Error("The active campaign or party changed.");
-          const result = await De(session, "applyPlayerAction", [{
+          const result = await Ee(session, "applyPlayerAction", [{
             verb: "gpm.party.rename", countryKey, expectedPartyId: partyId,
             expectedCampaignId: campaignId, expectedControlRevision: controlRevision,
             targetPartyId: draft.targetPartyId, rename: { name: draft.name, tag: draft.tag },
@@ -405,7 +404,7 @@ function mountPartyButtons() {
               ? "Enter a name of 1–100 characters and an optional abbreviation of up to 24 characters."
               : "The selected party could not be renamed. Close the dialog and try again.");
           }
-          if (Ve === session) Se.refreshTab?.(session);
+          if (He === session) Se.refreshTab?.(session);
         },
       });
     } catch (error) {
@@ -434,8 +433,8 @@ function validatePartyName(value) {
 function renameDomesticParty(sim, country, input) {
   const identity = validatePartyName(input.rename);
   if (!identity) return { ok: false, reason: "name" };
-  const control = Qo(sim);
-  const controlledParty = control.partyId && HS(country, control.partyId);
+  const control = Io(sim);
+  const controlledParty = control.partyId && fI(country, control.partyId);
   if (!country || country !== sim.player || country.key !== input.countryKey || control.countryKey !== country.key ||
       !controlledParty || input.expectedPartyId !== control.partyId || gpmOpeningNonparty(controlledParty) ||
       (input.expectedCampaignId !== undefined && input.expectedCampaignId !== control.campaignId) ||
@@ -444,7 +443,7 @@ function renameDomesticParty(sim, country, input) {
   }
   const targetId = input.targetPartyId === undefined ? control.partyId : input.targetPartyId;
   if (typeof targetId !== "string" || !targetId) return { ok: false, reason: "party" };
-  const party = HS(country, targetId);
+  const party = fI(country, targetId);
   if (!party || gpmOpeningNonparty(party)) return { ok: false, reason: "party" };
   const descriptor = party.nameDesc || {};
   if (descriptor.gpmName === identity.name && descriptor.gpmTag === identity.tag &&
@@ -457,7 +456,7 @@ function renameDomesticParty(sim, country, input) {
 }
 
 function registerPartyRename() {
-  gNt("gpm.party.rename", { apply: renameDomesticParty });
+  iRt("gpm.party.rename", { apply: renameDomesticParty });
 }
 
 function isCustomParty(party) {
@@ -482,17 +481,17 @@ function createStartingParty(sim, draft) {
   const supportCap = gpmFoundingSupportCap(rules);
   const seedSupport = gpmFoundingSupportSeed(politics, rules);
   if (seedSupport <= 0) throw new Error("This country has no valid starting party support");
-  const previous = KXr(politics.parties);
-  const change = OFA(politics, ideology, seedSupport, (party, parties) => {
-    SUe(party, bs(country.key), (country.hash ^ sim.rngSeed0) >>> 0, parties);
+  const previous = vro(politics.parties);
+  const change = vYA(politics, ideology, seedSupport, (party, parties) => {
+    pWe(party, Ks(country.key), (country.hash ^ sim.rngSeed0) >>> 0, parties);
     party.nameDesc = { ...party.nameDesc, gpmName: identity.name, gpmTag: identity.tag, gpmFounded: true };
     if (preset) party.nameDesc.gpmDeclaredIdeology = draft.ideologyPreset;
     if (presetMatches) party.nameDesc.gpmIdeologyPreset = draft.ideologyPreset;
   });
-  rze(country, change, previous);
-  kUe(country, change, previous);
+  qVe(country, change, previous);
+  yWe(country, change, previous);
   sim._reconcilePolity(country);
-  const party = HS(country, change.id);
+  const party = fI(country, change.id);
   if (!party) throw new Error("The new party was not registered");
   if (preset) gpmRecordPartyIdentity(party, draft.ideologyPreset);
   const hasSeats = (politics.chambers || []).some(chamber => (chamber.composition?.[party.id] || 0) > 0);
@@ -500,12 +499,12 @@ function createStartingParty(sim, draft) {
       !politics.parties.some(incumbent => incumbent.id !== party.id && incumbent.support > party.support)) {
     throw new Error("The new party did not qualify for a fair starting position");
   }
-  if (sim.people) wXA(sim, country, sim._simYear || 2026);
+  if (sim.people) hAa(sim, country, sim._simYear || 2026);
   const founding = gpmApplyCampaignFounding(sim, country, party, rules, rules);
   sim.gpmCampaignFounding = { countryKey: country.key, partyId: party.id, ...founding };
   const result = sim.switchPlayerControl({ countryKey: country.key, partyId: change.id });
   if (!result?.ok) throw new Error(`Could not lead the new party (${result?.reason || "unknown"})`);
-  const control = Qo(sim);
+  const control = Io(sim);
   if (control.controlsExecutive || control.controlsCabinet || control.heldOfficeIds.length) {
     throw new Error("The new party unexpectedly received a government office");
   }
@@ -513,7 +512,7 @@ function createStartingParty(sim, draft) {
 
 function gpmApplyEmergingPartyFounding(sim, country, change) {
   if (change.type !== "emerge") return;
-  const party = Gq(country, change.id);
+  const party = Uj(country, change.id);
   const rules = gpmCampaignRulesFor(sim);
   if (party?.organization) gpmApplyCampaignFounding(sim, country, party, rules, rules);
 }
@@ -633,35 +632,35 @@ function bindPartyProfile(host, view, party, ui) {
 
 function patchRenderer(bytes) {
   if (sha256(bytes) !== rendererHash) throw new Error(`Unsupported Geoplanetical renderer. This mod targets ${version}.`);
-  let js = patchSimulationViewTimeout(bytes.toString("utf8"), replaceOnce);
+  let js = bytes.toString("utf8");
   js = patchHistoricalOpeningTopology(js, replaceOnce, "renderer");
   // Patch display lookups, leaving country IDs, native search aliases, and save data intact.
   js = replaceOnce(js, 'const __geoWorker = typeof document ===',
     `${gpmExpectedActor}\nconst gpmOfficialCountryNames = ${JSON.stringify(officialCountryNames)};\nconst __geoWorker = typeof document ===`);
-  const countryName = 'function Yve(e){let t=Xd[tv];';
+  const countryName = "function zwe(e){let t=c0[Pv];";
   js = replaceOnce(js, countryName, `function gpmOfficialCountryName(key) {
-    return tv === "en" && Object.hasOwn(gpmOfficialCountryNames, key) ? gpmOfficialCountryNames[key] : null;
+    return Pv === "en" && Object.hasOwn(gpmOfficialCountryNames, key) ? gpmOfficialCountryNames[key] : null;
   }
-  function Yve(e){
+  function zwe(e){
     const officialName = typeof e === "string" && e.startsWith("country.") ? gpmOfficialCountryName(e.slice(8)) : null;
     if (officialName) return officialName;
-    let t=Xd[tv];`);
-  const savedCountryName = '!Object.hasOwn(a,"customName")&&a.name?a.name:u0(a.key||e.playerKey,a.name||t)';
+    let t=c0[Pv];`);
+  const savedCountryName = "!Object.hasOwn(a,\"customName\")&&a.name?a.name:v0(a.key||e.playerKey,a.name||t)";
   js = replaceOnce(js, savedCountryName,
-    '!Object.hasOwn(a,"customName")&&a.name&&!(gpmOfficialCountryName(a.key||e.playerKey)&&DE(a.key||e.playerKey).includes(a.name))?a.name:u0(a.key||e.playerKey,a.name||t)');
-  const refreshCountryNames = 'function VM(e,t=null){!e||!e.features||(CNt(t),ZDe(e))}';
+    "!Object.hasOwn(a,\"customName\")&&a.name&&!(gpmOfficialCountryName(a.key||e.playerKey)&&vN(a.key||e.playerKey).includes(a.name))?a.name:v0(a.key||e.playerKey,a.name||t)");
+  const refreshCountryNames = "function xP(e,t=null){!e||!e.features||(GBt(t),ABe(e))}";
   js = replaceOnce(js, refreshCountryNames, `${refreshCountryNames}
   function gpmProjectCommittedCountryNames(bridge) {
     const shell = bridge.source?.readView?.(j.SHELL);
     if (!shell?.ready || !bridge.world?.features || bridge._gpmCountryNameShell === shell) return;
     bridge._gpmCountryNameShell = shell;
-    const changed = new Set(h9.keys());
+    const changed = new Set(F9.keys());
     for (const country of shell.countries) {
-      if ((country.customName || "") === (h9.get(country.key) || "")) changed.delete(country.key);
+      if ((country.customName || "") === (F9.get(country.key) || "")) changed.delete(country.key);
       else changed.add(country.key);
     }
     if (!changed.size) return;
-    VM(bridge.world, bridge.source);
+    xP(bridge.world, bridge.source);
     bridge.globe?.invalidateNationLabels?.([...changed]);
   }
   function gpmNationIdentityRow(session, hud, flags) {
@@ -672,17 +671,17 @@ function patchRenderer(bytes) {
     'n&&r.size&&this.onTerritoryProjected?.([...r])}gpmProjectCommittedCountryNames(this);return t}applyTerritoryChange(t){');
   js = replaceOnce(js, '_heroHtml(e,t,a,n){let r=this._fsDraftFlag()',
     '_heroHtml(e,t,a,n){const identity=gpmNationIdentityRow(e,t,n);let r=this._fsDraftFlag()');
-  js = replaceOnce(js, 's=!!n.customName,l=u0(t.key,t.name),', 's=!!identity.customName,l=u0(identity.key,identity.name),');
-  js = replaceOnce(js, '<span class="nid-name">${Bi(j(n,t.key))}</span>', '<span class="nid-name">${Bi(j(identity,identity.key))}</span>');
-  js = replaceOnce(js, 'function Sa(e,t=e?.countryKey){', 'function Sa(e,t=e?.countryKey){if(e?.nameDesc?.gpmName)return e.nameDesc.gpmName;');
-  js = replaceOnce(js, 's=r.nameDesc?.customTag||(i?XS(`${i}:${r.id}`)?.tag:null);s&&n.add(s)', 's=r.nameDesc?.customTag||(r.nameDesc?.gpmName?r.nameDesc.gpmTag:i?XS(`${i}:${r.id}`)?.tag:null);s&&n.add(s)');
-  js = replaceOnce(js, 'c=r.nameDesc?.customTag||s?.tag||pNt(l,n);n.add(c)', 'c=r.nameDesc?.customTag||(r.nameDesc?.gpmName?r.nameDesc.gpmTag:s?.tag)||pNt(l,n);n.add(c)');
-  const button = '<div class="mp-vd-name">${b(a?Sa(a):s)}</div>';
+  js = replaceOnce(js, "s=!!n.customName,l=v0(t.key,t.name),", "s=!!identity.customName,l=v0(identity.key,identity.name),");
+  js = replaceOnce(js, "<span class=\"nid-name\">${Ui(j(n,t.key))}</span>", "<span class=\"nid-name\">${Ui(j(identity,identity.key))}</span>");
+  js = replaceOnce(js, "function _a(e,t=e?.countryKey){", "function _a(e,t=e?.countryKey){if(e?.nameDesc?.gpmName)return e.nameDesc.gpmName;");
+  js = replaceOnce(js, "s=r.nameDesc?.customTag||(i?Mk(`${i}:${r.id}`)?.tag:null);s&&n.add(s)", "s=r.nameDesc?.customTag||(r.nameDesc?.gpmName?r.nameDesc.gpmTag:i?Mk(`${i}:${r.id}`)?.tag:null);s&&n.add(s)");
+  js = replaceOnce(js, "c=r.nameDesc?.customTag||s?.tag||xBt(l,n);n.add(c)", "c=r.nameDesc?.customTag||(r.nameDesc?.gpmName?r.nameDesc.gpmTag:s?.tag)||xBt(l,n);n.add(c)");
+  const button = "<div class=\"mp-vd-name\">${y(a?_a(a):s)}</div>";
   js = replaceOnce(js, button, button + '${a?`<button type="button" class="k" data-gpm-rename>Rename Party</button><div class="gpm-my-ideology">${partyIdeologyBadge(a)}</div>`:""}');
-  js = replaceOnce(js, '<span>${o("pol.family."+rN(i))}</span>', '${partyIdeologyBadge(i)}');
-  js = replaceOnce(js, '<div class="pa-axis" data-tip="${b(k)}"><div><span>${o(`political.ideology.${v}.neg`)}</span>', '<div class="pa-axis" data-tip="${b(k)}"><div><span>${o(`political.ideology.${v}.neg`)}</span><b class="gpm-axis-score">${partyAxisScore(i.ideology?.[v])}</b>');
-  js = replaceOnce(js, 'h=d?"pol.family."+rN(d):"",f="pol.role."+(u.role==="partner"?"coalition":u.role),g=[u.id===n?"myparty.hero.titleParty":h,f].filter(k=>Qe(k)).map(k=>o(k))', 'h=d?partyIdeologyLabel(d):"",f="pol.role."+(u.role==="partner"?"coalition":u.role),g=[u.id===n?o("myparty.hero.titleParty"):h,Qe(f)?o(f):""].filter(Boolean)');
-  const startButton = 'ct("btn-start").addEventListener("click",()=>';
+  js = replaceOnce(js, "<span>${o(\"pol.family.\"+GN(i))}</span>", '${partyIdeologyBadge(i)}');
+  js = replaceOnce(js, "<div class=\"pa-axis\" data-tip=\"${y(k)}\"><div><span>${o(`political.ideology.${v}.neg`)}</span>", "<div class=\"pa-axis\" data-tip=\"${y(k)}\"><div><span>${o(`political.ideology.${v}.neg`)}</span><b class=\"gpm-axis-score\">${partyAxisScore(i.ideology?.[v])}</b>");
+  js = replaceOnce(js, "h=d?\"pol.family.\"+GN(d):\"\",f=\"pol.role.\"+(u.role===\"partner\"?\"coalition\":u.role),g=[u.id===n?\"myparty.hero.titleParty\":h,f].filter(k=>Ze(k)).map(k=>o(k))", "h=d?partyIdeologyLabel(d):\"\",f=\"pol.role.\"+(u.role===\"partner\"?\"coalition\":u.role),g=[u.id===n?o(\"myparty.hero.titleParty\"):h,Ze(f)?o(f):\"\"].filter(Boolean)");
+  const startButton = "lt(\"btn-start\").addEventListener(\"click\",()=>";
   const rendererPresets = Object.fromEntries(Object.entries(presets).map(([id, { label, values, program, foundingChoice }]) =>
     [id, { label, values, program, foundingChoice }]));
   js = replaceOnce(js, startButton, [
@@ -706,30 +705,30 @@ function patchRenderer(bytes) {
   ].join("\n"));
   const partyCard = '${this._mpVerdictHtml(t,d,p,m)}</div>';
   js = replaceOnce(js, partyCard, partyCard + '\n      ${renderPartyProfile(t,p,this)}\n      <div class="wide mp-reading" data-mp-reading="gpm-organizing">${renderPartyOrganizing(t,this)}</div>');
-  js = replaceOnce(js, 'this._mpWire(e,t),sge(this,e.querySelector("[data-mp-customization]"),c,d,t),EQ(this,e,t)',
-    'this._mpWire(e,t),bindPartyProfile(e,t,p,this),bindPartyOrganizing(e,t,this),sge(this,e.querySelector("[data-mp-customization]"),c,d,t),EQ(this,e,t)');
-  js = replaceOnce(js, '"data-bill-line","data-party-activity","data-mp-auto-fundraise","data-mp-parl-laws","data-mp-propose","data-mp-customize"].find(y=>a?.hasAttribute(y))', '"data-bill-line","data-party-activity","data-mp-auto-fundraise","data-mp-parl-laws","data-mp-propose","data-mp-customize","data-gpm-congress-size","data-gpm-congress-bargain","data-gpm-congress-priority","data-gpm-congress-vote","data-gpm-congress-priority-vote","data-gpm-profile-focus"].find(y=>a?.hasAttribute(y))');
+  js = replaceOnce(js, "this._mpWire(e,t),X3e(this,e.querySelector(\"[data-mp-customization]\"),c,d,t),GJ(this,e,t)",
+    "this._mpWire(e,t),bindPartyProfile(e,t,p,this),bindPartyOrganizing(e,t,this),X3e(this,e.querySelector(\"[data-mp-customization]\"),c,d,t),GJ(this,e,t)");
+  js = replaceOnce(js, "\"data-bill-line\",\"data-party-activity\",\"data-mp-auto-fundraise\",\"data-mp-parl-laws\",\"data-mp-propose\",\"data-mp-customize\"].find(b=>a?.hasAttribute(b))", "\"data-bill-line\",\"data-party-activity\",\"data-mp-auto-fundraise\",\"data-mp-parl-laws\",\"data-mp-propose\",\"data-mp-customize\",\"data-gpm-congress-size\",\"data-gpm-congress-bargain\",\"data-gpm-congress-priority\",\"data-gpm-congress-vote\",\"data-gpm-congress-priority-vote\",\"data-gpm-profile-focus\"].find(b=>a?.hasAttribute(b))");
   const refresh = 'this._mpRefreshReading(t,"identity",this._mpVerdictHtml(e,a,c,r))';
   // Stock 1.1.9 already rebinds customization immediately after refreshing the identity.
   js = replaceOnce(js, refresh, `${refresh},this._mpRefreshReading(t,"gpm-support",renderPartySupportBase(e,this)),this._mpRefreshReading(t,"gpm-organizing",renderPartyOrganizing(e,this)),bindPartyProfile(t,e,c,this),bindPartyOrganizing(t,e,this)`);
-  js = replaceOnce(js, 'Aut(DR,null,"new",!1,e,void 0,a)', 'Aut(DR,null,"new",!1,{...e,partyModRules:gpmCampaignRulesForStart(),...gpmNewParty?{partyModCreate:gpmNewParty}:{}},void 0,a)');
+  js = replaceOnce(js, "Opt(uR,null,\"new\",!1,e,void 0,a)", "Opt(uR,null,\"new\",!1,{...e,partyModRules:gpmCampaignRulesForStart(),...gpmNewParty?{partyModCreate:gpmNewParty}:{}},void 0,a)");
   js = replaceOnce(js, 'playerControl:{partyId:a.partyId}', 'playerControl:{partyId:a.partyId,partyModRules:a.partyModRules,...a.partyModCreate?{partyModCreate:a.partyModCreate}:{}}');
   js = replaceOnce(js, '_bPolElectorat(e,t){', '_bPolElectorat(e,t){bindElectorateWidth(e);');
-  js = replaceOnce(js, 'let S=w.top||[],k=Math.max(0,1-S.reduce((L,O)=>L+O.v,0))', 'let S=w.votes||w.top||[],k=w.votes?0:Math.max(0,1-S.reduce((L,O)=>L+O.v,0))');
-  js = replaceOnce(js, 'S.map(L=>{let O=Math.round(L.v*100);', 'S.map(L=>{let O=L.v*100;');
-  js = replaceOnce(js, '${b(i(L.id))} \\xB7 ${F(O)}', '${b(i(L.id))} \\xB7 ${F(O,!1,2)}');
-  js = replaceOnce(js, 'this._chipById(n,L.id,{win:O===0})}<b class="num">${F(Math.round(L.v*100))}', 'this._chipById(n,L.id,{win:O===0})}<b class="num">${F(L.v*100,!1,2)}');
+  js = replaceOnce(js, "let w=S.top||[],k=Math.max(0,1-w.reduce((D,O)=>D+O.v,0))", "let w=S.votes||S.top||[],k=S.votes?0:Math.max(0,1-w.reduce((D,O)=>D+O.v,0))");
+  js = replaceOnce(js, "w.map(D=>{let O=Math.round(D.v*100);", "w.map(D=>{let O=D.v*100;");
+  js = replaceOnce(js, "${y(i(D.id))} \\xB7 ${F(O)}", "${y(i(D.id))} \\xB7 ${F(O,!1,2)}");
+  js = replaceOnce(js, "this._chipById(n,D.id,{win:O===0})}<b class=\"num\">${F(Math.round(D.v*100))}", "this._chipById(n,D.id,{win:O===0})}<y class=\"num\">${F(D.v*100,!1,2)}");
   js = patchLawLabels(js, replaceOnce);
-  js = replaceOnce(js, 'yg("publicFacilityPlannerActive","closePublicFacilityPlanner")',
-    'yg("publicFacilityPlannerActive","closePublicFacilityPlanner"),yg("gpmRegionalActive","closeGpmRegionalMap")');
-  js = replaceOnce(js, 'if(an!=="game")return;if(Se.warRoomActive)', 'if(an!=="game")return;if(gpmRegionalGlobeClick(Se,t))return;if(Se.warRoomActive)');
-  js = replaceOnce(js, 'Me.onBodyChange=a=>{HB(a),bi.setActiveBody(a)',
-    'Me.onBodyChange=a=>{if(a!=="earth")gpmCloseRegionalMap(Se);HB(a),bi.setActiveBody(a)');
+  js = replaceOnce(js, "Bg(\"publicFacilityPlannerActive\",\"closePublicFacilityPlanner\")",
+    "Bg(\"publicFacilityPlannerActive\",\"closePublicFacilityPlanner\"),Bg(\"gpmRegionalActive\",\"closeGpmRegionalMap\")");
+  js = replaceOnce(js, "if(Qa!==\"game\")return;if(Se.warRoomActive)", "if(Qa!==\"game\")return;if(gpmRegionalGlobeClick(Se,t))return;if(Se.warRoomActive)");
+  js = replaceOnce(js, "ke.onBodyChange=a=>{Fq(a),ki.setActiveBody(a)",
+    "ke.onBodyChange=a=>{if(a!==\"earth\")gpmCloseRegionalMap(Se);Fq(a),ki.setActiveBody(a)");
   js = replaceOnce(js, '_refreshTabUnsafe(e=null){', '_refreshTabUnsafe(e=null){gpmRefreshRegionalMap(this);');
   js = replaceOnce(js, 'showScreen(e){for(let t of document.querySelectorAll(".screen"))',
     'showScreen(e){if(e!=="game")gpmCloseRegionalMap(this);for(let t of document.querySelectorAll(".screen"))');
   js = replaceOnce(js, '${this._mpAdvRulerHtml(n)}',
-    '${this._mpAdvRulerHtml(n)}<small data-gpm-spending-preview style="white-space:pre-line">${b(gpmCampaignSpendingText(n,this))}</small>');
+    "${this._mpAdvRulerHtml(n)}<small data-gpm-spending-preview style=\"white-space:pre-line\">${y(gpmCampaignSpendingText(n,this))}</small>");
   js = replaceOnce(js, 'r("[data-mp-log]",this._mpLogHtml(n.campaign));let d=',
     'r("[data-mp-log]",this._mpLogHtml(n.campaign)),r("[data-gpm-spending-preview]",gpmCampaignSpendingText(u,this));let d=');
   js = replaceOnce(js, 'p.contestId&&a.party?.campaignPreviews?.[p.contestId]||a.party?.actionPreviews?.campaign',
@@ -755,18 +754,18 @@ function patchWorker(bytes) {
   js = replaceOnce(js, 't.name!==void 0&&(e.nameDesc.customName=t.name),t.tag!==void 0&&(e.nameDesc.customTag=t.tag)',
     't.name!==void 0&&(e.nameDesc.customName=t.name,typeof e.nameDesc.gpmName==="string"&&(e.nameDesc.gpmName=t.name)),t.tag!==void 0&&(e.nameDesc.customTag=t.tag,typeof e.nameDesc.gpmName==="string"&&(e.nameDesc.gpmTag=t.tag))');
   js = patchHistoricalOpeningTopology(js, replaceOnce, "worker");
-  js = replaceOnce(js, "function Zzt(){",
-    readFileSync(join(__dirname, "historical-province-climate.js"), "utf8") + "\nfunction Zzt(){");
-  js = replaceOnce(js, "GbA(g,y.climate,y.provinces,M)",
-    "GbA(g,y.climate,gpmHistoricalClimateProvinceMap(g.world,y.provinces),M)");
+  js = replaceOnce(js, "function MZt(){",
+    readFileSync(join(__dirname, "historical-province-climate.js"), "utf8") + "\nfunction MZt(){");
+  js = replaceOnce(js, "JwA(g,y.climate,y.provinces,M)",
+    "JwA(g,y.climate,gpmHistoricalClimateProvinceMap(g.world,y.provinces),M)");
   js = replaceOnce(js, 'throw new Error("natural-hazards:world-missing");let t=new Set',
-    'throw new Error("natural-hazards:world-missing");gpmHistoricalProvinceHazards(e.world,H4t);let t=new Set');
-  js = replaceOnce(js, "function SkA(e){let t={};",
+    "throw new Error(\"natural-hazards:world-missing\");gpmHistoricalProvinceHazards(e.world,Q5t);let t=new Set");
+  js = replaceOnce(js, "function aKA(e){let t={};",
     readFileSync(join(__dirname, "historical-province-transport.js"), "utf8") +
-    "\nfunction SkA(e){gpmHistoricalProvinceTransport(e.world,Wae);let t={};");
-  js = replaceOnce(js, "function wkA(e,t,A=null){let a=vkA(t);iOe(a);",
-    "function wkA(e,t,A=null){let a=vkA(t);iOe(a);gpmHistoricalProvinceTransport(e.world,Wae,a.byProvince);");
-  const startSimulation = 'async function Pjt(e,t,A=[]){';
+    "\nfunction aKA(e){gpmHistoricalProvinceTransport(e.world,Yre);let t={};");
+  js = replaceOnce(js, "function oKA(e,t,A=null){let a=AKA(t);eFe(a);",
+    "function oKA(e,t,A=null){let a=AKA(t);eFe(a);gpmHistoricalProvinceTransport(e.world,Yre,a.byProvince);");
+  const startSimulation = 'async function aJt(e,t,A=[],{seatId:a=ru}={}){';
   js = replaceOnce(js, startSimulation, [
     ...campaignRules.declarations, ...campaignFounding, ...domesticForecast,
     "const gpmAxes = " + JSON.stringify(axes) + ";",
@@ -790,93 +789,94 @@ function patchWorker(bytes) {
     "registerPartyCongressCharter();",
     startSimulation,
   ].join("\n"));
-  js = replaceOnce(js, 'yield"domestic.weekly"),t.has(ea.WEEKLY_POLITICS)', 'yield"domestic.weekly"),we("advancePartyModDay",()=>advancePartyModDay(e)),t.has(ea.WEEKLY_POLITICS)');
+  js = replaceOnce(js, "yield\"domestic.weekly\"),t.has(oa.WEEKLY_POLITICS)", "yield\"domestic.weekly\"),Pe(\"advancePartyModDay\",()=>advancePartyModDay(e)),t.has(oa.WEEKLY_POLITICS)");
   js = replaceOnce(js, 'organization:t.organization?structuredClone(t.organization):null,campaigns:',
     'organization:partyOrganizationForMerger(t),funding:t.gpmForeignFunding?structuredClone(t.gpmForeignFunding):null,domestic:t.gpmDomestic?.membership?{membership:structuredClone(t.gpmDomestic.membership)}:null,currents:t.gpmCongressCurrents?structuredClone(t.gpmCongressCurrents):null,campaigns:');
-  js = replaceOnce(js, 'rze(t,o,i),kUe(t,o,i),',
-    'rze(t,o,i),kUe(t,o,i),gpmTransferPartyLifecycle(e,t,o,i),');
+  js = replaceOnce(js, "qVe(t,o,i),yWe(t,o,i),",
+    "qVe(t,o,i),yWe(t,o,i),gpmTransferPartyLifecycle(e,t,o,i),");
   js = replaceOnce(js, 'b.pol.parties=(n.pol.parties||[]).map(P=>({...JSON.parse(JSON.stringify(P)),campaigns:{},parliament:{lastProposalDay:null,lastConfidenceDay:null}}))',
     'b.pol.parties=(n.pol.parties||[]).map(P=>gpmPartyForCountryBirth(P,typeof t.gpmUprisingFounderId==="string"?null:y))');
-  js = replaceOnce(js, 'e.people&&sIt(e,b),v&&(v.__bornIdentity=FR(Y$e(b,v))),b}function i0o',
-    'e.people&&sIt(e,b),v&&(v.__bornIdentity=FR(Y$e(b,v))),gpmCommitCountryBirthParties(n,b,t.gpmUprisingFounderId,y),b}function i0o');
+  js = replaceOnce(js, "e.people&&ICt(e,b),v&&(v.__bornIdentity=vD(Dtt(b,v))),b}function _Bo",
+    "e.people&&ICt(e,b),v&&(v.__bornIdentity=vD(Dtt(b,v))),gpmCommitCountryBirthParties(n,b,t.gpmUprisingFounderId,y),b}function _Bo");
   // Preserve existing balances and exact refunds in base currency units.
-  js = replaceOnce(js, 'A.treasuryM=rq(yT(A.treasuryM||0,0,1e4))', 'A.treasuryM=rq(yT(A.treasuryM||0,0,1e4),6)');
-  js = replaceOnce(js, 'Xu=1e3,Eye=1e4,Hna=10', 'Xu=1e6,Eye=1e4,Hna=10');
-  js = replaceOnce(js, 'var jna=1e8/1e3,xYr=jna/Xu', 'var jna=Xu,xYr=jna/Xu');
-  js = replaceOnce(js, 'o.organization.treasuryM=Oq(o.organization.treasuryM-r.cost.budgetM)', 'o.organization.treasuryM=partyForeignFundingTreasury(o,rq(o.organization.treasuryM-r.cost.budgetM,6))');
-  js = replaceOnce(js, 'o.treasuryM=Iz(se(D3(o.treasuryM),D3(n)))', 'o.treasuryM=partyForeignFundingTreasury(o,Iz(se(D3(o.treasuryM),D3(n))))');
-  js = replaceOnce(js, 'n.treasuryM=Iz(se(D3(n.treasuryM),D3(i)))', 'n.treasuryM=partyForeignFundingTreasury(K0(t,a),Iz(se(D3(n.treasuryM),D3(i))))');
-  js = replaceOnce(js, 'l.organization.treasuryM=B/Xu,c.organization.treasuryM=p/Xu',
-    'l.organization.treasuryM=partyForeignFundingTreasury(l,B/Xu),c.organization.treasuryM=p/Xu');
-  js = replaceOnce(js, 'o.treasuryM=c/Xu,', 'o.treasuryM=partyForeignFundingTreasury(K0(e,t.parent),c/Xu),');
-  js = replaceOnce(js, 'b*=_8t(h,E.id)', 'b*=_8t(h,E.id)*partyOrganizingWeight(h,E.id)');
-  js = replaceOnce(js, 'function v1a(e,t,A){return TUe(e.parties,[{share:1,', 'function v1a(e,t,A){return TUe(e.parties,[{id:t.id,share:1,');
+  js = replaceOnce(js, "A.treasuryM=nj(QN(A.treasuryM||0,0,1e4))", "A.treasuryM=nj(QN(A.treasuryM||0,0,1e4),6)");
+  js = replaceOnce(js, "md=1e3,M5e=1e4,p0a=10", "md=1e6,M5e=1e4,p0a=10");
+  js = replaceOnce(js, "var f0a=1e8/1e3,bZr=f0a/md", "var f0a=md,bZr=f0a/md");
+  js = replaceOnce(js, "o.organization.treasuryM=Fj(o.organization.treasuryM-r.cost.budgetM)", 'o.organization.treasuryM=partyForeignFundingTreasury(o,rq(o.organization.treasuryM-r.cost.budgetM,6))');
+  js = replaceOnce(js, "o.treasuryM=SV(le(X3(o.treasuryM),X3(n)))", "o.treasuryM=partyForeignFundingTreasury(o,SV(le(X3(o.treasuryM),X3(n))))");
+  js = replaceOnce(js, "n.treasuryM=SV(le(X3(n.treasuryM),X3(i)))", "n.treasuryM=partyForeignFundingTreasury(J0(t,a),SV(le(X3(n.treasuryM),X3(i))))");
+  js = replaceOnce(js, "l.organization.treasuryM=B/md,c.organization.treasuryM=p/md",
+    "l.organization.treasuryM=partyForeignFundingTreasury(l,B/md),c.organization.treasuryM=p/md");
+  js = replaceOnce(js, "o.treasuryM=c/md,", "o.treasuryM=partyForeignFundingTreasury(J0(e,t.parent),c/md),");
+  js = replaceOnce(js, "b*=Qbt(h,E.id)", "b*=Qbt(h,E.id)*partyOrganizingWeight(h,E.id)");
+  js = replaceOnce(js, "function Opa(e,t,A){return CWe(e.parties,[{share:1,", "function Opa(e,t,A){return CWe(e.parties,[{id:t.id,share:1,");
   // Build the controlled party's private summaries before publishing the public roster.
-  js = replaceOnce(js, 'function RTo({querySim:e,country:t,partyId:A}){',
-    'function RTo({querySim:e,country:t,partyId:A},gpmElectorate,gpmFunding,gpmPlan,gpmFactionData){');
-  js = replaceOnce(js, 'function Uja(e){let t=e?.player;', 'function Uja(e){let gpmElectorate,t=e?.player;');
+  js = replaceOnce(js, "function hLo({querySim:e,country:t,partyId:A}){",
+    "function hLo({querySim:e,country:t,partyId:A},gpmElectorate,gpmFunding,gpmPlan,gpmFactionData){");
+  js = replaceOnce(js, "function iXa(e){let t=e?.player;", "function iXa(e){let gpmElectorate,t=e?.player;");
   js = replaceOnce(js, 'devShowIds:!!e._devShowIds,player:o,people:c,dynasties:u,',
-    'devShowIds:!!e._devShowIds,player:{...o,...vt(e,t)},people:c,dynasties:u,');
-  js = replaceOnce(js, 'electorate:qa(r._electorateBreakdown(o)),electoral:', 'electorate:(gpmElectorate=qa(r._electorateBreakdown(o))),electoral:');
-  js = replaceOnce(js, 'party:RTo(a)}}var DTo',
-    'party:RTo(a,gpmElectorate,partyForeignFundingView(e,t,a.partyId),{...gpmDomesticView(e,t,a.partyId),agenda:gpmDomesticAgenda(e,t,a.partyId),recentResult:gpmPartyElectionRecapView(t,a.partyId)},gpmFactionCongressData(e,t,a.partyId))}}var DTo');
-  js = replaceOnce(js, 'outreach:mFA(e,t,A),negotiations:Rda(e,t,A)',
+    "devShowIds:!!e._devShowIds,player:{...o,...wt(e,t)},people:c,dynasties:u,");
+  js = replaceOnce(js, "electorate:$a(r._electorateBreakdown(o)),electoral:", "electorate:(gpmElectorate=$a(r._electorateBreakdown(o))),electoral:");
+  js = replaceOnce(js, "party:hLo(a)}}var yLo",
+    "party:hLo(a,gpmElectorate,partyForeignFundingView(e,t,a.partyId),{...gpmDomesticView(e,t,a.partyId),agenda:gpmDomesticAgenda(e,t,a.partyId),recentResult:gpmPartyElectionRecapView(t,a.partyId)},gpmFactionCongressData(e,t,a.partyId))}}var yLo");
+  js = replaceOnce(js, "outreach:AYA(e,t,A),negotiations:q2a(e,t,A)",
     'outreach:mFA(e,t,A),organizing:partyOrganizingView(e,t,A),campaignPlan:gpmPlan,congress:gpmFactionData,' +
     'regionalCampaign:partyRegionalCampaignView(e,t,A),agreement:partyAgreementView(e,t,A),foreignFunding:gpmFunding,' +
     'supportBase:partySupportBaseView(e,t,A,gpmElectorate),negotiations:Rda(e,t,A)');
-  js = replaceOnce(js, 'function ZDt(e,t,A){', `${isCustomParty}\n${gpmApplyEmergingPartyFounding}\nfunction ZDt(e,t,A){`);
-  js = replaceOnce(js, 'o=OFA(A,B,E*.55,c)', 'o=OFA(A,B,gpmFoundingSupportSeed(A,gpmCampaignRulesFor(e)),c)');
-  js = replaceOnce(js, 'e._reconcilePolity(t),ZDt(e,t,o)',
-    'e._reconcilePolity(t),gpmApplyEmergingPartyFounding(e,t,o),ZDt(e,t,o)');
-  js = replaceOnce(js, 'if((p.support||0)<.06&&(Q.support||0)<.06&&_1(p.ideology,Q.ideology)<.35)', 'if(!isCustomParty(p)&&!isCustomParty(Q)&&(p.support||0)<.06&&(Q.support||0)<.06&&_1(p.ideology,Q.ideology)<.35)');
+  js = replaceOnce(js, "function QKt(e,t,A){", `${isCustomParty}\n${gpmApplyEmergingPartyFounding}
+function QKt(e,t,A){`);
+  js = replaceOnce(js, "o=vYA(A,B,E*.55,c)", "o=vYA(A,B,gpmFoundingSupportSeed(A,gpmCampaignRulesFor(e)),c)");
+  js = replaceOnce(js, "e._reconcilePolity(t),QKt(e,t,o)",
+    "e._reconcilePolity(t),gpmApplyEmergingPartyFounding(e,t,o),QKt(e,t,o)");
+  js = replaceOnce(js, "if((p.support||0)<.06&&(Q.support||0)<.06&&q1(p.ideology,Q.ideology)<.35)", "if(!isCustomParty(p)&&!isCustomParty(Q)&&(p.support||0)<.06&&(Q.support||0)<.06&&q1(p.ideology,Q.ideology)<.35)");
   js = replaceOnce(js, 'let E=n.find(B=>(B._starve||0)>=24);', 'let E=n.find(B=>!isCustomParty(B)&&(B._starve||0)>=24);');
-  js = replaceOnce(js, 'this.sim=g,gwe(M=>be(g,{domain:"economy.finance",code:"finance-ledger.entries-off-grid",repair:"entries_settled_on_grid",context:M})),t.profileWorldTrade===!0',
-    'this.sim=g,r?retirePartyCongresses(g):t.playerControl?.partyModCreate&&createStartingParty(g,t.playerControl.partyModCreate),gwe(M=>be(g,{domain:"economy.finance",code:"finance-ledger.entries-off-grid",repair:"entries_settled_on_grid",context:M})),t.profileWorldTrade===!0');
-  js = replaceOnce(js, 'comp:e.nameDesc.comp||null,...e.nameDesc.customName?{customName:e.nameDesc.customName}:{},...e.nameDesc.customTag?{customTag:e.nameDesc.customTag}:{}}:null}function Aza', 'comp:e.nameDesc.comp||null,gpmName:e.nameDesc.gpmName||null,gpmTag:e.nameDesc.gpmTag||null,gpmIdeologyPreset:e.nameDesc.gpmIdeologyPreset||null,gpmDeclaredIdeology:e.nameDesc.gpmDeclaredIdeology||null,gpmHistoricalIdeology:e.nameDesc.gpmHistoricalIdeology||null,gpmHistoricalIdeologyEquivalent:e.nameDesc.gpmHistoricalIdeologyEquivalent||null,...e.nameDesc.customName?{customName:e.nameDesc.customName}:{},...e.nameDesc.customTag?{customTag:e.nameDesc.customTag}:{}}:null}function Aza');
+  js = replaceOnce(js, "this.sim=g,LCe(M=>Ie(g,{domain:\"economy.finance\",code:\"finance-ledger.entries-off-grid\",repair:\"entries_settled_on_grid\",context:M})),t.profileWorldTrade===!0",
+    "this.sim=g,r?retirePartyCongresses(g):t.playerControl?.partyModCreate&&createStartingParty(g,t.playerControl.partyModCreate),LCe(M=>Ie(g,{domain:\"economy.finance\",code:\"finance-ledger.entries-off-grid\",repair:\"entries_settled_on_grid\",context:M})),t.profileWorldTrade===!0");
+  js = replaceOnce(js, "comp:e.nameDesc.comp||null,...e.nameDesc.customName?{customName:e.nameDesc.customName}:{},...e.nameDesc.customTag?{customTag:e.nameDesc.customTag}:{}}:null}function bXa", "comp:e.nameDesc.comp||null,gpmName:e.nameDesc.gpmName||null,gpmTag:e.nameDesc.gpmTag||null,gpmIdeologyPreset:e.nameDesc.gpmIdeologyPreset||null,gpmDeclaredIdeology:e.nameDesc.gpmDeclaredIdeology||null,gpmHistoricalIdeology:e.nameDesc.gpmHistoricalIdeology||null,gpmHistoricalIdeologyEquivalent:e.nameDesc.gpmHistoricalIdeologyEquivalent||null,...e.nameDesc.customName?{customName:e.nameDesc.customName}:{},...e.nameDesc.customTag?{customTag:e.nameDesc.customTag}:{}}:null}function bXa");
   js = replaceOnce(js, 'top:u.slice(0,3).map(([B,p])=>({id:B,v:p}))', 'top:u.slice(0,3).map(([B,p])=>({id:B,v:p})),votes:u.map(([B,p])=>({id:B,v:p}))');
   js = patchLawVoteSnapshots(js, replaceOnce);
   js = replaceOnce(js, 'id:a.__provId,name:a.__name||"",pop:a.__pop||0,lean:a.__lean}));return{regions:A,partyPerf:',
     'id:a.__provId,key:a.__provKey,name:a.__name||"",pop:a.__pop||0,lean:a.__lean}));return{regions:A,day:e.day||0,partyPerf:');
-  js = replaceOnce(js, 'function OUe(e,t,A=null){', 'function OUe(e,t,A=null,gpmApplyRegions=true){');
-  js = replaceOnce(js, 'return{id:d.id,name:d.name||"",pop:d.pop||0,shares:PFA',
-    'return{id:d.id,key:d.key,name:d.name||"",pop:d.pop||0,shares:PFA');
+  js = replaceOnce(js, "function PWe(e,t,A=null){", "function PWe(e,t,A=null,gpmApplyRegions=true){");
+  js = replaceOnce(js, "return{id:d.id,name:d.name||\"\",pop:d.pop||0,shares:BYA",
+    "return{id:d.id,key:d.key,name:d.name||\"\",pop:d.pop||0,shares:BYA");
   js = replaceOnce(js, 'if(E>0)for(let Q in d.shares)d.shares[Q]/=E;let B=null,p=-1;',
     'if(E>0)for(let Q in d.shares)d.shares[Q]/=E;if(gpmApplyRegions)d.shares=partyRegionalShares(e,d.shares,d.key,t.day);let B=null,p=-1;');
-  js = replaceOnce(js, 'function $qe(e,t){let A=t.pol;if(!A)return;', 'function $qe(e,t){let A=t.pol;if(!A)return;gpmBindCampaignPolity(e,A);');
+  js = replaceOnce(js, "function Nze(e,t){let A=t.pol;if(!A)return;", "function Nze(e,t){let A=t.pol;if(!A)return;gpmBindCampaignPolity(e,A);");
   js = replaceOnce(js, 'countries.set(n.key,n);let l=[],c=(f,g,h)=>',
     'countries.set(n.key,n);gpmBindCampaignPolity(e,n.pol);let l=[],c=(f,g,h)=>');
   // Regional seat rules use the adjusted local shares. National rules use their population-weighted change.
-  js = replaceOnce(js, 'function vO(e,t,A=null){let a=A?.kind||null', 'function vO(e,t,A=null,gpmForecast=null){let a=A?.kind||null');
-  js = replaceOnce(js, 'u=c&&l.score||0,d=kPt(s,u,FYr(e,t,s,c?l:null));',
-    'u=gpmForecast?.partyId===s.id?gpmForecast.score:c&&l.score||0,d=kPt(gpmForecast?.base?{...s,support:gpmForecast.base[s.id]??s.support}:s,u,gpmForecast?.promiseEffect?.(s,c?l:null)??FYr(e,t,s,c?l:null));');
+  js = replaceOnce(js, "function fG(e,t,A=null){let a=A?.kind||null", "function fG(e,t,A=null,gpmForecast=null){let a=A?.kind||null");
+  js = replaceOnce(js, "u=c&&l.score||0,d=XRt(s,u,PZr(e,t,s,c?l:null));",
+    "u=gpmForecast?.partyId===s.id?gpmForecast.score:c&&l.score||0,d=XRt(gpmForecast?.base?{...s,support:gpmForecast.base[s.id]??s.support}:s,u,gpmForecast?.promiseEffect?.(s,c?l:null)??PZr(e,t,s,c?l:null));");
   // Native energy promise previews read the same infrastructure totals for each party.
-  js = replaceOnce(js, "function bpe(e){let t=new Map,A=(a,r)=>",
-    "function bpe(e){const gpmPreview=gpmPromisePreviewInfrastructure?.get(e);if(gpmPreview?.plantSites)return gpmPreview.plantSites;let t=new Map,A=(a,r)=>");
+  js = replaceOnce(js, "function WQe(e){let t=new Map,A=(a,r)=>",
+    "function WQe(e){const gpmPreview=gpmPromisePreviewInfrastructure?.get(e);if(gpmPreview?.plantSites)return gpmPreview.plantSites;let t=new Map,A=(a,r)=>");
   js = replaceOnce(js, "A(a.provKey,a.src).pendingGW+=Math.max(0,a.gw||0));return t}",
     "A(a.provKey,a.src).pendingGW+=Math.max(0,a.gw||0));if(gpmPreview)gpmPreview.plantSites=t;return t}");
-  js = replaceOnce(js, "function p8r(e,t){let A=e.finance",
-    "function p8r(e,t){const gpmCommitments=gpmPromisePreviewInfrastructure?.get(e)?.commitments;" +
+  js = replaceOnce(js, "function tIr(e,t){let A=e.finance",
+    "function tIr(e,t){const gpmCommitments=gpmPromisePreviewInfrastructure?.get(e)?.commitments;" +
     "if(gpmCommitments?.has(t))return gpmCommitments.get(t);let A=e.finance");
-  js = replaceOnce(js, "return{committedMonthlyBn:J(r),payableBn:a.get(A)||0}}",
-    'const gpmResult={committedMonthlyBn:J(r),payableBn:a.get(A)||0};' +
+  js = replaceOnce(js, "return{committedMonthlyBn:Z(r),payableBn:a.get(A)||0}}",
+    'const gpmResult={committedMonthlyBn:Z(r),payableBn:a.get(A)||0};' +
     'if(gpmCommitments&&t&&typeof t==="object")gpmCommitments.set(t,gpmResult);return gpmResult}');
-  js = replaceOnce(js, 'let s=OI(t,n,e.day||0,r.contestId||null);return pye(e,t,A,s,r)',
-    'let s=OI(t,n,e.day||0,r.contestId||null);return partyCampaignSpendPreview(e,t,A,s,r)');
-  js = replaceOnce(js, 'if(i.transfer)return ykr(i,t,A,{rulingId:a,rig:DUe(e,r),polity:o,electoralMap:n});let s={},l=0;',
-    'if(i.transfer)return ykr(i,t,A,{rulingId:a,rig:DUe(e,r),polity:o,electoralMap:n});if(o&&["direct","equal-per-state","delegated"].includes(e.selectMode||"direct"))t=partyRegionalNationalShares(o,n,t);let s={},l=0;');
-  js = replaceOnce(js, 'let w=IFA(b,v,e.apportionment);for(let I in w)',
-    'let w=IFA(b,v,e.apportionment);if(i?.gpmDistrictSeats)i.gpmDistrictSeats.set(S.id,{total:v,seats:w});for(let I in w)');
-  js = replaceOnce(js, 'u=m=>{let f=q8t(l,m),g={};',
-    'u=m=>{i?.gpmDistrictSeats?.clear();let f=q8t(l,m),g={};');
-  js = replaceOnce(js, 'reportOrder:[]},I=a.parties.filter(te=>g[te.id]!=null).map(te=>({id:te.id,votes:Math.max(0,h[te.id]||0)}))',
-    'reportOrder:[]},gpmNational=partyRegionalNationalShares(a,VO(e,t),h),I=a.parties.filter(te=>g[te.id]!=null).map(te=>({id:te.id,votes:Math.max(0,gpmNational[te.id]||0)}))');
-  js = replaceOnce(js, 'c=Qye(e,t,l,n),u={day:n,electionDay:a.nextDay,kind:r,contestId:o,values:c}',
-    'c=Qye(e,t,partyRegionalNationalShares(t.pol,VO(e,t),l),n),u={day:n,electionDay:a.nextDay,kind:r,contestId:o,values:c}');
-  js = replaceOnce(js, 'Oot(a,A,t.params||{})',
-    '(A==="gpm.foreignFunding"?partyForeignFundingDirectory(a,t.params||{}):A==="gpm.partyLawShortlist"?partyLawShortlist(a):Oot(a,A,t.params||{}))');
+  js = replaceOnce(js, "let s=uw(t,n,e.day||0,r.contestId||null);return k5e(e,t,A,s,r)",
+    "let s=uw(t,n,e.day||0,r.contestId||null);return partyCampaignSpendPreview(e,t,A,s,r)");
+  js = replaceOnce(js, "if(i.transfer)return sTr(i,t,A,{rulingId:a,rig:vWe(e,r),polity:o,electoralMap:n});let s={},l=0;",
+    "if(i.transfer)return sTr(i,t,A,{rulingId:a,rig:vWe(e,r),polity:o,electoralMap:n});if(o&&[\"direct\",\"equal-per-state\",\"delegated\"].includes(e.selectMode||\"direct\"))t=partyRegionalNationalShares(o,n,t);let s={},l=0;");
+  js = replaceOnce(js, "let w=cYA(b,v,e.apportionment);for(let I in w)",
+    "let w=cYA(b,v,e.apportionment);if(i?.gpmDistrictSeats)i.gpmDistrictSeats.set(S.id,{total:v,seats:w});for(let I in w)");
+  js = replaceOnce(js, "u=m=>{let f=Mbt(l,m),g={};",
+    "u=m=>{i?.gpmDistrictSeats?.clear();let f=Mbt(l,m),g={};");
+  js = replaceOnce(js, "reportOrder:[]},I=a.parties.filter(ae=>g[ae.id]!=null).map(ae=>({id:ae.id,votes:Math.max(0,h[ae.id]||0)}))",
+    "reportOrder:[]},gpmNational=partyRegionalNationalShares(a,YG(e,t),h),I=a.parties.filter(ae=>g[ae.id]!=null).map(ae=>({id:ae.id,votes:Math.max(0,gpmNational[ae.id]||0)}))");
+  js = replaceOnce(js, "c=R5e(e,t,l,n),u={day:n,electionDay:a.nextDay,kind:r,contestId:o,values:c}",
+    "c=R5e(e,t,partyRegionalNationalShares(t.pol,YG(e,t),l),n),u={day:n,electionDay:a.nextDay,kind:r,contestId:o,values:c}");
+  js = replaceOnce(js, "Iit(a,A,t.params||{})",
+    "(A===\"gpm.foreignFunding\"?partyForeignFundingDirectory(a,t.params||{}):A===\"gpm.partyLawShortlist\"?partyLawShortlist(a):Iit(a,A,t.params||{}))");
   // Publish summaries while keeping private party state on the worker.
-  js = replaceOnce(js, 'o.pol.parties=Gja(t.pol);',
-    'o.pol.parties=Gja(t.pol).map(({gpmForeignFunding,gpmDomestic,gpmFactionPolitics,gpmCharter,...party})=>party);');
+  js = replaceOnce(js, "o.pol.parties=oXa(t.pol);",
+    "o.pol.parties=oXa(t.pol).map(({gpmForeignFunding,gpmDomestic,gpmFactionPolitics,gpmCharter,...party})=>party);");
   const { patchHistoricalConflictsWorker } = require("./historical-conflicts.cjs");
   const { patchHistoricalNameWorker } = require("./historical-identities.cjs");
   let historical = replaceOnce(patchHistoricalConflictsWorker(patchUprisingWorker(js, replaceOnce), replaceOnce),
@@ -893,25 +893,23 @@ function patchWorker(bytes) {
   let worker = patchHistoricalNameWorker(patchSudanReunificationWorker(historical, replaceOnce), replaceOnce);
   worker = patchDomesticWorker(worker, replaceOnce);
   worker = patchAgreementWorker(worker, replaceOnce);
-  worker = replaceOnce(worker, ',situation:urt(e,A),space:e.space?Q_o(e,A.key):null,pressures:p_o(e,A),technology:',
-    ',situation:urt(e,A),gpmDomesticAgenda:gpmDomesticAgenda(e,A,Lo(A)),space:e.space?Q_o(e,A.key):null,pressures:p_o(e,A),technology:');
+  worker = replaceOnce(worker, ",situation:Xot(e,A),space:e.space?oFo(e,A.key):null,pressures:rFo(e,A),technology:",
+    ",situation:Xot(e,A),gpmDomesticAgenda:gpmDomesticAgenda(e,A,Xo(A)),space:e.space?oFo(e,A.key):null,pressures:rFo(e,A),technology:");
   worker = replaceOnce(worker, 'e._onLegislative(t,i,E,f,d,h)?.electionResolved===!0?e._politicalCampaigns.delete(u):i.composition=E',
     '(()=>{const recap=gpmPartyElectionRecap(e,t,i,B,E,d,s);if(e._onLegislative(t,i,E,f,d,h)?.electionResolved===!0){e._politicalCampaigns.delete(u);gpmStorePartyElectionRecap(t,recap)}else i.composition=E})()');
   worker = replaceOnce(worker, '({gpmUprisingPreparations,gpmForeignFunding,...A})',
     '({gpmUprisingPreparations,gpmForeignFunding,gpmDomestic,gpmFactionPolitics,gpmCharter,...A})');
   worker = patchFactionPeopleWorker(worker, replaceOnce);
   worker = patchFactionDevelopmentWorker(worker, replaceOnce);
-  worker = replaceOnce(worker, 'G5e(this,this.player),A.changed&&(Nze(this),y$e(this))',
-    'G5e(this,this.player),gpmFactionSeparatePartyLeader(this,this.player,Gq(this.player,Lo(this.player))),A.changed&&(Nze(this),y$e(this))');
+  worker = replaceOnce(worker, 'X6e(this,q(this)),A.changed&&(IJe(this),ltt(this))',
+    'X6e(this,q(this)),gpmFactionSeparatePartyLeader(this,q(this),Uj(q(this),Xo(q(this)))),A.changed&&(IJe(this),ltt(this))');
   worker = require("./party-radicalization.cjs").patchPoliticalCrisisWorker(worker, replaceOnce);
   worker = replaceOnce(worker, 'const __geoWorker = typeof document ===',
     `${gpmActionMatchesActor}\nconst __geoWorker = typeof document ===`);
-  const playerActionActor = 'let l=Qo(e);return Ke(e,e.player,{...i,speakerId:l.representativeId,partyId:l.partyId,roleId:l.parliamentaryRole})';
-  // The host stamps the currently controlled actor, so validate the captured actor first.
+  const playerActionActor = 'let u=Io(e);return Te(e,r,{...l,speakerId:u.representativeId,partyId:u.partyId,roleId:u.parliamentaryRole})';
+  // Validate the captured actor before the host stamps the current seat and role.
   worker = replaceOnce(worker, playerActionActor,
-    `let l=Qo(e);
-    if(!gpmActionMatchesActor(i,l))return{ok:false,reason:"stale_actor",message:"Player control changed. Refresh this view and try again."};
-    return Ke(e,e.player,{...i,speakerId:l.representativeId,partyId:l.partyId,roleId:l.parliamentaryRole})`);
+    'let u=Io(e);if(!gpmActionMatchesActor(l,u))return{ok:false,reason:"stale_actor",message:"Player control changed. Refresh this view and try again."};return Te(e,r,{...l,speakerId:u.representativeId,partyId:u.partyId,roleId:u.parliamentaryRole})');
   worker = patchOpeningRegisterWorker(worker, replaceOnce);
   worker = patchRegisterPeopleWorker(worker, replaceOnce, openingRegister);
   return Buffer.from(require("./frontline-worker.cjs").patchFrontlineWorker(worker, replaceOnce));
@@ -939,7 +937,7 @@ function partyOrganizationForMerger(party) {
   const organization = structuredClone(party.organization);
   const reservedForOrganizing = [...(party.gpmOrganizing?.projects || []), ...(party.gpmRegional?.projects || [])]
     .reduce((sum, project) => sum + project.activistsK, 0);
-  organization.activistsK = Oq(Math.min(1e5, organization.activistsK + reservedForOrganizing));
+  organization.activistsK = Fj(Math.min(1e5, organization.activistsK + reservedForOrganizing));
   const returnedFactionEscrow = (party.gpmFactionPolitics?.offers || []).reduce((cash, offer) =>
     offer.status === "accepted" ? cash + offer.cashM : cash, 0);
   if (returnedFactionEscrow) organization.treasuryM = gpmDomesticMoney(organization.treasuryM + returnedFactionEscrow);
@@ -948,12 +946,12 @@ function partyOrganizationForMerger(party) {
 
 function gpmTransferPartyLifecycle(sim, country, event, snapshots) {
   if (event.type === "split") {
-    const parent = K0(country, event.parent);
-    const child = K0(country, event.child);
+    const parent = J0(country, event.parent);
+    const child = J0(country, event.child);
     if (parent && child) gpmDomesticMoveMembers(parent, child, .25);
   }
   if (!event.gone || !event.into) return;
-  const survivor = K0(country, event.into);
+  const survivor = J0(country, event.into);
   if (!survivor?.organization) return;
   const old = snapshots.get(event.gone);
   partyForeignFundingMerge(sim, country, survivor, event.gone, old?.funding);
@@ -975,10 +973,10 @@ function gpmPartyForCountryBirth(party, share) {
   if (copy.outreach) copy.outreach.project = null;
 
   if (copy.organization && share !== null) {
-    const treasury = NI(copy.organization.treasuryM);
+    const treasury = cw(copy.organization.treasuryM);
     const reserved = partyForeignFundingGrants(party.gpmForeignFunding)
-      .reduce((sum, grant) => sum + NI(grant.unspentM), 0);
-    copy.organization.treasuryM = Math.floor(Math.max(0, treasury - reserved) * share) / Xu;
+      .reduce((sum, grant) => sum + cw(grant.unspentM), 0);
+    copy.organization.treasuryM = Math.floor(Math.max(0, treasury - reserved) * share) / md;
     const activists = Math.round((copy.organization.activistsK || 0) * 1000);
     copy.organization.activistsK = Math.floor(activists * share) / 1000;
   }
@@ -989,12 +987,12 @@ function gpmCommitCountryBirthParties(parent, child, founderId, share) {
   if (typeof founderId === "string") return;
   for (const copy of child.pol?.parties || []) {
     if (!copy.organization) continue;
-    const previous = K0(parent, copy.id);
+    const previous = J0(parent, copy.id);
     const organization = previous?.organization;
     if (!organization) continue;
     gpmDomesticMoveMembers(previous, copy, share);
-    organization.treasuryM = (NI(organization.treasuryM) - NI(copy.organization.treasuryM)) / Xu;
-    organization.activistsK = Oq(organization.activistsK - copy.organization.activistsK);
+    organization.treasuryM = (cw(organization.treasuryM) - cw(copy.organization.treasuryM)) / md;
+    organization.activistsK = Fj(organization.activistsK - copy.organization.activistsK);
   }
 }
 

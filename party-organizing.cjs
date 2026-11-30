@@ -75,8 +75,8 @@ function partyMovementDemandFit(party, movement, group) {
   return 1;
 }
 
-function partyOrganizingQuote(sim, country, partyId, kind, targetId, groupList = PUe(country)) {
-  const party = Gq(country, partyId);
+function partyOrganizingQuote(sim, country, partyId, kind, targetId, groupList = hWe(country)) {
+  const party = Uj(country, partyId);
   const record = party?.gpmOrganizing;
   if (!party?.organization || party.legal === false || gpmOpeningNonparty(party)) {
     return { ok: false, reason: "party" };
@@ -94,10 +94,10 @@ function partyOrganizingQuote(sim, country, partyId, kind, targetId, groupList =
   const terms = gpmOrganizingTerms;
   const discount = meeting ? terms.meetingDiscount *
     partyOrganizingTaper(party, terms.fullDiscountAt, terms.noDiscountAt) : 0;
-  const regularCash = Oq(meeting ? .02 + .12 * totalShare : .012 + .025 * totalShare);
-  const regularActivists = Oq(meeting ? .15 + 1.4 * totalShare : .2 + .9 * totalShare);
+  const regularCash = Fj(meeting ? .02 + .12 * totalShare : .012 + .025 * totalShare);
+  const regularActivists = Fj(meeting ? .15 + 1.4 * totalShare : .2 + .9 * totalShare);
   const cash = Math.round(regularCash * (1 - discount) * 1e6) / 1e6;
-  const activistsK = Oq(regularActivists * (1 - discount));
+  const activistsK = Fj(regularActivists * (1 - discount));
   const influence = meeting ? 2 : 4;
   const previous = record?.lastAction;
   const lastBlocMeeting = record?.lastMeetingByBloc?.[targetId] ??
@@ -143,14 +143,14 @@ function partyOrganizingQuote(sim, country, partyId, kind, targetId, groupList =
 function applyPartyOrganizing(sim, country, partyId, kind, targetId) {
   const quote = partyOrganizingQuote(sim, country, partyId, kind, targetId);
   if (!quote.ok) return quote;
-  const party = Gq(country, partyId);
+  const party = Uj(country, partyId);
   const day = sim.day || 0;
   const record = party.gpmOrganizing ||= { version: 2, groups: {}, day, backed: [], projects: [], lastMeetingByBloc: {} };
   decayPartyOrganizing(party, day, gpmCampaignRulesFor(sim));
   party.organization.treasuryM = partyForeignFundingTreasury(party,
     Math.round((party.organization.treasuryM - quote.cash) * 1e6) / 1e6);
-  party.organization.influence = Oq(party.organization.influence - quote.influence);
-  party.organization.activistsK = Oq(party.organization.activistsK - quote.activistsK);
+  party.organization.influence = Fj(party.organization.influence - quote.influence);
+  party.organization.activistsK = Fj(party.organization.activistsK - quote.activistsK);
   record.projects.push({ kind, targetId, startDay: day, endDay: quote.endDay, workedThrough: day,
     activistsK: quote.activistsK, domesticMembership: true,
     ...(kind === "movement" ? { participation: quote.participation, groupShare: quote.groupShare, fullTurnout: quote.fullTurnout } : {}),
@@ -178,7 +178,7 @@ function partyOrganizingMovementRate(country, project, movement, groups) {
 
 function creditPartyOrganizingContacts(sim, country, party, effect, amount, day) {
   party.outreach ??= { networks: {}, project: null, lastDay: day, lastStartedDay: null };
-  O8t(sim, country, party);
+  hbt(sim, country, party);
   const strength = party.outreach.networks[effect.id] || 0;
   const gain = Math.max(0, Math.min(effect.contactCap - strength, amount));
   if (gain > 0) party.outreach.networks[effect.id] = strength + gain;
@@ -194,12 +194,12 @@ function advancePartyOrganizing(sim, country, party, groups = null) {
     decayPartyOrganizing(party, day, rules);
     return;
   }
-  const existingGroups = groups || new Map(PUe(country).map(group => [group.id, group]));
+  const existingGroups = groups || new Map(hWe(country).map(group => [group.id, group]));
   const finalize = (project, finishedDay, reason = null) => {
     record.projects = record.projects.filter(item => item !== project);
     const available = party.organization.activistsK;
-    party.organization.activistsK = Oq(Math.min(1e5, available + project.activistsK));
-    const returned = Oq(party.organization.activistsK - available);
+    party.organization.activistsK = Fj(Math.min(1e5, available + project.activistsK));
+    const returned = Fj(party.organization.activistsK - available);
     gpmDomesticReceipt(sim, country, party, "activists-returned", { activistsK: returned, details: project.kind });
     if (project.domesticMembership && !reason && project.effects.some(effect => effect.earned > 0 || effect.contactsEarned > 0)) {
       gpmDomesticEarnMembers(sim, country, party, project.kind, project.activistsK, finishedDay);
@@ -256,14 +256,14 @@ function advancePartyOrganizing(sim, country, party, groups = null) {
 
 function registerPartyOrganizing() {
   for (const [verb, kind] of [["gpm.party.meeting", "meeting"], ["gpm.party.backMovement", "movement"]]) {
-    gNt(verb, {
+    iRt(verb, {
       validate(sim, country, input) {
-        if (country.key !== sim.playerKey || Lo(country) !== input.partyId) return { ok: false, reason: "party" };
+        if (country.key !== sim.playerKey || Xo(country) !== input.partyId) return { ok: false, reason: "party" };
         const quote = partyOrganizingQuote(sim, country, input.partyId, kind, input.targetId);
         return quote.ok ? true : quote;
       },
       apply(sim, country, input) {
-        if (country.key !== sim.playerKey || Lo(country) !== input.partyId) return { ok: false, reason: "party" };
+        if (country.key !== sim.playerKey || Xo(country) !== input.partyId) return { ok: false, reason: "party" };
         return applyPartyOrganizing(sim, country, input.partyId, kind, input.targetId);
       },
     });
@@ -273,11 +273,11 @@ function registerPartyOrganizing() {
 function partyOrganizingForecast(sim, country, party, quote, through = quote.endDay + 14, context = null) {
   const blocs = context?.blocs ?? sim._voterBlocs?.(country);
   if (!blocs?.length || !quote.effects?.length || through <= sim.day) return null;
-  const groups = context?.groups ?? new Map(PUe(country).map(group => [group.id, group]));
-  const governor = fc(sim, country, "head_of_gov");
-  const charisma = governor ? eV(1 + (governor.traits.charisma - .5) * .3 +
+  const groups = context?.groups ?? new Map(hWe(country).map(group => [group.id, group]));
+  const governor = Mc(sim, country, "head_of_gov");
+  const charisma = governor ? ZV(1 + (governor.traits.charisma - .5) * .3 +
     (governor.traits.notoriety || 0) * .12, .5, 1.7) : 1;
-  const options = { blocs, salience: country.pol.salience, charisma, growthGainPct: ULr(sim, country) };
+  const options = { blocs, salience: country.pol.salience, charisma, growthGainPct: czr(sim, country) };
   // Project with the shared earnings and native weekly support functions in a private simulation clock.
   const clock = { day: sim.day, gpmCampaignRules: gpmCampaignRulesFor(sim), playerKey: null, gpmDomesticForecast: true };
   const copy = member => ({
@@ -306,13 +306,13 @@ function partyOrganizingForecast(sim, country, party, quote, through = quote.end
     if (tick % 7) continue;
     for (const member of baseline.parties) {
       advancePartyOrganizing(clock, country, member, groups);
-      O8t(clock, country, member);
+      hbt(clock, country, member);
     }
-    O8t(clock, country, withProject);
+    hbt(clock, country, withProject);
     alternate = baseline.parties.map((member, index) => index === partyIndex
       ? { ...withProject, support: withSupport } : { ...member, support: alternate[index].support });
-    j8t(baseline, {}, 7, options);
-    j8t({ ...baseline, parties: alternate }, {}, 7, options);
+    Pbt(baseline, {}, 7, options);
+    Pbt({ ...baseline, parties: alternate }, {}, 7, options);
     withSupport = alternate[partyIndex].support;
   }
   const before = Object.fromEntries(baseline.parties.map(member => [member.id, member.support]));
@@ -321,9 +321,9 @@ function partyOrganizingForecast(sim, country, party, quote, through = quote.end
 }
 
 function partyOrganizingView(sim, country, partyId) {
-  const party = Gq(country, partyId);
+  const party = Uj(country, partyId);
   if (!party) return null;
-  const groups = PUe(country);
+  const groups = hWe(country);
   const context = { blocs: sim._voterBlocs?.(country), groups: new Map(groups.map(group => [group.id, group])) };
   const preview = (kind, targetId) => {
     const quote = partyOrganizingQuote(sim, country, partyId, kind, targetId, groups);
@@ -359,8 +359,8 @@ function partyOrganizingDetail(quote, ui) {
   };
   const contacts = quote.effects.some(effect => effect.contacts > 0)
     ? "<li>Builds Outreach contacts.</li>" : "";
-  const cash = wc(quote.cash * 1e6 * UU(), KU());
-  const activists = Math.round(quote.activistsK * 1e3).toLocaleString(il());
+  const cash = Ic(quote.cash * 1e6 * JH(), KU());
+  const activists = Math.round(quote.activistsK * 1e3).toLocaleString(pl());
   const costs = `${cash} · ${quote.influence} influence · ${activists} activists`;
   const discount = quote.discount ? ` · ${Math.round(quote.discount * 100)}% small-party discount` : "";
   const projection = quote.forecast
@@ -368,13 +368,13 @@ function partyOrganizingDetail(quote, ui) {
   const gains = quote.effects.map(effect => {
     const headroom = Math.max(0, .5 - effect.present);
     const points = (Math.min(effect.increase, headroom) * 100).toFixed(1);
-    return `<li>${b(wr(effect.id))} · +${b(points)} points of voting weight</li>`;
+    return `<li>${y(Pr(effect.id))} · +${y(points)} points of voting weight</li>`;
   }).join("");
   return `
-    ${reasons[quote.reason] ? `<small><strong>${b(reasons[quote.reason])}</strong></small>` : ""}
-    <small>${b(costs + discount)}</small>
-    <small>${b(`Finishes ${ui.gameDate(quote.endDay)} if started today (${quote.durationDays} days)`)}</small>
-    ${projection ? `<small>${b(projection)}</small>` : ""}
+    ${reasons[quote.reason] ? `<small><strong>${y(reasons[quote.reason])}</strong></small>` : ""}
+    <small>${y(costs + discount)}</small>
+    <small>${y(`Finishes ${ui.gameDate(quote.endDay)} if started today (${quote.durationDays} days)`)}</small>
+    ${projection ? `<small>${y(projection)}</small>` : ""}
     ${gains || contacts ? `<details><summary>Expected local gains</summary><ul>${gains}${contacts}</ul></details>` : ""}`;
 }
 
@@ -383,15 +383,15 @@ function renderPartyOrganizing(view, ui) {
   if (!data) return "";
   const selected = data.meetings.find(item => item.id === ui._gpmMeetingBloc) || data.meetings.find(item => item.quote.ok) || data.meetings[0];
   const rows = data.movements.map(item => `<div class="gpm-organizing-action">
-    <div><strong>${b(o("domestic.demand." + item.demandId))}</strong> · ${b(Math.round(item.participantsM * 1e6).toLocaleString(il()))} participants
-      ${item.strikeWorkersM > 0 ? ` · ${b(Math.round(item.strikeWorkersM * 1e6).toLocaleString(il()))} striking workers` : ""}</div>
+    <div><strong>${y(o("domestic.demand." + item.demandId))}</strong> · ${y(Math.round(item.participantsM * 1e6).toLocaleString(pl()))} participants
+      ${item.strikeWorkersM > 0 ? ` · ${y(Math.round(item.strikeWorkersM * 1e6).toLocaleString(pl()))} striking workers` : ""}</div>
     ${partyOrganizingDetail(item.quote, ui)}
-    <button class="k" type="button" data-gpm-back-movement="${b(item.id)}" ${item.quote.ok ? "" : "disabled"}>Back mobilization</button>
+    <button class="k" type="button" data-gpm-back-movement="${y(item.id)}" ${item.quote.ok ? "" : "disabled"}>Back mobilization</button>
   </div>`).join("");
-  const options = data.meetings.map(item => `<option value="${b(item.id)}" ${item.id === selected?.id ? "selected" : ""}>${b(wr(item.id))}</option>`).join("");
+  const options = data.meetings.map(item => `<option value="${y(item.id)}" ${item.id === selected?.id ? "selected" : ""}>${y(Pr(item.id))}</option>`).join("");
   const projects = (data.projects || []).map(project => `<div class="gpm-organizing-action">
-    <strong>${project.kind === "meeting" ? "Public meeting" : "Mobilization backing"} · ${b(project.effects.map(effect => wr(effect.id)).join(", "))}</strong>
-    <small>${b(Math.round(project.activistsK * 1e3).toLocaleString(il()))} activists assigned until ${b(ui.gameDate(project.endDay))} · ${b(project.workedThrough - project.startDay)} of ${b(project.endDay - project.startDay)} days worked</small>
+    <strong>${project.kind === "meeting" ? "Public meeting" : "Mobilization backing"} · ${y(project.effects.map(effect => Pr(effect.id)).join(", "))}</strong>
+    <small>${y(Math.round(project.activistsK * 1e3).toLocaleString(pl()))} activists assigned until ${y(ui.gameDate(project.endDay))} · ${y(project.workedThrough - project.startDay)} of ${y(project.endDay - project.startDay)} days worked</small>
   </div>`).join("");
   const decay = data.organizingHalfLife > 0
     ? `Bonuses halve every ${data.organizingHalfLife} days.` : "Bonuses persist under these campaign rules.";
@@ -400,16 +400,16 @@ function renderPartyOrganizing(view, ui) {
     const status = project.reason ? "ended early" : "completed";
     const reasons = { movement: "The mobilization ceased to qualify.", group: "The participating bloc changed.",
       party: "The party lost legal status." };
-    const gains = project.effects.map(effect => `${wr(effect.id)} +${(effect.earned * 100).toFixed(1)} points of voting weight`
+    const gains = project.effects.map(effect => `${Pr(effect.id)} +${(effect.earned * 100).toFixed(1)} points of voting weight`
       + (effect.contactsEarned ? ` and +${(effect.contactsEarned * 100).toFixed(1)} Outreach points` : "")).join(" · ");
-    const returned = Math.round(project.activistsK * 1e3).toLocaleString(il());
-    return `<div class="gpm-organizing-action"><strong>${b(kind)} ${b(status)} ${b(ui.gameDate(project.finishedDay))}</strong>
-      <small>${b(gains)} · ${b(returned)} activists returned ${b(reasons[project.reason] || "")}</small></div>`;
+    const returned = Math.round(project.activistsK * 1e3).toLocaleString(pl());
+    return `<div class="gpm-organizing-action"><strong>${y(kind)} ${y(status)} ${y(ui.gameDate(project.finishedDay))}</strong>
+      <small>${y(gains)} · ${y(returned)} activists returned ${y(reasons[project.reason] || "")}</small></div>`;
   });
   return `<section class="mcard wide gpm-organizing" aria-label="Party organizing">
     <h3 class="mc-title">Party organizing</h3>
-    <small>${b(Math.round(data.activistsK * 1e3).toLocaleString(il()))} activists available.
-    Meetings and mobilizations share a +50% voting-weight limit per bloc. ${b(decay)}</small>
+    <small>${y(Math.round(data.activistsK * 1e3).toLocaleString(pl()))} activists available.
+    Meetings and mobilizations share a +50% voting-weight limit per bloc. ${y(decay)}</small>
     ${projects ? `<h4>Projects underway</h4>${projects}` : ""}
     ${recent[0] || ""}
     ${recent.length > 1 ? `<details><summary>Earlier organizing results</summary>${recent.slice(1).join("")}</details>` : ""}

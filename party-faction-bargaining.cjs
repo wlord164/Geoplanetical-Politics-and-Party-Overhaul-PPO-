@@ -212,8 +212,8 @@ function gpmFactionReview(sim, country, party, existing = false) {
 }
 
 function gpmFactionPartyLeader(sim, country, party) {
-  const offices = ukr(sim, country, party.id) ? sim.playerControl?.controlledOfficeIds || [] : oq(country, party);
-  return m_A(sim, country, party.id, Rre(country, party, offices).heldOfficeIds);
+  const offices = XKr(sim, country, party.id) ? sim.playerControl?.controlledOfficeIds || [] : ij(country, party);
+  return eGA(sim, country, party.id, xoe(country, party, offices).heldOfficeIds);
 }
 
 function gpmFactionSeparatePartyLeader(sim, country, party) {
@@ -290,7 +290,7 @@ function gpmFactionView(sim, country, party) {
     day: sim.day,
     initialized: state?.nextReviewDay != null,
     nextReviewDay: party.gpmCongressSizeState?.pendingResize?.effectiveDay ?? state?.nextReviewDay ?? null,
-    partyLeader: partyLeader ? { id: partyLeader.id, name: Aie(partyLeader) } : null,
+    partyLeader: partyLeader ? { id: partyLeader.id, name: tse(partyLeader) } : null,
     factions: Object.values(state?.factions || {}).map(({ id, label, seats, trust, priorities, redLines, leadership, organization, issuePriorities, doctrineId, positions }) => ({
       id, label, displayLabel: partyCongressFactionLabel(label), seats, trust, priorities, redLines, doctrineId, positions, leader: gpmFactionLeaderView(sim, { leadership }),
       organization, issuePriorities,
@@ -304,8 +304,8 @@ function gpmFactionView(sim, country, party) {
 }
 
 function gpmFactionCongressData(sim, country, partyId) {
-  const party = Gq(country, partyId);
-  if (!party || gpmOpeningNonparty(party) || Lo(country) !== partyId) return null;
+  const party = Uj(country, partyId);
+  if (!party || gpmOpeningNonparty(party) || Xo(country) !== partyId) return null;
   const congress = partyCongressView(sim, country, partyId, undefined, undefined, {
     bargaining: gpmFactionView(sim, country, party),
   });
@@ -321,7 +321,7 @@ function gpmFactionCashAvailable(sim, party, cashM, actor, subject) {
   if (actor !== "staff") return true;
   const state = party.gpmFactionPolitics;
   const mandate = gpmFactionMandate(state.mandate);
-  const month = Bye(sim);
+  const month = P5e(sim);
   const paid = state.offers.reduce((sum, offer) => offer.acceptedBy === "staff" && offer.reservedMonth === month &&
     ["accepted", "delivered"].includes(offer.status) ? sum + offer.cashM : sum, 0);
   return mandate.subjects.includes(subject) && mandate.enabled && (!cashM ||
@@ -427,8 +427,8 @@ function gpmFactionSettleVote(sim, country, party, vote) {
 
 function gpmFactionAction(sim, country, party, input, actor = "player") {
   if (!partyCongressEligible(party)) return { ok: false, reason: "party" };
-  if (actor === "player" && (country.key !== sim.playerKey || Lo(country) !== party.id)) return { ok: false, reason: "party" };
-  if (actor !== "player" && (actor === "staff") !== ukr(sim, country, party.id)) return { ok: false, reason: "party" };
+  if (actor === "player" && (country.key !== sim.playerKey || Xo(country) !== party.id)) return { ok: false, reason: "party" };
+  if (actor !== "player" && (actor === "staff") !== XKr(sim, country, party.id)) return { ok: false, reason: "party" };
   if (input.action === "review") return gpmFactionReview(sim, country, party);
   if (input.action === "mandate" && actor === "player") {
     const state = party.gpmFactionPolitics ??= { version: 1, factions: {}, offers: [], nextId: 1 };
@@ -474,7 +474,7 @@ function gpmFactionAction(sim, country, party, input, actor = "player") {
   if (!gpmFactionCashAvailable(sim, party, offer.cashM, actor, offer.subject)) return { ok: false, reason: "budget" };
   if (offer.cashM) party.organization.treasuryM = gpmDomesticMoney(party.organization.treasuryM - offer.cashM);
   Object.assign(offer, { status: "accepted", reason: offer.cashM ? "reserved" : "accepted", acceptedDay: sim.day,
-    reservedMonth: Bye(sim), acceptedBy: actor });
+    reservedMonth: P5e(sim), acceptedBy: actor });
   gpmDomesticReceipt(sim, country, party, "faction-commitment", { cashM: -offer.cashM,
     details: gpmFactionPresentationTitle(sim, country, party, faction), staffDecision: true });
   return { ok: true, changed: true, offer: gpmFactionPublicOffer(offer) };
@@ -540,7 +540,7 @@ function gpmFactionDaily(sim, country, party, reviewResize = false) {
 }
 
 function gpmFactionAgenda(sim, country, partyId) {
-  const party = Gq(country, partyId);
+  const party = Uj(country, partyId);
   const state = party?.gpmFactionPolitics;
   const offers = (state?.offers || []).filter(offer => gpmFactionOpen(offer) && offer.deadlineDay > sim.day);
   if (!offers.length) return [];
@@ -554,8 +554,8 @@ function gpmFactionAgenda(sim, country, partyId) {
 }
 
 function registerPartyFactionBargaining() {
-  gNt("gpm.party.factionBargain", {
-    apply(sim, country, input) { return gpmFactionAction(sim, country, Gq(country, input.partyId), input); },
+  iRt("gpm.party.factionBargain", {
+    apply(sim, country, input) { return gpmFactionAction(sim, country, Uj(country, input.partyId), input); },
   });
 }
 

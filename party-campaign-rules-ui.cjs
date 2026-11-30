@@ -33,9 +33,9 @@ function gpmCampaignRuleValues() {
 function gpmCampaignFoundingRegions() {
   const key = Se._suSel?.__key;
   if (key == null) return [];
-  return (Mr?.provinces || []).filter(province => String(province.__countryKey) === String(key) && province.__provKey)
-    .map(province => ({ key: province.__provKey, name: Dt(province.__provKey, province.__name) }))
-    .sort((a, b) => a.name.localeCompare(b.name, il()));
+  return (Rr?.provinces || []).filter(province => String(province.__countryKey) === String(key) && province.__provKey)
+    .map(province => ({ key: province.__provKey, name: Rt(province.__provKey, province.__name) }))
+    .sort((a, b) => a.name.localeCompare(b.name, pl()));
 }
 
 function gpmCampaignRulesForStart() {
@@ -49,20 +49,20 @@ function gpmCampaignFoundingSummary() {
   const summary = [gpmCampaignRulesUI.presets[rules.preset]?.label || "Custom", `Up to ${rules.startingSupport}% starting support`,
     rules.startingSeats > 0 ? `Up to ${rules.startingSeats} starting ${rules.startingSeats === 1 ? "seat" : "seats"}` : "Zero starting seats",
     "No government office"];
-  if (rules.startingCash !== null) summary.push(`$${Number(rules.startingCash).toLocaleString(il())} founding cash`);
+  if (rules.startingCash !== null) summary.push(`$${Number(rules.startingCash).toLocaleString(pl())} founding cash`);
   if (rules.startingPresence > 0 && rules.startingRegions.length) {
     summary.push(`${rules.startingPresence}% presence in ${rules.startingRegions.length} selected ${rules.startingRegions.length === 1 ? "region" : "regions"}`);
   }
-  return b(summary.join(" · "));
+  return y(summary.join(" · "));
 }
 
 function gpmCampaignRuleField(field, value) {
-  const attributes = `name="${b(field.id)}" data-campaign-rule="${b(field.id)}"`;
+  const attributes = `name="${y(field.id)}" data-campaign-rule="${y(field.id)}"`;
   const options = field.options;
   let control;
   if (Array.isArray(options)) {
     control = `<select ${attributes}>${options.map(([key, label]) =>
-      `<option value="${b(String(key))}" ${String(key) === String(value) ? "selected" : ""}>${b(label)}</option>`).join("")}</select>`;
+      `<option value="${y(String(key))}" ${String(key) === String(value) ? "selected" : ""}>${y(label)}</option>`).join("")}</select>`;
   } else if (["boolean", "checkbox"].includes(field.type)) {
     control = `<input type="checkbox" ${attributes} ${value ? "checked" : ""}>`;
   } else {
@@ -71,7 +71,7 @@ function gpmCampaignRuleField(field, value) {
     control = `<input type="number" ${attributes}${range} value="${Number.isFinite(value) ? value : ""}" ${
       field.nullable ? 'placeholder="Game default"' : "required"}>`;
   }
-  return `<label>${b(field.label)}${control}${field.help ? `<small>${b(field.help)}</small>` : ""}</label>`;
+  return `<label>${y(field.label)}${control}${field.help ? `<small>${y(field.help)}</small>` : ""}</label>`;
 }
 
 function gpmShowCampaignRules(entry) {
@@ -88,7 +88,7 @@ function gpmShowCampaignRules(entry) {
     <header><h2 id="gpm-campaign-rules-title">Campaign Rules</h2></header>
     <div data-campaign-fields>
       <label>Preset <select data-campaign-preset>${Object.entries(presets).map(([id, preset]) =>
-        `<option value="${b(id)}">${b(preset.label)}</option>`).join("")}<option value="custom">Custom</option></select></label>
+        `<option value="${y(id)}">${y(preset.label)}</option>`).join("")}<option value="custom">Custom</option></select></label>
       <small data-campaign-preset-description></small>
       <p>Founding settings apply when you create a party. The remaining rules apply to the entire campaign.</p>
       <div data-campaign-sections></div>
@@ -115,11 +115,11 @@ function gpmShowCampaignRules(entry) {
       const hasPresence = fields.some(field => field.id === "startingPresence");
       const extra = hasPresence ? `<div data-campaign-regions hidden>${regions.length ? `<label>Starting regions <input type="search" data-campaign-region-search placeholder="Find a region"></label>
           <small data-campaign-region-count role="status"></small><div class="gpm-campaign-region-list" role="group" aria-label="Starting regions">
-          ${regions.map(region => `<label data-campaign-region><input type="checkbox" value="${b(region.key)}" ${
-            draft.startingRegions.includes(region.key) ? "checked" : ""}>${b(region.name)}</label>`).join("")}</div>`
+          ${regions.map(region => `<label data-campaign-region><input type="checkbox" value="${y(region.key)}" ${
+            draft.startingRegions.includes(region.key) ? "checked" : ""}>${y(region.name)}</label>`).join("")}</div>`
           : "<small>Choose a country with eligible regions to assign local presence.</small>"}</div>` : "";
       return `<details data-section="${index}" ${(opened.get(String(index)) ?? index < 2) ? "open" : ""}>
-        <summary>${b(title)}</summary><div class="gpm-campaign-fields">${fields.filter(field => field.id !== "startingRegions")
+        <summary>${y(title)}</summary><div class="gpm-campaign-fields">${fields.filter(field => field.id !== "startingRegions")
           .map(field => gpmCampaignRuleField(field, draft[field.id])).join("")}${extra}</div></details>`;
     }).join("");
     renderContext();
@@ -136,9 +136,9 @@ function gpmShowCampaignRules(entry) {
   sectionsElement.addEventListener("input", event => {
     const input = event.target;
     if (input.matches("[data-campaign-region-search]")) {
-      const search = input.value.trim().toLocaleLowerCase(il());
+      const search = input.value.trim().toLocaleLowerCase(pl());
       for (const row of sectionsElement.querySelectorAll("[data-campaign-region]")) {
-        row.hidden = !row.textContent.toLocaleLowerCase(il()).includes(search);
+        row.hidden = !row.textContent.toLocaleLowerCase(pl()).includes(search);
       }
       return;
     }

@@ -107,9 +107,9 @@ function gpmHistoricalVictoryParty(sim, country, actor, outcome, ideology) {
   const existing = country.pol.parties.find(party => party.gpmHistoricalActorId === actor.id);
   if (existing && existing.legal !== false) return existing;
   const assessment = gpmHistoricalCatalog.factionReview.actors[actor.id];
-  const previous = KXr(country.pol.parties);
-  const change = OFA(country.pol, ideology, .02, (party, parties) => {
-    SUe(party, bs(country.key), (country.hash ^ sim.rngSeed0) >>> 0, parties);
+  const previous = vro(country.pol.parties);
+  const change = vYA(country.pol, ideology, .02, (party, parties) => {
+    pWe(party, Ks(country.key), (country.hash ^ sim.rngSeed0) >>> 0, parties);
     party.nameDesc = {
       ...party.nameDesc,
       gpmName: outcome.partyName || actor.name,
@@ -120,10 +120,10 @@ function gpmHistoricalVictoryParty(sim, country, actor, outcome, ideology) {
     };
     party.gpmHistoricalActorId = actor.id;
   });
-  rze(country, change, previous);
-  kUe(country, change, previous);
+  qVe(country, change, previous);
+  yWe(country, change, previous);
   sim._reconcilePolity(country);
-  const party = HS(country, change.id);
+  const party = fI(country, change.id);
   if (!party) throw new Error("Historical victory party was not created: " + actor.id);
   return party;
 }
@@ -134,18 +134,18 @@ function gpmHistoricalVictoryRegimeDraft(draft, profile) {
   constitution.blueprint = profile.blueprint;
   constitution.pressFreedom = profile.pressFreedom;
   constitution._integrity0 = profile.integrity;
-  constitution._integBaseline = Object.fromEntries(KVt.map(({ id }) => [id, constitution[id]]));
-  Object.assign(regime, structuredClone(Due[profile.blueprint]), { id: profile.blueprint });
+  constitution._integBaseline = Object.fromEntries(dXt.map(({ id }) => [id, constitution[id]]));
+  Object.assign(regime, structuredClone(Nde[profile.blueprint]), { id: profile.blueprint });
   if (profile.family) {
     regime.family = profile.family;
     regime.headOfState.selection = "party";
     regime.headOfGov.selection = "president";
     regime.definingElection = "none";
   }
-  regime.electoralIntegrity = UD(constitution);
+  regime.electoralIntegrity = Ix(constitution);
   regime._concBase = profile.concentration;
-  regime.powerConcentration = Math.max(0, Math.min(.98, profile.concentration + rC(constitution)));
-  regime.termLimited = xue(constitution);
+  regime.powerConcentration = Math.max(0, Math.min(.98, profile.concentration + xC(constitution)));
+  regime.termLimited = Ode(constitution);
   for (const power of constitution.powers) {
     if (power.power === "confidence" && profile.reform.confidenceMode === "constructive") {
       power.constructive = true;
@@ -157,14 +157,14 @@ function gpmHistoricalInstallVictoryGovernment(sim, country, actor, outcome) {
   const base = gpmHistoricalVictoryRegimes[outcome?.regime];
   const profile = base && (outcome.reform ? { ...base, reform: { ...base.reform, ...outcome.reform } } : base);
   const chamber = country?.pol?.chambers[0];
-  if (!profile || !chamber || !actor?.id || !outcome.title || jnt(outcome.title) !== outcome.title) {
+  if (!profile || !chamber || !actor?.id || !outcome.title || Fst(outcome.title) !== outcome.title) {
     throw new Error("Invalid historical victory government: " + (actor?.id || country?.key));
   }
 
   // Preflight the constitutional reform and law IDs before creating a party.
-  MGt(country, chamber, profile.reform);
+  zUt(country, chamber, profile.reform);
   const changes = Object.entries(outcome.laws || {}).map(([lawId, value]) => {
-    if (!cA(lawId)) throw new Error("Unknown historical victory law: " + lawId);
+    if (!fA(lawId)) throw new Error("Unknown historical victory law: " + lawId);
     return { lawId, value };
   });
   const controlledExecutive = sim.playerKey === country.key && sim.playerControlsGovernment();
@@ -176,10 +176,10 @@ function gpmHistoricalInstallVictoryGovernment(sim, country, actor, outcome) {
   gpmUprising.applyCharter(sim, country, { changes });
   const appliedLaws = {};
   for (const { lawId, value } of changes) {
-    if (ir(country.laws[lawId], value)) appliedLaws[lawId] = pa(country.laws[lawId]);
+    if (tr(country.laws[lawId], value)) appliedLaws[lawId] = da(country.laws[lawId]);
   }
   country.gpmHistoricalAdministration = outcome.administration || null;
-  if (!CVt(sim, country.key, outcome.title)) throw new Error("Invalid historical state name: " + outcome.title);
+  if (!rXt(sim, country.key, outcome.title)) throw new Error("Invalid historical state name: " + outcome.title);
   if (controlledExecutive && !sim.playerControlsGovernment()) {
     const handoff = sim.switchPlayerControl({ countryKey: country.key, partyId: party.id });
     if (!handoff.ok || !handoff.current.controlsExecutive) {

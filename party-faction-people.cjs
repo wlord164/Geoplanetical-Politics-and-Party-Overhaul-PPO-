@@ -37,7 +37,7 @@ function gpmFactionLeadershipCharter(sim, party, faction = null) {
 
 function gpmPersonRoleFacts(sim, person, organizationId) {
   const year = sim.date?.getUTCFullYear?.() ?? sim._simYear ?? 2026;
-  const age = person?.born == null ? null : $B(person, year, sim.date?.getUTCMonth?.());
+  const age = person?.born == null ? null : Q2(person, year, sim.date?.getUTCMonth?.());
   const facts = person?.gpmRoleQualifications?.[organizationId];
   return { person, age, memberStatus: facts?.memberStatus, heldPositions: facts?.heldPositions, attestations: facts?.attestations,
     date: sim.date?.toISOString?.().slice(0, 10) };
@@ -45,10 +45,10 @@ function gpmPersonRoleFacts(sim, person, organizationId) {
 
 function gpmFactionLeaderEligibility(sim, country, party, charter, person, usedLeaderIds) {
   const officeholder = charter.excludeOfficeholders && person?.id != null &&
-    ((country.cabinetIds || []).includes(person.id) || Object.values(Qt(country)?.offices || {}).some(office =>
+    ((country.cabinetIds || []).includes(person.id) || Object.values(gt(country)?.offices || {}).some(office =>
       office.principal?.personId === person.id || office.acting?.personId === person.id));
   const nativeAllowed = person?.alive === true && !person.inExileFrom && person.party === party.id &&
-    String(person.countryKey) === String(country.key) && B9(sim, person) && !usedLeaderIds.has(person.id) && !officeholder;
+    String(person.countryKey) === String(country.key) && K9(sim, person) && !usedLeaderIds.has(person.id) && !officeholder;
   const binding = gpmPartyRoleBinding(country, party);
   if (charter.authorityId) binding.authorityId = charter.authorityId;
   const facts = gpmPersonRoleFacts(sim, person, binding.organizationId);
@@ -58,7 +58,7 @@ function gpmFactionLeaderEligibility(sim, country, party, charter, person, usedL
 }
 
 function gpmNativeCandidateAllowed(sim, country, partyId, person, positionId) {
-  const party = HS(country, partyId);
+  const party = fI(country, partyId);
   if (!party?.gpmCharter?.roleRules?.length) return true;
   const binding = gpmPartyRoleBinding(country, party);
   const facts = gpmPersonRoleFacts(sim, person, binding.organizationId);
@@ -76,27 +76,27 @@ function gpmPublicRoleEligibility(sim, country, person, role, positionId) {
 
 function gpmNativeOfficeAllowed(sim, country, person, positionId) {
   if (!country.pol?.gpmPublicRoleCharter) return true;
-  const selection = ZA(country, positionId)?.selection;
+  const selection = Aa(country, positionId)?.selection;
   const role = selection?.method === "designation" && selection.by === "clergy" ? "clericalOffice" : "executiveOffice";
   return gpmPublicRoleEligibility(sim, country, person, role, positionId);
 }
 
 function gpmPublicOfficeTransition(sim, country, target) {
   if (!country.pol?.gpmPublicRoleCharter) return;
-  const current = Qt(country)?.offices || {};
-  for (const [positionId, office] of Object.entries(Qt(target)?.offices || {})) {
+  const current = gt(country)?.offices || {};
+  for (const [positionId, office] of Object.entries(gt(target)?.offices || {})) {
     for (const category of ["principal", "acting"]) {
       const incoming = office?.[category]?.personId;
       if (!incoming || current[positionId]?.[category]?.personId === incoming) continue;
       const person = sim.people?.get(incoming);
-      if (person && !gpmNativeOfficeAllowed(sim, target, person, positionId)) PA("role_ineligible", positionId);
+      if (person && !gpmNativeOfficeAllowed(sim, target, person, positionId)) _A("role_ineligible", positionId);
     }
   }
 }
 
 function gpmRolePolicySnapshot(sim) {
   const country = sim.player;
-  const party = country && Gq(country, Lo(country));
+  const party = country && Uj(country, Xo(country));
   return party ? gpmPartyRolePolicyView(sim, country, party) : null;
 }
 
@@ -113,12 +113,12 @@ function gpmCreateFactionLeader(sim, country, party, faction, charter, usedLeade
   if (existing) return existing.gpmFactionGenerated &&
     gpmFactionLeaderEligibility(sim, country, party, charter, existing, usedLeaderIds).eligible ? existing : null;
   const year = sim.date?.getUTCFullYear?.() ?? sim._simYear ?? 2026;
-  const firstGender = (Hu(basis) >>> 8) % 2 ? "f" : "m";
+  const firstGender = (cd(basis) >>> 8) % 2 ? "f" : "m";
   for (const gender of [firstGender, firstGender === "f" ? "m" : "f"]) {
-    const seed = Hu(`${basis}:${gender}`);
+    const seed = cd(`${basis}:${gender}`);
     const profile = { countryKey: country.key, party: party.id, seed, g: gender, born: year - 36 - (seed >>> 8) % 23 };
     if (!gpmFactionLeaderEligibility(sim, country, party, charter, { ...profile, alive: true }, usedLeaderIds).eligible) continue;
-    const person = ac(sim, { ...profile, factionPersonId, role: "party_figure", since: year, ideal: faction.ideology || party.ideology });
+    const person = Bc(sim, { ...profile, factionPersonId, role: "party_figure", since: year, ideal: faction.ideology || party.ideology });
     person.gpmFactionGenerated = true;
     return person;
   }
@@ -214,48 +214,48 @@ function gpmFactionLeaderView(sim, faction) {
 }
 
 function gpmFactionPeopleRandom(sim, person, month, draw) {
-  if (!person.gpmFactionGenerated && !person.gpmFactionDetached) return d9(sim);
-  let seed = Hu(`${person._seed}:${month}:${draw}`);
+  if (!person.gpmFactionGenerated && !person.gpmFactionDetached) return x9(sim);
+  let seed = cd(`${person._seed}:${month}:${draw}`);
   seed = Math.imul(seed ^ seed >>> 16, 0x85ebca6b);
   return ((seed ^ seed >>> 13) >>> 0) / 4294967296;
 }
 
 function patchFactionPeopleWorker(source, replaceOnce) {
-  let patched = replaceOnce(source, 'l=pXA(e,A),c=zQe(a,l7(e,a),t.traits)',
-    'l=t.factionPersonId||pXA(e,A),c=zQe(a,l7(e,a),t.traits)');
+  let patched = replaceOnce(source, "l=lAa(e,A),c=ffe(a,T7(e,a),t.traits)",
+    "l=t.factionPersonId||lAa(e,A),c=ffe(a,T7(e,a),t.traits)");
   patched = replaceOnce(patched, 'if(!(i.alive||a.has(n)||r.has(n)&&s<=150||o.has(n)))',
     'if(!(i.alive||i.gpmFactionCareer?.length||a.has(n)||r.has(n)&&s<=150||o.has(n)))');
-  patched = replaceOnce(patched, 'for(let[a,r]of[...e.people])!r.alive||t.has(a)||(ZSt(e,a,r),e.people.delete(a))',
-    'for(let[a,r]of[...e.people]){if(!r.alive)continue;if(t.has(a)){delete r.gpmFactionDetached;continue}if(r.gpmFactionCareer?.length){r.gpmFactionDetached=true;continue}ZSt(e,a,r),e.people.delete(a)}');
-  patched = replaceOnce(patched, 'filter(s=>s.alive!==!1&&s.countryKey===t.key&&(A==null||s.party===A)&&!o.has(s.id)&&(!a||x8(t,a,s.id).eligible))',
-    'filter(s=>!s.gpmFactionGenerated&&!s.gpmFactionDetached&&s.alive!==!1&&s.countryKey===t.key&&(A==null||s.party===A)&&!o.has(s.id)&&(!a||x8(t,a,s.id).eligible&&gpmNativeOfficeAllowed(e,t,s,a)))');
-  patched = replaceOnce(patched, '_partyCandidate(t,A,a=null){let r=a?rt(t,a):null,o=n=>!r||x8(t,r,n.id).eligible;if(r&&Oc(t,r)===A){let n=fc(this,t,r);if(n?.alive!==!1&&(!n||o(n)))return n}return rie(this,t,A,r)[0]||null}',
-    '_partyCandidate(t,A,a=null){let r=a?rt(t,a):null,o=n=>!r||x8(t,r,n.id).eligible&&gpmNativeOfficeAllowed(this,t,n,r),gpmCandidate=n=>!r||gpmNativeCandidateAllowed(this,t,A,n,r);if(r&&Oc(t,r)===A){let n=fc(this,t,r);if(n?.alive!==!1&&(!n||o(n)&&gpmCandidate(n)))return n}return rie(this,t,A,r).find(gpmCandidate)||null}');
-  patched = replaceOnce(patched, 'let o=tIt(e,t,A);if(o?.id===a.id)return a.id;if((t.cabinetIds||[]).includes(a.id))',
-    'let o=tIt(e,t,A);if(o?.id===a.id)return a.id;if(!gpmPublicRoleEligibility(e,t,a,"cabinetAppointment",A))return null;if((t.cabinetIds||[]).includes(a.id))');
-  patched = replaceOnce(patched, 'W4e(l),fYe(B),sQ(e,B);let h=a.socialMind?',
-    'W4e(l),fYe(B),sQ(e,B),gpmPublicOfficeTransition(e,a,B);let h=a.socialMind?');
-  patched = replaceOnce(patched, 'return fYe(i),sQ(e,i),A.nextSocialMind&&pf',
-    'return fYe(i),sQ(e,i),gpmPublicOfficeTransition(e,r,i),A.nextSocialMind&&pf');
+  patched = replaceOnce(patched, "for(let[a,r]of[...e.people])!r.alive||t.has(a)||(BCt(e,a,r),e.people.delete(a))",
+    "for(let[a,r]of[...e.people]){if(!r.alive)continue;if(t.has(a)){delete r.gpmFactionDetached;continue}if(r.gpmFactionCareer?.length){r.gpmFactionDetached=true;continue}BCt(e,a,r),e.people.delete(a)}");
+  patched = replaceOnce(patched, "filter(s=>s.alive!==!1&&s.countryKey===t.key&&(A==null||s.party===A)&&!o.has(s.id)&&(!a||$8(t,a,s.id).eligible))",
+    "filter(s=>!s.gpmFactionGenerated&&!s.gpmFactionDetached&&s.alive!==!1&&s.countryKey===t.key&&(A==null||s.party===A)&&!o.has(s.id)&&(!a||$8(t,a,s.id).eligible&&gpmNativeOfficeAllowed(e,t,s,a)))");
+  patched = replaceOnce(patched, "_partyCandidate(t,A,a=null){let r=a?nt(t,a):null,o=n=>!r||$8(t,r,n.id).eligible;if(r&&e0(t,r)===A){let n=Mc(this,t,r);if(n?.alive!==!1&&(!n||o(n)))return n}return ase(this,t,A,r)[0]||null}",
+    "_partyCandidate(t,A,a=null){let r=a?nt(t,a):null,o=n=>!r||$8(t,r,n.id).eligible&&gpmNativeOfficeAllowed(this,t,n,r),gpmCandidate=n=>!r||gpmNativeCandidateAllowed(this,t,A,n,r);if(r&&e0(t,r)===A){let n=Mc(this,t,r);if(n?.alive!==!1&&(!n||o(n)&&gpmCandidate(n)))return n}return ase(this,t,A,r).find(gpmCandidate)||null}");
+  patched = replaceOnce(patched, "let o=fCt(e,t,A);if(o?.id===a.id)return a.id;if((t.cabinetIds||[]).includes(a.id))",
+    "let o=fCt(e,t,A);if(o?.id===a.id)return a.id;if(!gpmPublicRoleEligibility(e,t,a,\"cabinetAppointment\",A))return null;if((t.cabinetIds||[]).includes(a.id))");
+  patched = replaceOnce(patched, "rye(l),eje(B),CQ(e,B);let h=a.socialMind?",
+    "rye(l),eje(B),CQ(e,B),gpmPublicOfficeTransition(e,a,B);let h=a.socialMind?");
+  patched = replaceOnce(patched, "return eje(i),CQ(e,i),A.nextSocialMind&&_f",
+    "return eje(i),CQ(e,i),gpmPublicOfficeTransition(e,r,i),A.nextSocialMind&&_f");
   patched = replaceOnce(patched, 'A==="gpm.historicalMap"?', 'A==="gpm.partyRolePolicy"?gpmRolePolicySnapshot(a):A==="gpm.historicalMap"?');
-  const mortalityStart = 'function _XA(e,t,A,a=1/12){';
-  const mortalityEnd = 'function KXA(e,t){';
+  const mortalityStart = 'function MAa(e,t,A,a=1/12){';
+  const mortalityEnd = 'function PAa(e,t){';
   const start = patched.indexOf(mortalityStart);
   const end = patched.indexOf(mortalityEnd, start + mortalityStart.length);
   const original = patched.slice(start, end);
   if (start < 0 || end < 0 || patched.indexOf(mortalityStart, start + 1) >= 0 ||
-      patched.indexOf(mortalityEnd, end + 1) >= 0 || original.split('d9(e)').length !== 5) {
+      patched.indexOf(mortalityEnd, end + 1) >= 0 || original.split("x9(e)").length !== 5) {
     throw new Error("Faction leader lifecycle patch target changed");
   }
-  const mortality = replaceOnce(original, 'if(!i.alive)continue;let s=$B(i,t,A);',
-    'if(!i.alive)continue;let gpmPeopleDraw=0,s=$B(i,t,A);');
-  return replaceOnce(patched, original, mortality.replaceAll('d9(e)', 'gpmFactionPeopleRandom(e,i,n,gpmPeopleDraw++)'));
+  const mortality = replaceOnce(original, "if(!i.alive)continue;let s=Q2(i,t,A);",
+    "if(!i.alive)continue;let gpmPeopleDraw=0,s=Q2(i,t,A);");
+  return replaceOnce(patched, original, mortality.replaceAll("x9(e)", 'gpmFactionPeopleRandom(e,i,n,gpmPeopleDraw++)'));
 }
 
 function patchFactionPeopleRenderer(source, replaceOnce) {
   return replaceOnce(source, 'return!e.alive&&e.diedYear!=null&&a.push({y:e.diedYear,txt:o("fiche.life.died")})',
     `for (const period of e.gpmFactionCareer || []) {
-      const name = b(period.factionName);
+      const name = y(period.factionName);
       if (Number.isInteger(period.sinceYear)) {
         const position = period.status === "acting" ? "acting faction leader" : "faction leader";
         a.push({ y: period.sinceYear, txt: "Became " + position + " for " + name });

@@ -103,7 +103,7 @@ function gpmHistoricalMapInk(status) {
 function gpmHistoricalMapVisible(globe) {
   return globe?._mode === "game" && globe.activeBody === "earth" && !globe._cinema && !globe._militaryMode &&
     !Se.warRoomActive && !Se.resRoomActive && !Se.energyRoomActive && !Se.baseRoomActive &&
-    !Se.transportRoomActive && !Se.telecomRoomActive && !Se.publicFacilityPlannerActive && !Se.gpmRegionalActive && !tla();
+    !Se.transportRoomActive && !Se.telecomRoomActive && !Se.publicFacilityPlannerActive && !Se.gpmRegionalActive && !z0a();
 }
 
 function gpmHistoricalMapName(actor) {
@@ -116,13 +116,13 @@ function gpmHistoricalNativeMapName(key, fallback) {
 }
 
 function gpmHistoricalNativeMapFlag(key, fallback) {
-  b9();
-  return OE.get(gd(key))?.url || gpmHistoricalAssetUrl(gpmHistoricalNativeMapActor(key)?.identity?.flag?.asset) || fallback;
+  U9();
+  return SN.get(Pd(key))?.url || gpmHistoricalAssetUrl(gpmHistoricalNativeMapActor(key)?.identity?.flag?.asset) || fallback;
 }
 
 function gpmHistoricalNativeMapActor(key) {
-  if (typeof key !== "string" || !key.startsWith("gpm-historical-") || typeof Me === "undefined") return null;
-  const state = Me?._gpmHistoricalMap;
+  if (typeof key !== "string" || !key.startsWith("gpm-historical-") || typeof ke === "undefined") return null;
+  const state = ke?._gpmHistoricalMap;
   const id = state?.data?.nativeCountryActors?.[key] || (key === "gpm-historical-sdn-rsf" ? "sdn-rsf" : null);
   return id ? state?.actors[id] : null;
 }
@@ -135,12 +135,12 @@ function gpmHistoricalCountryRetired(globe, key) {
 function gpmHistoricalNationLabel(globe, feature) {
   const key = feature.__key;
   if (globe._gpmHistoricalMap?.data?.nativeCountryActors?.[key] || gpmHistoricalCountryRetired(globe, key)) return "";
-  return gpmHistoricalNativeMapName(key, feature.__name || "").toLocaleUpperCase(ee());
+  return gpmHistoricalNativeMapName(key, feature.__name || "").toLocaleUpperCase(Q());
 }
 
 function gpmHistoricalLabelOwnerAt(globe, lon, lat) {
   const state = globe._gpmHistoricalMap;
-  if (!state?.nativeLabelCells?.has(gbe(Tae(qq(lon)), Eae(lat)))) return -1;
+  if (!state?.nativeLabelCells?.has(sve(zne(UR(lon)), jne(lat)))) return -1;
   const province = globe.world.provinces[globe._provinceAt(lon, lat)];
   const key = province?.__polityKey || province?.__countryKey;
   if (!state.data.nativeCountryActors[key]) return -1;
@@ -150,10 +150,10 @@ function gpmHistoricalLabelOwnerAt(globe, lon, lat) {
 
 function gpmHistoricalLabelCells(provinces, nativeActors) {
   const cells = new Set();
-  let index = fbe.get(provinces);
+  let index = ove.get(provinces);
   if (!index || index.count !== provinces.length) {
-    index = { ...T0t(provinces), count: provinces.length };
-    fbe.set(provinces, index);
+    index = { ...$mt(provinces), count: provinces.length };
+    ove.set(provinces, index);
   }
   for (const [cell, entries] of index.buckets) {
     if (entries.some(({ id }) => nativeActors[provinces[id].__polityKey || provinces[id].__countryKey])) cells.add(cell);
@@ -206,9 +206,9 @@ function gpmHistoricalAreaMask(globe, state, area) {
   const atlasWidth = raster.width * gpmHistoricalOpeningAreas.length;
   if (!state.controlAtlas) {
     const pixels = new Uint8Array(atlasWidth * raster.height * 4);
-    const texture = new cn(pixels, atlasWidth, raster.height, Na);
-    texture.minFilter = jn;
-    texture.magFilter = jn;
+    const texture = new sn(pixels, atlasWidth, raster.height, Ta);
+    texture.minFilter = Hn;
+    texture.magFilter = Hn;
     state.controlAtlas = { pixels, texture };
   }
   const rowLength = raster.width * 4;
@@ -237,9 +237,9 @@ function gpmHistoricalPaintFills(globe, state) {
     const width = globe._provDataW;
     const height = globe._provDataH;
     state.fillPixels = new Uint8Array(width * height * 4);
-    state.fillTexture = new cn(state.fillPixels, width, height, Na);
-    state.fillTexture.minFilter = jn;
-    state.fillTexture.magFilter = jn;
+    state.fillTexture = new sn(state.fillPixels, width, height, Ta);
+    state.fillTexture.minFilter = Hn;
+    state.fillTexture.magFilter = Hn;
   }
   const palette = globe.politicalPalette();
   const color = (key, fallback) => palette.get(key)?.fill || gpmHistoricalProvinceColor(fallback);
@@ -273,14 +273,14 @@ function gpmHistoricalPaintFills(globe, state) {
 
 function gpmHistoricalMapOpenFront(front, provinceKey = null, actorId = null) {
   const state = Se._gpmHistory;
-  if (state?.session === Ve && state.busy) return;
+  if (state?.session === He && state.busy) return;
   if (Se._gpmFactionInspector) Se.closeInspector();
   gpmCloseRegionalControlBox(Se);
-  const map = Me?._gpmHistoricalMap;
+  const map = ke?._gpmHistoricalMap;
   if (map) map.selectedWar = front.id;
-  Se._gpmHistoryMapSelection = { session: Ve, id: front.id, provinceKey, actorId };
+  Se._gpmHistoryMapSelection = { session: He, id: front.id, provinceKey, actorId };
   if (Se.activeModule === "military" && Se._subSel.military === "historical-conflicts") {
-    gpmHistoricalConflictsView(Y("content-body")?.querySelector("[data-gpm-history]"), Se, Ve);
+    gpmHistoricalConflictsView(Z("content-body")?.querySelector("[data-gpm-history]"), Se, He);
   } else {
     Se.openModule("military", "historical-conflicts");
   }
@@ -288,11 +288,11 @@ function gpmHistoricalMapOpenFront(front, provinceKey = null, actorId = null) {
 
 function gpmHistoricalSelectMapFront(front, region, pointer, opener) {
   if ((front.contested || front.captured) && region.provinceKey) {
-    const map = Me?._gpmHistoricalMap;
+    const map = ke?._gpmHistoricalMap;
     if (map) map.selectedWar = front.id;
-    gpmOpenRegionalControlBox(Se, Ve, {
+    gpmOpenRegionalControlBox(Se, He, {
       region, x: pointer?.clientX, y: pointer?.clientY, opener,
-      mode: Xsa("earth"), map,
+      mode: $0a("earth"), map,
     });
   } else {
     gpmHistoricalMapOpenFront(front, region.provinceKey);
@@ -312,7 +312,7 @@ function gpmHistoricalFactionCountry(globe, actorId) {
 
 function gpmOpenHistoricalCountry(globe, country) {
   globe.setSelected(country.__key);
-  Se.openInspector(country.__key, Ve, OR, m6e(country));
+  Se.openInspector(country.__key, He, pR, o7e(country));
 }
 
 function gpmHistoricalFactionActions(globe, state, actorId) {
@@ -341,7 +341,7 @@ function gpmHistoricalRunFactionAction(globe, state, actorId, action) {
     gpmCloseRegionalControlBox(Se);
     // A country may include an occupied or disputed outlying province. Center on verified land.
     const [lon, lat] = holding.coords;
-    const distance = Xsa("earth") === "atlas" ? 2.04 : 2.17;
+    const distance = $0a("earth") === "atlas" ? 2.04 : 2.17;
     globe.focusLatLon(lon, lat, distance);
   }
 }
@@ -362,13 +362,13 @@ function gpmHistoricalWarHighlight(globe, state, id) {
   let border = state.borders.get("selected");
   if (border || rings.length) {
     const geometry = { type: "MultiLineString", coordinates: rings };
-    if (border) IRt(border, geometry, ht * 1.0022, .018);
+    if (border) OEt(border, geometry, pt * 1.0022, .018);
     else {
-      border = VG(globe, geometry, { radius: ht * 1.0022, minDeg: .018, order: 44, color: gpmHistoricalMapColors.selected,
+      border = eH(globe, geometry, { radius: pt * 1.0022, minDeg: .018, order: 44, color: gpmHistoricalMapColors.selected,
         width: 1.4, opacity: .88, casingColor: 0x111920, casingWidth: 2.2, casingOpacity: .50 });
       state.borders.set("selected", border);
     }
-    GT(border, state.showSituation && border.count > 0);
+    EE(border, state.showSituation && border.count > 0);
   }
   for (const marker of state.markers || []) {
     const picked = !!id && marker.el._gpmHistoricalLocation?.fronts.some(front => front.id === id);
@@ -390,7 +390,7 @@ function gpmHistoricalOpenFaction(globe, item, actorId) {
   const front = item.fronts.find(front => [front.controllerId, front.administratorId, ...front.actorIds].includes(actorId));
   if (!front) return;
   if (faction && (item.status === "controlled" || front.controllerId === actorId && (front.controlled || front.captured))) {
-    void gpmOpenHistoricalFactionInspector(Se, Ve, item, front, faction);
+    void gpmOpenHistoricalFactionInspector(Se, He, item, front, faction);
   } else {
     gpmHistoricalMapOpenFront(front, item.provinceKey, actorId);
   }
@@ -409,7 +409,7 @@ function gpmDropHistoricalLabel(mesh) {
 }
 
 function gpmHistoricalLabelMesh(globe, state, key, text, path, localArea = false) {
-  const layer = state.nativeLabelLayer ||= new Xa();
+  const layer = state.nativeLabelLayer ||= new rn();
   if (!layer.parent) globe.scene.add(layer);
   const nodes = state.nativeLabels ||= new Map();
   const signature = [text, path.cap, ...path.pts.flat()].join("|");
@@ -430,7 +430,7 @@ function gpmHistoricalLabelMesh(globe, state, key, text, path, localArea = false
     const stock = temporary.get(key);
     if (stock && localArea) {
       // Keep local names immediately above the province fill at city-scale zoom.
-      const scale = ht * 1.00087 / $Te;
+      const scale = pt * 1.00087 / cDe;
       stock.mesh.geometry.scale(scale, scale, scale);
     }
     node = stock && { ...stock, signature };
@@ -447,7 +447,7 @@ function gpmHistoricalLabelPath(globe, state, item, id, text) {
   const shapes = state.labelPaths ||= new Map();
   const key = item.id + "|" + id + "|" + text + "|" + (item.provinceKeys || []).join(",");
   if (shapes.has(key)) return shapes.get(key);
-  const measure = globe._nlTextEm(text) / mce;
+  const measure = globe._nlTextEm(text) / Hue;
   const province = item.provinceKey && globe.world.provByKey?.get(item.provinceKey);
   const nativeKey = item.id.startsWith("polity:") && item.id.slice("polity:".length);
   let path = null;
@@ -472,7 +472,7 @@ function gpmHistoricalLabelPath(globe, state, item, id, text) {
         const north = b[1] - a[1];
         const norm = Math.hypot(east, north);
         if (!norm) return ownerAt(x, y) === 0;
-        const half = scale * candidate.cap * QG / mce / 2;
+        const half = scale * candidate.cap * iH / Hue / 2;
         return [-1, 0, 1].every(side =>
           ownerAt(x - side * north * half / norm / cosine, y + side * east * half / norm) === 0);
       });
@@ -485,7 +485,7 @@ function gpmHistoricalLabelPath(globe, state, item, id, text) {
       return { ...candidate, length, cap: candidate.cap * scale };
     };
     const fallback = () => {
-      const axis = CTe(feature);
+      const axis = tDe(feature);
       if (!axis) return null;
       const [x, y] = axis.pia;
       const [ax, ay] = axis.a;
@@ -500,14 +500,14 @@ function gpmHistoricalLabelPath(globe, state, item, id, text) {
       }
       return null;
     };
-    path = WG(localWorld, key, ownerAt, measure).map(fit).find(Boolean);
+    path = tH(localWorld, key, ownerAt, measure).map(fit).find(Boolean);
     if (!path || item.mask?.widthDegrees < .025) {
       const alternate = fallback();
-      const score = value => value && Math.min(value.length / Math.max(1, measure), value.cap * QG / mce);
+      const score = value => value && Math.min(value.length / Math.max(1, measure), value.cap * iH / Hue);
       if (!path || score(alternate) > score(path)) path = alternate;
     }
   } else if (nativeKey) {
-    path = WG(globe.world, nativeKey, (x, y) => globe._nlOwnerAt(x, y), measure)[0] || null;
+    path = tH(globe.world, nativeKey, (x, y) => globe._nlOwnerAt(x, y), measure)[0] || null;
   }
   if (shapes.size >= gpmHistoricalLabelPathCacheLimit) shapes.delete(shapes.keys().next().value);
   shapes.set(key, path);
@@ -557,7 +557,7 @@ function gpmHistoricalAreaAt(state, province, coords) {
 function gpmHistoricalClickProvince(globe, province, coords) {
   const state = globe?._gpmHistoricalMap;
   if (!province || !state?.visible || !gpmHistoricalMapVisible(globe)) return false;
-  const mode = Xsa("earth");
+  const mode = $0a("earth");
   const region = state.regions.get(province.__provKey);
   const owner = province.__polityKey || province.__countryKey;
   const nativeOwner = state.data.nativeCountryActors?.[owner];
@@ -574,7 +574,7 @@ function gpmHistoricalClickProvince(globe, province, coords) {
       gpmHistoricalOpenFaction(globe, area || { fronts: [picked], provinceKey: province.__provKey }, picked.controllerId);
       return true;
     }
-    if (nativeOwner && owner !== Ve.playerKey && !picked.modeledContact && !picked.reportedRegion) {
+    if (nativeOwner && owner !== He.playerKey && !picked.modeledContact && !picked.reportedRegion) {
       gpmHistoricalOpenFaction(globe, { fronts, provinceKey: province.__provKey }, nativeOwner);
       return true;
     }
@@ -602,7 +602,7 @@ function gpmHistoricalClickProvince(globe, province, coords) {
       fronts: gpmHistoricalFrontsAt(region, mode) });
     return true;
   }
-  if (nativeOwner && owner !== Ve.playerKey) {
+  if (nativeOwner && owner !== He.playerKey) {
     gpmHistoricalOpenFaction(globe, { fronts: region?.fronts || [], provinceKey: province.__provKey }, nativeOwner);
     return true;
   }
@@ -639,7 +639,7 @@ function gpmHistoricalMapPopup(state, item, button, pointer) {
     popup.append(choice);
   }
   state.opener = button;
-  const box = button?.getBoundingClientRect() || { right: nm[0], top: nm[1] };
+  const box = button?.getBoundingClientRect() || { right: ym[0], top: ym[1] };
   popup.hidden = false;
   popup.style.left = Math.max(8, Math.min(box.right + 6, window.innerWidth - popup.offsetWidth - 8)) + "px";
   popup.style.top = Math.max(8, Math.min(box.top, window.innerHeight - popup.offsetHeight - 8)) + "px";
@@ -693,7 +693,7 @@ function gpmMountHistoricalMap(globe, session) {
     showLegend(false);
     toggle.focus({ preventScroll: true });
   });
-  ct("view-toggle")?.after(state.controls);
+  lt("view-toggle")?.after(state.controls);
   state.popup.className = "gpm-history-map-popup";
   state.popup.setAttribute("data-gpm-history-map-popup", "");
   state.popup.hidden = true;
@@ -735,10 +735,10 @@ function gpmClearHistoricalMap(globe) {
     }
   }
   if (state.markerLayer) {
-    Jkt(globe).clear("gpm-history");
+    _xt(globe).clear("gpm-history");
     state.markerLayer.hidden = true;
   }
-  if (state.labelLayer) Jkt(globe).clear("gpm-history-factions");
+  if (state.labelLayer) _xt(globe).clear("gpm-history-factions");
   if (state.nativeLabelLayer) {
     for (const { mesh } of state.nativeLabels.values()) gpmDropHistoricalLabel(mesh);
     state.nativeLabelLayer.removeFromParent();
@@ -790,26 +790,26 @@ function gpmHistoricalPoliticalBorders(globe, state) {
   for (const { geometry: area } of areas) {
     geometry.control.coordinates.push(...(area.type === "Polygon" ? area.coordinates : area.coordinates.flat()));
   }
-  const radius = ht * 1.00135;
+  const radius = pt * 1.00135;
   for (const [kind, shape] of Object.entries(geometry)) {
     const current = state.borders.get(kind);
     if (current) {
-      IRt(current, shape, radius, .012);
+      OEt(current, shape, radius, .012);
     } else if (shape.coordinates.length) {
       const base = globe.borderLines;
       if (kind === "control") {
-        const { geometry, positions } = _Te(shape, radius, .012);
-        const mesh = new Cu(geometry, base.mat);
-        const casingMesh = new Cu(geometry, base.casingMat);
+        const { geometry, positions } = WNe(shape, radius, .012);
+        const mesh = new $u(geometry, base.mat);
+        const casingMesh = new $u(geometry, base.casingMat);
         mesh.renderOrder = base.mesh.renderOrder;
         casingMesh.renderOrder = base.casingMesh.renderOrder;
         mesh.frustumCulled = casingMesh.frustumCulled = false;
         globe._borderScene.add(casingMesh, mesh);
         state.borders.set(kind, { mesh, casingMesh, count: positions.length / 6, sharedMaterial: true });
       } else {
-        const border = VG(globe, shape, {
+        const border = eH(globe, shape, {
           radius, minDeg: .012, order: 43, color: gpmHistoricalMapColors.captured, width: .92,
-          opacity: .72, casingColor: pi.casing, casingWidth: 2.1, casingOpacity: .13,
+          opacity: .72, casingColor: fi.casing, casingWidth: 2.1, casingOpacity: .13,
         });
         for (const material of [border.mat, border.casingMat]) {
           material.dashed = true;
@@ -843,7 +843,7 @@ function gpmPaintHistoricalMap(globe, state, data) {
     if (!province) continue;
     const shown = region.fronts.filter(front => state.statusFilter.has(front.status));
     if (!shown.length) continue;
-    const name = Dt(region.key, region.name || province.__name);
+    const name = Rt(region.key, region.name || province.__name);
     const shape = province.geometry;
     const territorial = shown.filter(front => front.political !== false && !front.strategicOnly);
     const politicalFronts = gpmHistoricalOrderedFronts(territorial);
@@ -945,15 +945,15 @@ function gpmPaintHistoricalMap(globe, state, data) {
     if (current?.signature === signature || !current && !signature) continue;
     const geometry = { type: "MultiLineString", coordinates: line.rings };
     if (current) {
-      IRt(current, geometry, ht * 1.0021, .018);
+      OEt(current, geometry, pt * 1.0021, .018);
       current.signature = signature;
     } else {
       const territory = status === "reported";
-      const border = VG(globe, geometry, { radius: ht * 1.0021, minDeg: .018, order: 40,
-        color: territory ? pi.atlasProvince : gpmHistoricalMapColors[status],
+      const border = eH(globe, geometry, { radius: pt * 1.0021, minDeg: .018, order: 40,
+        color: territory ? fi.atlasProvince : gpmHistoricalMapColors[status],
         width: territory ? .72 : 1.05,
         opacity: territory ? .26 : .56,
-        casingColor: territory ? pi.casing : 0x111920,
+        casingColor: territory ? fi.casing : 0x111920,
         casingWidth: territory ? 1.15 : 1.9,
         casingOpacity: territory ? 0 : .4 });
       state.borders.set(status, { ...border, signature });
@@ -996,7 +996,7 @@ function gpmPaintHistoricalMap(globe, state, data) {
     changedNativeLabels.delete(key);
   }
   state.nativeLabelOwners = nativeLabels;
-  const markerLayout = hc(globe, "gpm-history", locations.sort((a, b) => (b.priority || 0) - (a.priority || 0)), {
+  const markerLayout = Sc(globe, "gpm-history", locations.sort((a, b) => (b.priority || 0) - (a.priority || 0)), {
     layerClass: "gpm-history-map-locations",
     contentKey: item => JSON.stringify([item.name, item.status, item.fronts.map(front => [front.id, front.shortTitle, front.status])]),
     projectionKey: item => item.coords.join("|"),
@@ -1037,7 +1037,7 @@ function gpmPaintHistoricalMap(globe, state, data) {
       el.setAttribute("aria-label", label);
     },
     project: item => {
-      const position = ft(item.coords[1], item.coords[0], ht);
+      const position = yt(item.coords[1], item.coords[0], pt);
       return { pos: position, nrm: position.clone().normalize() };
     },
   });
@@ -1045,7 +1045,7 @@ function gpmPaintHistoricalMap(globe, state, data) {
   state.markers = markerLayout.nodes;
   const locationsById = new Map(locations.map(item => [item.id, item]));
   for (const marker of state.markers) marker.el._gpmHistoricalLocation = locationsById.get(marker.id);
-  const labelLayout = hc(globe, "gpm-history-factions", labels.sort((a, b) => b.priority - a.priority), {
+  const labelLayout = Sc(globe, "gpm-history-factions", labels.sort((a, b) => b.priority - a.priority), {
     layerClass: "gpm-history-map-locations",
     contentKey: item => JSON.stringify([item.name, item.priority, item.title, item.status,
       item.actorIds.map(id => [id, gpmHistoricalMapName(state.actors[id]), state.actors[id].color])]),
@@ -1081,7 +1081,7 @@ function gpmPaintHistoricalMap(globe, state, data) {
       }));
     },
     project: item => {
-      const position = ft(item.coords[1], item.coords[0], ht);
+      const position = yt(item.coords[1], item.coords[0], pt);
       return { pos: position, nrm: position.clone().normalize() };
     },
   });
@@ -1106,7 +1106,7 @@ function gpmPaintHistoricalMap(globe, state, data) {
 function gpmPrefetchHistoricalMap(session) {
   const day = session.day;
   const revision = session.status?.commitRevision;
-  session._gpmHistoricalPrefetch = Ze(session, "gpm.historicalMap").then(
+  session._gpmHistoricalPrefetch = Ye(session, "gpm.historicalMap").then(
     data => ({ data, day, revision }),
     () => null
   );
@@ -1116,24 +1116,24 @@ async function gpmPrepareHistoricalMap(globe, session) {
   const start = performance.now();
   const state = globe._gpmHistoricalMap || gpmMountHistoricalMap(globe, session);
   await gpmRefreshHistoricalMap(globe, session);
-  if (globe._gpmHistoricalMap !== state || Ve !== session || !state.hasData) return;
+  if (globe._gpmHistoricalMap !== state || He !== session || !state.hasData) return;
   try {
     if (state.fillTexture) globe.renderer.initTexture(state.fillTexture);
     if (state.controlAtlas) globe.renderer.initTexture(state.controlAtlas.texture);
     let frame = performance.now();
     for (const label of state.labels) {
-      if (globe._gpmHistoricalMap !== state || Ve !== session) return;
+      if (globe._gpmHistoricalMap !== state || He !== session) return;
       const item = label.el._gpmHistoricalLocation;
       for (const button of label.el.children) {
         const id = button.dataset.actorId;
-        const text = button.textContent.toLocaleUpperCase(ee());
+        const text = button.textContent.toLocaleUpperCase(Q());
         const compact = (item.mask?.widthDegrees < .25 || item.nativeKey && item.provinceKeys.length === 1) &&
           gpmHistoricalCompactFactionNames[id];
         gpmHistoricalLabelPath(globe, state, item, id, text);
         if (compact && text !== compact) gpmHistoricalLabelPath(globe, state, item, id, compact);
       }
       if (performance.now() - frame >= 8) {
-        await zc();
+        await Zc();
         frame = performance.now();
       }
     }
@@ -1167,7 +1167,7 @@ async function gpmRefreshHistoricalMap(globe, session, territoryChanged = false)
   if (wait > 0) {
     state.refreshTimer ??= setTimeout(() => {
       state.refreshTimer = undefined;
-      if (globe._gpmHistoricalMap === state && Ve === session) void gpmRefreshHistoricalMap(globe, session);
+      if (globe._gpmHistoricalMap === state && He === session) void gpmRefreshHistoricalMap(globe, session);
     }, Math.ceil(wait));
     return;
   }
@@ -1181,8 +1181,8 @@ async function gpmRefreshHistoricalMap(globe, session, territoryChanged = false)
     session._gpmHistoricalPrefetch = null;
     const initial = prefetch && await prefetch;
     const result = !territoryChanged && initial && initial.day === day && initial.revision === commitRevision
-      ? initial.data : await Ze(session, "gpm.historicalMap");
-    if (globe._gpmHistoricalMap === state && Ve === session && revision === state.territoryRevision &&
+      ? initial.data : await Ye(session, "gpm.historicalMap");
+    if (globe._gpmHistoricalMap === state && He === session && revision === state.territoryRevision &&
         Array.isArray(result?.regions)) {
       gpmPaintHistoricalMap(globe, state, result);
       state.lastDay = day;
@@ -1192,7 +1192,7 @@ async function gpmRefreshHistoricalMap(globe, session, territoryChanged = false)
     console.warn("[PPO] Historical conflict map could not refresh", error);
   } finally {
     state.pending = false;
-    if (globe._gpmHistoricalMap === state && Ve === session &&
+    if (globe._gpmHistoricalMap === state && He === session &&
         (revision !== state.territoryRevision || day !== session.day || commitRevision !== session.status?.commitRevision)) {
       void gpmRefreshHistoricalMap(globe, session);
     }
@@ -1202,7 +1202,7 @@ async function gpmRefreshHistoricalMap(globe, session, territoryChanged = false)
 function gpmPositionHistoricalMap(globe) {
   const state = globe._gpmHistoricalMap;
   if (!state?.markerLayer) return;
-  const mode = Xsa("earth");
+  const mode = $0a("earth");
   const allowed = mode !== "satellite" && gpmHistoricalMapVisible(globe);
   const visible = allowed && state.hasData && state.statusFilter.size > 0;
   const political = mode === "atlas";
@@ -1258,11 +1258,11 @@ function gpmPositionHistoricalMap(globe) {
     if (!showSituation) {
       state.popup.hidden = true;
     }
-    if (!visible && Y("tooltip")?.classList.contains("gpm-history-map-tip")) Se.tooltip(null);
+    if (!visible && Z("tooltip")?.classList.contains("gpm-history-map-tip")) Se.tooltip(null);
     for (const [status, border] of state.borders) {
       const shown = status === "captured" || status === "control" ? showControl :
         status === "reported" ? showTerritory : showSituation;
-      GT(border, shown && border.count > 0);
+      EE(border, shown && border.count > 0);
     }
     state.markerLayer.hidden = !showSituation;
     if (state.labelLayer) state.labelLayer.hidden = !showTerritory;
@@ -1275,8 +1275,8 @@ function gpmPositionHistoricalMap(globe) {
   if (!showSituation && !showTerritory) return;
   const camera = globe.camera;
   const cameraDirection = camera.position;
-  const horizon = ht;
-  const point = state.point ||= new le;
+  const horizon = pt;
+  const point = state.point ||= new se;
   const width = window.innerWidth;
   const height = window.innerHeight;
   const projection = camera.projectionMatrix.elements;
@@ -1294,7 +1294,7 @@ function gpmPositionHistoricalMap(globe) {
     for (const { mesh } of state.nativeLabels?.values() || []) mesh.visible = false;
     const footprints = [];
     const project = ([lon, lat]) => {
-      const vector = ft(lat, lon, ht);
+      const vector = yt(lat, lon, pt);
       if (vector.dot(cameraDirection) <= horizon * horizon) return null;
       point.copy(vector).project(camera);
       return [(point.x * .5 + .5) * width, (-point.y * .5 + .5) * height];
@@ -1308,14 +1308,14 @@ function gpmPositionHistoricalMap(globe) {
       for (const button of buttons) {
         button.hidden = true;
         const id = button.dataset.actorId;
-        let text = button.textContent.toLocaleUpperCase(ee());
+        let text = button.textContent.toLocaleUpperCase(Q());
         let path = gpmHistoricalLabelPath(globe, state, item, id, text);
         const compact = (item.mask?.widthDegrees < .25 || item.nativeKey && item.provinceKeys.length === 1) &&
           gpmHistoricalCompactFactionNames[id];
         if (compact && text !== compact) {
-          const pixelsPerRadian = height * ht / (2 * Math.tan(camera.fov * Math.PI / 360) *
-            Math.max(.001, cameraDirection.length() - ht));
-          const capPixels = path && Math.min(path.cap * QG / mce, path.length ? path.length / globe._nlTextEm(text) : path.cap) *
+          const pixelsPerRadian = height * pt / (2 * Math.tan(camera.fov * Math.PI / 360) *
+            Math.max(.001, cameraDirection.length() - pt));
+          const capPixels = path && Math.min(path.cap * iH / Hue, path.length ? path.length / globe._nlTextEm(text) : path.cap) *
             (Math.PI / 180) * pixelsPerRadian;
           if (!capPixels || capPixels < 6) {
             const smaller = gpmHistoricalLabelPath(globe, state, item, id, compact);
@@ -1376,12 +1376,12 @@ function gpmPositionHistoricalMap(globe) {
 
 function gpmHistoricalMapHover(globe, coords) {
   const state = globe?._gpmHistoricalMap;
-  if (!coords || !state?.regions.size || Xsa("earth") === "satellite" || !gpmHistoricalMapVisible(globe)) return null;
+  if (!coords || !state?.regions.size || $0a("earth") === "satellite" || !gpmHistoricalMapVisible(globe)) return null;
   const [lat, lon] = coords;
   const province = globe.world.provinces[globe._provinceAt(lon, lat)];
   const region = state.regions.get(province?.__provKey);
   if (!region) return null;
-  const mode = Xsa("earth");
+  const mode = $0a("earth");
   const area = gpmHistoricalAreaAt(state, province, coords);
   const fronts = gpmHistoricalFrontsAt(region, mode, area);
   return fronts.length ? { type: "gpmHistoricalMap", region: { ...region, name: area?.name || region.name, fronts },
@@ -1389,22 +1389,22 @@ function gpmHistoricalMapHover(globe, coords) {
 }
 
 function gpmHistoricalMapHoverAt(event) {
-  if (!Me || event.target !== Me.renderer.domElement || !Me.interactive || Me._dragging ||
-      !Me._gpmHistoricalMap?.regions.size || !gpmHistoricalMapVisible(Me)) return null;
-  return gpmHistoricalMapHover(Me, Me._latLonAt(event.clientX, event.clientY));
+  if (!ke || event.target !== ke.renderer.domElement || !ke.interactive || ke._dragging ||
+      !ke._gpmHistoricalMap?.regions.size || !gpmHistoricalMapVisible(ke)) return null;
+  return gpmHistoricalMapHover(ke, ke._latLonAt(event.clientX, event.clientY));
 }
 
 function gpmRenderHistoricalMapTip(node, { region, actors }) {
   const front = region.fronts[0];
   const summary = gpmHistoricalFrontSummary(front, actors);
   const title = front.shortTitle || front.name;
-  const html = `<strong>${b(region.name)} · ${b(summary.status)}</strong>
-    <small>${b(title)}</small>
-    ${summary.sides && summary.sides !== title ? `<small>${b(summary.sides)}</small>` : ""}
-    ${summary.clue ? `<small>${b(summary.clue)}</small>` : ""}
+  const html = `<strong>${y(region.name)} · ${y(summary.status)}</strong>
+    <small>${y(title)}</small>
+    ${summary.sides && summary.sides !== title ? `<small>${y(summary.sides)}</small>` : ""}
+    ${summary.clue ? `<small>${y(summary.clue)}</small>` : ""}
     ${region.fronts.length > 1 ? `<small>+${region.fronts.length - 1} more</small>` : ""}`;
   if (!node.classList.contains("gpm-history-map-tip") || node._gpmHistoricalMapHtml !== html) {
-    node.classList.remove(...w1e);
+    node.classList.remove(...i2e);
     node.classList.add("gpm-history-map-tip");
     node.innerHTML = html;
     node._gpmHistoricalMapHtml = html;
@@ -1454,7 +1454,7 @@ function patchHistoricalConflictMapRenderer(source, replaceOnce) {
             if (${areaPicked.join(" || ")}) {
               vec3 normal = normalize(vPos);
               float lon = mod(degrees(atan(normal.z, -normal.x)), 360.0) - 180.0;
-              float lat = degrees(asin(clamp(normal.y, -1.0, 1.0)));
+              float fit = degrees(asin(clamp(normal.y, -1.0, 1.0)));
               ${areaPaint}
             }
           }
@@ -1470,47 +1470,47 @@ function patchHistoricalConflictMapRenderer(source, replaceOnce) {
     }
     }else{let n=this._earthCam`);
   js = replaceOnce(js, " + gpmHistoricalConflictsStyle;", " + gpmHistoricalConflictsStyle + gpmHistoricalMapStyle;");
-  js = replaceOnce(js, 'var w1e=["climate-tip","climate-stress-tip","war-target-tip"]',
-    'var w1e=["climate-tip","climate-stress-tip","war-target-tip","gpm-history-map-tip"]');
-  js = replaceOnce(js, 'else{n.classList.remove(...w1e);let r=String(e);(n.childElementCount||n.textContent!==r)&&(n.textContent=r)}this._positionTip(t,a)',
-    'else if(e?.type==="gpmHistoricalMap")gpmRenderHistoricalMapTip(n,e);else n.classList.remove(...w1e),n.textContent=String(e);this._positionTip(t,a)');
-  js = replaceOnce(js, 'let n=L3&&Me._latLonAt&&Me.interactive&&!Me._dragging?Me._latLonAt(e.clientX,e.clientY):null,r=',
-    'const gpmHistoryTip=gpmHistoricalMapHoverAt(e);if(gpmHistoryTip){Se._hideTooltip?.();Se.tooltip(gpmHistoryTip,e.clientX,e.clientY);return}let n=L3&&Me._latLonAt&&Me.interactive&&!Me._dragging?Me._latLonAt(e.clientX,e.clientY):null,r=');
-  js = replaceOnce(js, 'e?Se.tooltip(u6e(e),nm[0],nm[1]):Se.tooltip(null)},Me.onBodyRegionHover=',
-    'e?Se.tooltip(gpmHistoricalMapHover(Me,Me._hoverLL)||u6e(e),nm[0],nm[1]):Se.tooltip(null)},Me.onBodyRegionHover=');
+  js = replaceOnce(js, "var i2e=[\"climate-tip\",\"climate-stress-tip\",\"war-target-tip\"]",
+    "var i2e=[\"climate-tip\",\"climate-stress-tip\",\"war-target-tip\",\"gpm-history-map-tip\"]");
+  js = replaceOnce(js, "else{n.classList.remove(...i2e);let r=String(e);(n.childElementCount||n.textContent!==r)&&(n.textContent=r)}this._positionTip(t,a)",
+    "else if(e?.type===\"gpmHistoricalMap\")gpmRenderHistoricalMapTip(n,e);else n.classList.remove(...i2e),n.textContent=String(e);this._positionTip(t,a)");
+  js = replaceOnce(js, "let n=Q3&&ke._latLonAt&&ke.interactive&&!ke._dragging?ke._latLonAt(e.clientX,e.clientY):null,r=",
+    "const gpmHistoryTip=gpmHistoricalMapHoverAt(e);if(gpmHistoryTip){Se._hideTooltip?.();Se.tooltip(gpmHistoryTip,e.clientX,e.clientY);return}let n=Q3&&ke._latLonAt&&ke.interactive&&!ke._dragging?ke._latLonAt(e.clientX,e.clientY):null,r=");
+  js = replaceOnce(js, "e?Se.tooltip(n7e(e),ym[0],ym[1]):Se.tooltip(null)},ke.onBodyRegionHover=",
+    "e?Se.tooltip(gpmHistoricalMapHover(ke,ke._hoverLL)||n7e(e),ym[0],ym[1]):Se.tooltip(null)},ke.onBodyRegionHover=");
   js = replaceOnce(js,
-    "r=Mr.localPolityForProvince?.(n),i=r?Vue(r,e):e.__label;if(Ve&&L3",
-    "r=Mr.localPolityForProvince?.(n),i=gpmHistoricalNativeMapName(r?.__key||e.__key,r?Vue(r,e):e.__label);if(Ve&&L3");
-  js = replaceOnce(js, 'let i=(e.__name||"").toLocaleUpperCase(ee())',
+    "r=Rr.localPolityForProvince?.(n),i=r?C0e(r,e):e.__label;if(He&&Q3",
+    "r=Rr.localPolityForProvince?.(n),i=gpmHistoricalNativeMapName(r?.__key||e.__key,r?C0e(r,e):e.__label);if(He&&Q3");
+  js = replaceOnce(js, "let i=(e.__name||\"\").toLocaleUpperCase(Q())",
     'let i=gpmHistoricalNationLabel(this,e)');
   js = replaceOnce(js, 'for(let[n,r]of this._nlNodes){let i=this._polPalette.get(n);',
     'for(let[n,r]of this._nlNodes){if(n.startsWith("gpm-historical-")){const key=n.split("#",1)[0];if(gpmHistoricalCountryRetired(this,key)){this._nlDropAll(key);continue}}let i=this._polPalette.get(n);');
   js = replaceOnce(js, '_nlOwnerAt(e,t){let a=this._pickData;',
     '_nlOwnerAt(e,t){let gpmOwner=gpmHistoricalLabelOwnerAt(this,e,t);if(gpmOwner>=0)return gpmOwner;let a=this._pickData;');
-  js = replaceOnce(js, 'let a=(this._atlasMix||0)*Pt.clamp((e-.1)/.45,0,1)',
-    'let a=(this._atlasMix||0)*Pt.clamp((e-.1)/.45,0,1)*(this.activeBody==="earth"&&Xsa("earth")==="atlas"&&this._mode==="game"?Pt.smoothstep(this.camera.position.length(),vT.sm,qRe):1)');
-  js = replaceOnce(js, "if(t.visible!==n&&(t.visible=n),!!n)for(let r of this._nlNodes.values())",
-    "if(this._gpmHistoricalMap){let gpmMap=this._gpmHistoricalMap;gpmMap.atlasLabelOpacity=this.interactive&&this.activeBody===\"earth\"&&Xsa(\"earth\")===\"atlas\"?this._polMix||0:0;for(let gpmLabel of gpmMap.nativeLabels?.values()||[])gpmLabel.mesh.material.opacity=gpmMap.atlasLabelOpacity}if(t.visible!==n&&(t.visible=n),!!n)for(let r of this._nlNodes.values())");
-  js = replaceOnce(js, "this._atlasHold=Pt.smoothstep(n,vT.sm,qRe)",
-    'this._atlasHold=this.activeBody==="earth"&&Xsa("earth")==="atlas"&&this._mode==="game"?1:Pt.smoothstep(n,vT.sm,qRe)');
-  js = replaceOnce(js, 'name:j(n||{key:a,name:e.__label||""},a),flagUrl:Li(n?.a2)||""',
-    'name:gpmHistoricalNativeMapName(a,j(n||{key:a,name:e.__label||""},a)),flagUrl:gpmHistoricalNativeMapFlag(a,Li(n?.a2)||"")');
-  js = replaceOnce(js, "r=Mr.localPolityForProvince?.(n);if(r){Me.setSelected",
-    "r=Mr.localPolityForProvince?.(n);if(gpmHistoricalClickProvince(Me,n,t))return;if(r){Me.setSelected");
+  js = replaceOnce(js, "let a=(this._atlasMix||0)*It.clamp((e-.1)/.45,0,1)",
+    "let a=(this._atlasMix||0)*It.clamp((e-.1)/.45,0,1)*(this.activeBody===\"earth\"&&$0a(\"earth\")===\"atlas\"&&this._mode===\"game\"?It.smoothstep(this.camera.position.length(),uE.sm,qRe):1)");
+  js = replaceOnce(js, "if(t.visible!==n&&(t.visible=n),!!n&&a!==this._nlOpacityApplied){this._nlOpacityApplied=a;for(let r of this._nlNodes.values())",
+    "if(this._gpmHistoricalMap){let gpmMap=this._gpmHistoricalMap;gpmMap.atlasLabelOpacity=this.interactive&&this.activeBody===\"earth\"&&Xsa(\"earth\")===\"atlas\"?this._polMix||0:0;for(let gpmLabel of gpmMap.nativeLabels?.values()||[])gpmLabel.mesh.material.opacity=gpmMap.atlasLabelOpacity}if(t.visible!==n&&(t.visible=n),!!n&&a!==this._nlOpacityApplied){this._nlOpacityApplied=a;for(let r of this._nlNodes.values())");
+  js = replaceOnce(js, "this._atlasHold=It.smoothstep(r,uE.sm,pTe)",
+    "this._atlasHold=this.activeBody===\"earth\"&&$0a(\"earth\")===\"atlas\"&&this._mode===\"game\"?1:It.smoothstep(r,uE.sm,pTe)");
+  js = replaceOnce(js, "name:j(n||{key:a,name:e.__label||\"\"},a),flagUrl:ji(n?.a2)||\"\"",
+    "name:gpmHistoricalNativeMapName(a,j(n||{key:a,name:e.__label||\"\"},a)),flagUrl:gpmHistoricalNativeMapFlag(a,ji(n?.a2)||\"\")");
+  js = replaceOnce(js, "r=Rr.localPolityForProvince?.(n);if(r){ke.setSelected",
+    "r=Rr.localPolityForProvince?.(n);if(gpmHistoricalClickProvince(ke,n,t))return;if(r){ke.setSelected");
   js = replaceOnce(js, "resetSessionVisuals(){this._resetStrikes()", "resetSessionVisuals(){gpmClearHistoricalMap(this);this._resetStrikes()");
-  js = replaceOnce(js, "this._updateBaseMarkers(),this._updateFormationMarkers()",
-    "this._updateBaseMarkers(),gpmPositionHistoricalMap(this),this._updateFormationMarkers()");
-  js = replaceOnce(js, 'QK("load",u?.saveRepairs)', 'QK("load",u?.saveRepairs),gpmPrefetchHistoricalMap(s)');
-  js = replaceOnce(js, 'Ws.applyWorld(),Ws.syncLights()', 'Ws.applyWorld(),Ws.structure()?.bornCountries?.length&&(Me._territoryMutated=!0),Ws.syncLights()');
+  js = replaceOnce(js, 'lr(this,"bases",this._updateBaseMarkers),lr(this,"formations",this._updateFormationMarkers)',
+    'lr(this,"bases",this._updateBaseMarkers),lr(this,"ppo-historical-map",function(){gpmPositionHistoricalMap(this)}),lr(this,"formations",this._updateFormationMarkers)');
+  js = replaceOnce(js, "rW(\"load\",u?.saveRepairs)", "rW(\"load\",u?.saveRepairs),gpmPrefetchHistoricalMap(s)");
+  js = replaceOnce(js, "nl.applyWorld(),nl.syncLights()", "nl.applyWorld(),nl.structure()?.bornCountries?.length&&(ke._territoryMutated=!0),nl.syncLights()");
   // Keep compact border loops aligned with the fine province fill at close zoom.
-  js = replaceOnce(js, 'function PAe(e,t,a,n){if(!e||e.length<2)return;',
-    `function PAe(e,t,a,n){if(!e||e.length<2)return;
+  js = replaceOnce(js, "function IRe(e,t,a,n){if(!e||e.length<2)return;",
+    `function IRe(e,t,a,n){if(!e||e.length<2)return;
     const first=e[0],last=e[e.length-1];
-    if(a===.012&&t===ht*1.00135&&first[0]===last[0]&&first[1]===last[1]&&
-      e.every(([lon,lat])=>Math.hypot(lon-first[0],lat-first[1])<10*a)){
-      a=Number.EPSILON;t=ht*1.0008;
+    if(a===.012&&t===pt*1.00135&&first[0]===last[0]&&first[1]===last[1]&&
+      e.every(([lon,fit])=>Math.hypot(lon-first[0],fit-first[1])<10*a)){
+      a=Number.EPSILON;t=pt*1.0008;
     }`);
-  js = replaceOnce(js, 'provinceBordersFor:X,adjacency:A', `provinceBordersFor:X,gpmPartyMapFeatures:gpmCreatePartyMapFeatures(t,N),gpmPoliticalEdges:classify=>{
+  js = replaceOnce(js, "provinceBordersFor:Y,adjacency:A", `provinceBordersFor:Y,gpmPartyMapFeatures:gpmCreatePartyMapFeatures(t,N),gpmPoliticalEdges:classify=>{
     const edges={control:{type:"MultiLineString",coordinates:[]},captured:{type:"MultiLineString",coordinates:[]}};
     for(const [arc,owners] of se){
       if(owners.length!==2)continue;
@@ -1519,16 +1519,16 @@ function patchHistoricalConflictMapRenderer(source, replaceOnce) {
     }
     return edges;
   },adjacency:A`);
-  js = replaceOnce(js, 'Me._forceStrategic=!1,Xu("earth"),Me.capitalPop=',
-    'ela("earth","atlas"),Xu("earth"),Me.capitalPop=');
-  js = replaceOnce(js, 'Se.showScreen("game"),ct("hud-focus")',
-    'await gpmPrepareHistoricalMap(Me,Ve),Se.showScreen("game"),gpmPositionHistoricalMap(Me),ct("hud-focus")');
-  js = replaceOnce(js, 'nut(Ws.applyTerritoryChange(m)),DB.clear(),NR()',
-    'nut(Ws.applyTerritoryChange(m)),DB.clear(),NR();void gpmRefreshHistoricalMap(Me,Ve,true)');
-  js = replaceOnce(js, "Ws.onTerritoryProjected=m=>{Me._territoryMutated=!0,nut(m)}",
-    "Ws.onTerritoryProjected=m=>{Me._territoryMutated=!0,nut(m);void gpmRefreshHistoricalMap(Me,Ve,true)}");
-  js = replaceOnce(js, '{id:"module",run:()=>Se.refreshTabTick(Ve,e)},',
-    '{id:"module",run:()=>Se.refreshTabTick(Ve,e)},{id:"ppo-historical-map",run:()=>{void gpmRefreshHistoricalMap(Me,Ve)}},');
+  js = replaceOnce(js, "ke._forceStrategic=!1,ld(\"earth\"),ke.capitalPop=",
+    "F0a(\"earth\",\"atlas\"),ld(\"earth\"),ke.capitalPop=");
+  js = replaceOnce(js, "Se.showScreen(\"game\"),lt(\"hud-focus\")",
+    "await gpmPrepareHistoricalMap(ke,He),Se.showScreen(\"game\"),gpmPositionHistoricalMap(ke),lt(\"hud-focus\")");
+  js = replaceOnce(js, "ppt(nl.applyTerritoryChange(m)),Rq.clear(),cR()",
+    "ppt(nl.applyTerritoryChange(m)),Rq.clear(),cR();void gpmRefreshHistoricalMap(ke,He,true)");
+  js = replaceOnce(js, "nl.onTerritoryProjected=m=>{ke._territoryMutated=!0,ppt(m)}",
+    "nl.onTerritoryProjected=m=>{ke._territoryMutated=!0,ppt(m);void gpmRefreshHistoricalMap(ke,He,true)}");
+  js = replaceOnce(js, "{id:\"module\",run:()=>Se.refreshTabTick(He,e)},",
+    "{id:\"module\",run:()=>Se.refreshTabTick(He,e)},{id:\"ppo-historical-map\",run:()=>{void gpmRefreshHistoricalMap(ke,He)}},");
   return js;
 }
 

@@ -2,16 +2,16 @@ const gpmFrontlineArrowPointLimit = 2048;
 const gpmFrontlineCoastSnapKm = 95;
 
 function gpmFrontlineArrowPoints(input) {
-  if (!Array.isArray(input) || input.length < 2 || input.length > gpmFrontlineArrowPointLimit || !input.every(eoe)) return null;
-  return input.some(point => Zn(input[0], point) > 1) ? input.map(point => point.slice()) : null;
+  if (!Array.isArray(input) || input.length < 2 || input.length > gpmFrontlineArrowPointLimit || !input.every(ane)) return null;
+  return input.some(point => ii(input[0], point) > 1) ? input.map(point => point.slice()) : null;
 }
 
 function gpmFrontlineMidpoint(line) {
-  const segments = line.slice(1).map((point, index) => Zn(line[index], point));
+  const segments = line.slice(1).map((point, index) => ii(line[index], point));
   let remaining = segments.reduce((sum, distance) => sum + distance, 0) / 2;
   for (let index = 0; index < segments.length; index++) {
     const distance = segments[index];
-    if (distance > 0 && remaining <= distance) return ik(line[index], line[index + 1], remaining / distance);
+    if (distance > 0 && remaining <= distance) return Wk(line[index], line[index + 1], remaining / distance);
     remaining -= distance;
   }
   return line.at(-1).slice();
@@ -19,13 +19,13 @@ function gpmFrontlineMidpoint(line) {
 
 function gpmFrontlineLandPoint(sim, field, point) {
   if (field && !field.terrain[gpmFrontlineCell(field, ...point)]) return false;
-  return !!t8(sim, ...point);
+  return !!h8(sim, ...point);
 }
 
 function gpmFrontlineLandSegment(sim, field, a, b) {
-  const samples = Math.max(1, Math.ceil(Zn(a, b) / 1.5));
+  const samples = Math.max(1, Math.ceil(ii(a, b) / 1.5));
   for (let index = 1; index < samples; index++) {
-    if (!gpmFrontlineLandPoint(sim, field, ik(a, b, index / samples))) return false;
+    if (!gpmFrontlineLandPoint(sim, field, Wk(a, b, index / samples))) return false;
   }
   return true;
 }
@@ -48,7 +48,7 @@ function gpmFrontlineTerrain(sim, war, owner) {
     if (!legalProvinces.has(id)) {
       const province = sim.world.provinces[id];
       const provinceSide = war.participants[province?.__countryKey]?.side;
-      legalProvinces.set(id, !!provinceSide && $r(war, province.__countryKey) && !u_A(sim, province.__provKey, war.id) &&
+      legalProvinces.set(id, !!provinceSide && Ao(war, province.__countryKey) && !jOA(sim, province.__provKey, war.id) &&
         (provinceSide === side || gpmHistoricalCheckOccupation(sim, war, province)));
     }
     return legalProvinces.get(id);
@@ -76,7 +76,7 @@ function gpmFrontlineStartingCell(war, terrain, start, line) {
   for (let cell = 0; cell < war.field.terrain.length; cell++) {
     if (!war.field.terrain[cell]) continue;
     const position = terrain.center(cell);
-    const distance = Zn(start, position);
+    const distance = ii(start, position);
     if (distance >= score || line && gpmFrontlineRoute(line, position).distanceKm > gpmFrontlineSectorKm || !terrain.eligible(cell)) continue;
     score = distance;
     best = cell;
@@ -113,7 +113,7 @@ function gpmFrontlineGridPath(sim, war, owner, points, line, objectiveProvinceKe
         remainingDistance = 0;
         break;
       }
-      const distance = Zn(position, goal);
+      const distance = ii(position, goal);
       if (distance < remainingDistance && terrain.eligible(cell)) { closest = cell; remainingDistance = distance; }
     }
     for (const next of gpmFrontlineGridNeighbors(field, cell)) {
@@ -129,7 +129,7 @@ function gpmFrontlineGridPath(sim, war, owner, points, line, objectiveProvinceKe
   if (!gpmFrontlineLandStroke(sim, field, path)) {
     // Only cells on a candidate route pay for polygon and hole checks. If the raster
     // approximates a narrow bay, ask the native graph solver to avoid that vector gap.
-    const solve = ikA({ count: field.terrain.length, distance: (a, b) => Zn(terrain.center(a), terrain.center(b)),
+    const solve = F_A({ count: field.terrain.length, distance: (a, b) => ii(terrain.center(a), terrain.center(b)),
       neighbors: current => gpmFrontlineGridNeighbors(field, current).filter(next => terrain.eligible(next) &&
         gpmFrontlineLandSegment(sim, field, terrain.center(current), terrain.center(next))) });
     const exact = solve(start, closest, terrain.eligible);
@@ -142,7 +142,7 @@ function gpmFrontlineGridPath(sim, war, owner, points, line, objectiveProvinceKe
   for (let from = 0; from < path.length - 1;) {
     let to = Math.min(from + 12, path.length - 1);
     while (to > from + 1 && !gpmFrontlineLandSegment(sim, field, path[from], path[to])) to--;
-    if (Zn(route.at(-1), path[to]) > .001) route.push(path[to]);
+    if (ii(route.at(-1), path[to]) > .001) route.push(path[to]);
     from = to;
   }
   return gpmFrontlineArrowPoints(route);

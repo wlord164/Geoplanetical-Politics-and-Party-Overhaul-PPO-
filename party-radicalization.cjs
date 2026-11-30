@@ -9,7 +9,7 @@ function gpmPoliticalCrisisSignals(sim, country) {
   const unemployment = country.unemployment;
   const inflation = country.inflation;
   const normalInflation = Math.max(4, (country.inflationObserved0 || 0) + 2);
-  const health = En(sim, country.key)?.status;
+  const health = yn(sim, country.key)?.status;
   return {
     jobs: Math.max(unit((unemployment - 9) / 14), unit((unemployment - country.unemployment0 - 2) / 8),
       unit((-country.growth - .7) / 8)),
@@ -59,7 +59,7 @@ function gpmPoliticalCrisisAppeal(party, pressure) {
 
 function gpmPoliticalCrisisUpdate(sim, country, day = sim.day) {
   const polity = country.pol;
-  const groups = PUe(country);
+  const groups = hWe(country);
   if (!polity?.parties?.length || !groups.length || !Number.isFinite(day)) return null;
   const current = gpmPoliticalCrisisSignals(sim, country);
   const { failure, ...issues } = current;
@@ -67,8 +67,8 @@ function gpmPoliticalCrisisUpdate(sim, country, day = sim.day) {
   const prior = polity.gpmPoliticalCrisis;
   if (prior?.lastDay >= day) return prior.weights || null;
   if (!prior && (acute <= .22 || failure <= .24)) return null;
-  const ruling = Bkr(polity);
-  const government = Ut(country);
+  const ruling = tTr(polity);
+  const government = Yt(country);
   const handover = prior && prior.government !== government;
   const weeks = Math.min(2, Math.max(1, Math.round((day - (prior?.lastDay ?? day)) / 7)));
   const smooth = (before, now) => now + ((before || 0) - now) * (now > before ? .79 : .72) ** weeks;
@@ -119,16 +119,16 @@ function patchPoliticalCrisisWorker(source, replaceOnce) {
     gpmPoliticalCrisisAppeal, gpmPoliticalCrisisUpdate, gpmPoliticalCrisisRecruitment, gpmPoliticalCrisisView].join("\n");
   const changes = [
     ['registerPartyOrganizing();', declarations + '\nregisterPartyOrganizing();'],
-    ['k1a(e,t),G8t(e,t);let{signals:a,options:r}=Uhe(e,t);', 'k1a(e,t),G8t(e,t),gpmPoliticalCrisisUpdate(e,t);let{signals:a,options:r}=Uhe(e,t);'],
-    ['growthGainPct:Ohe(e,t),onInvalidBloc:', 'growthGainPct:Ohe(e,t),crisisWeights:t.pol?.gpmPoliticalCrisis?.weights,onInvalidBloc:'],
+    ["Ypa(e,t),ybt(e,t);let{signals:a,options:r}=a5e(e,t);", "Ypa(e,t),ybt(e,t),gpmPoliticalCrisisUpdate(e,t);let{signals:a,options:r}=a5e(e,t);"],
+    ["growthGainPct:e5e(e,t),onInvalidBloc:", "growthGainPct:e5e(e,t),crisisWeights:t.pol?.gpmPoliticalCrisis?.weights,onInvalidBloc:"],
     ['growthGainPct:A.growthGainPct,onInvalidBloc:A.onInvalidBloc})', 'growthGainPct:A.growthGainPct,crisisWeights:A.crisisWeights,onInvalidBloc:A.onInvalidBloc})'],
-    ['b*=_8t(h,E.id)*partyOrganizingWeight(h,E.id)',
-      'b*=_8t(h,E.id)*partyOrganizingWeight(h,E.id)*(A.crisisWeights?.[h.id]??1)'],
-    ['_electorateBreakdown(t){return w1a(this,t)}', '_electorateBreakdown(t,gpmIncludeCrisis=true){return w1a(this,t,gpmIncludeCrisis)}'],
-    ['function w1a(e,t){', 'function w1a(e,t,gpmIncludeCrisis=true){'],
-    ['let c=v1a(A,l,o),u=Object.entries(c)', 'let c=v1a(A,l,o,gpmIncludeCrisis?A.gpmPoliticalCrisis?.weights:null),u=Object.entries(c)'],
-    ['function v1a(e,t,A){return TUe', 'function v1a(e,t,A,gpmCrisisWeights=null){return TUe'],
-    ['charisma:1,growthGainPct:A})}function S1a', 'charisma:1,growthGainPct:A,crisisWeights:gpmCrisisWeights})}function S1a'],
+    ["b*=Qbt(h,E.id)*partyOrganizingWeight(h,E.id)",
+      "b*=Qbt(h,E.id)*partyOrganizingWeight(h,E.id)*(A.crisisWeights?.[h.id]??1)"],
+    ["_electorateBreakdown(t){return Upa(this,t)}", "_electorateBreakdown(t,gpmIncludeCrisis=true){return Upa(this,t,gpmIncludeCrisis)}"],
+    ["function Upa(e,t){", "function Upa(e,t,gpmIncludeCrisis=true){"],
+    ["let c=Opa(A,l,o),u=Object.entries(c)", "let c=Opa(A,l,o,gpmIncludeCrisis?A.gpmPoliticalCrisis?.weights:null),u=Object.entries(c)"],
+    ["function Opa(e,t,A){return CWe", "function Opa(e,t,A,gpmCrisisWeights=null){return CWe"],
+    ["charisma:1,growthGainPct:A})}function Gpa", "charisma:1,growthGainPct:A,crisisWeights:gpmCrisisWeights})}function Gpa"],
   ];
   return changes.reduce((bundle, [before, after]) => replaceOnce(bundle, before, after), source);
 }

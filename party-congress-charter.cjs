@@ -122,10 +122,10 @@ function advancePartyCongressCharterAI(sim, country, party, data) {
 }
 
 function registerPartyCongressCharter() {
-  gNt("gpm.party.congressCharter", {
+  iRt("gpm.party.congressCharter", {
     apply(sim, country, input) {
-      if (country.key !== sim.playerKey || Lo(country) !== input.partyId) return { ok: false, reason: "party" };
-      return applyPartyCongressCharter(sim, country, Gq(country, input.partyId), input.motionId, input.value, input.expected);
+      if (country.key !== sim.playerKey || Xo(country) !== input.partyId) return { ok: false, reason: "party" };
+      return applyPartyCongressCharter(sim, country, Uj(country, input.partyId), input.motionId, input.value, input.expected);
     },
   });
 }

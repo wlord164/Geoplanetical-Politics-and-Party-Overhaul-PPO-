@@ -10,13 +10,13 @@ function gpmFrontlineArmyRoot(plans, plan) {
 }
 
 function gpmFrontlineGenerals(sim, owner) {
-  const culture = bs(owner);
+  const culture = Ks(owner);
   return Array.from({ length: 8 }, (_, index) => {
-    const seed = Hu(`${owner}:gpm-frontline-general:${sim.rngSeed0}:${index}`) >>> 0 || 1;
+    const seed = cd(`${owner}:gpm-frontline-general:${sim.rngSeed0}:${index}`) >>> 0 || 1;
     const g = (seed >>> 5) % 9 === 0 ? "f" : "m";
-    const person = jD(culture, g, seed);
+    const person = Rx(culture, g, seed);
     return { id: `gpm-general:${owner}:${index}`, name: person.name, countryKey: owner, g,
-      born: 1970 + seed % 13, culture: typeof culture === "string" ? culture : mZ(culture, seed), _seed: seed, _station: "militaire" };
+      born: 1970 + seed % 13, culture: typeof culture === "string" ? culture : dX(culture, seed), _seed: seed, _station: "militaire" };
   });
 }
 
@@ -70,8 +70,8 @@ function gpmFrontlineSameGroup(a, b) {
 
 function gpmFrontlineWar(sim, war, owner = sim.playerKey) {
   const participant = war?.participants?.[owner];
-  return war?.mode === "operational" && war.status !== "ended" && war.campaign?.scope !== zd &&
-    Qc(sim, owner) && participant && ["principal", "cobelligerent"].includes(participant.role || "principal");
+  return war?.mode === "operational" && war.status !== "ended" && war.campaign?.scope !== s1 &&
+    wc(sim, owner) && participant && ["principal", "cobelligerent"].includes(participant.role || "principal");
 }
 
 function gpmFrontlineActivePlans(war, owner) {
@@ -100,13 +100,13 @@ function gpmFrontlineObjectiveState(sim, war, owner, arrow, key) {
   const field = war.field;
   const cell = gpmFrontlineCell(field, ...endpoint);
   const nativeProvince = field?.terrain[cell] ? sim.world.provinces[field.prov[cell]] : null;
-  const province = key == null ? nativeProvince || (bE(...endpoint) === "land" ? sim.world.provByKey.get(LQ(...endpoint)) : null)
+  const province = key == null ? nativeProvince || (TE(...endpoint) === "land" ? sim.world.provByKey.get(sm(...endpoint)) : null)
     : sim.world.provByKey.get(key);
   if (!province?.__provKey || (key != null && nativeProvince && province !== nativeProvince)) return { reason: "objective" };
   const side = war.participants[owner]?.side;
   const provinceSide = war.participants[province.__countryKey]?.side;
   const occupierSide = war.participants[province.__occupier]?.side;
-  if (!side || !provinceSide || !$r(war, province.__countryKey) || u_A(sim, province.__provKey, war.id)) return { reason: "objective" };
+  if (!side || !provinceSide || !Ao(war, province.__countryKey) || jOA(sim, province.__provKey, war.id)) return { reason: "objective" };
   const controlled = nativeProvince ? field.control[cell] === (side === "A" ? 1 : 0) : (occupierSide || provinceSide) === side;
   if (controlled) return { key: province.__provKey, controlled };
   if (provinceSide !== side && !gpmHistoricalCheckOccupation(sim, war, province)) return { reason: "regional_scope" };
@@ -117,11 +117,11 @@ function gpmFrontlineRoute(points, location) {
   let nearest = { distanceKm: Infinity, alongKm: 0 };
   let total = 0;
   for (let i = 1; i < points.length; i++) {
-    const point = GT(points[i - 1], points[i], location, Infinity);
+    const point = xN(points[i - 1], points[i], location, Infinity);
     if (point && point.distanceKm < nearest.distanceKm) nearest = {
       distanceKm: point.distanceKm, alongKm: total + point.alongKm, position: point.ll, segmentEnd: i,
     };
-    total += Zn(points[i - 1], points[i]);
+    total += ii(points[i - 1], points[i]);
   }
   return { ...nearest, total };
 }
@@ -132,17 +132,17 @@ function gpmFrontlineDisplayArrow(sim, war, arrow, line) {
   // approach when a winding route passes near more than one part of the line.
   const approach = gpmFrontlineRoute(arrow, gpmFrontlineMidpoint(line));
   const origin = gpmFrontlineRoute(line, approach.position).position;
-  if (Zn(origin, arrow[0]) < .01) return null;
+  if (ii(origin, arrow[0]) < .01) return null;
   const progress = gpmFrontlineRoute(arrow, origin);
   const remaining = arrow.slice(progress.segmentEnd);
-  if (remaining.length > 1 && Zn(origin, remaining[0]) < .01) remaining.shift();
+  if (remaining.length > 1 && ii(origin, remaining[0]) < .01) remaining.shift();
   if (progress.distanceKm < .01) return [origin, ...remaining];
   // Keep land-routed orders clear of water when the new front moves off the
   // planned route. A short bend can reconnect to its original approach.
   const field = war.field?.terrain ? war.field : null;
   if (gpmFrontlineLandStroke(sim, field, [origin, remaining[0]])) return [origin, ...remaining];
   if (!gpmFrontlineLandStroke(sim, field, [origin, progress.position])) return null;
-  if (Zn(progress.position, remaining[0]) >= .01) remaining.unshift(progress.position);
+  if (ii(progress.position, remaining[0]) >= .01) remaining.unshift(progress.position);
   return [origin, ...remaining];
 }
 
@@ -151,7 +151,7 @@ function gpmFrontlineStations(war) {
   const stations = new Map();
   for (const side of ["A", "B"]) {
     for (const slot of Object.values(war?.frontSlots?.[side] || {})) {
-      if (!slot?.stationId || !eoe(slot.ll)) continue;
+      if (!slot?.stationId || !ane(slot.ll)) continue;
       stations.set(slot.stationId, { id: slot.stationId, lon: slot.ll[0], lat: slot.ll[1] });
     }
   }
@@ -171,9 +171,9 @@ function gpmFrontlinePlanLine(war, line, parent) {
 }
 
 function gpmFrontlineFormationReason(sim, war, owner, formation) {
-  if (!formation || formation.owner !== owner || formation.domain !== "land" || formation.type === "reserve" || kE(formation) <= 0) return "formation";
+  if (!formation || formation.owner !== owner || formation.domain !== "land" || formation.type === "reserve" || HE(formation) <= 0) return "formation";
   if (formation.state === "forming") return "forming";
-  return ooe(formation, war.id).reason || $S(sim, formation, war) || null;
+  return sne(formation, war.id).reason || a6(sim, formation, war) || null;
 }
 
 function gpmFrontlinePrepare(sim, country, input, operation) {
@@ -250,7 +250,7 @@ function gpmFrontlinePrepare(sim, country, input, operation) {
 function gpmFrontlineFreezeLine(sim, war, plan) {
   const side = war.participants[plan.owner]?.side;
   const slots = war.frontSlots?.[side];
-  const positions = plan.formationIds.map(id => slots?.[id]?.ll).filter(eoe);
+  const positions = plan.formationIds.map(id => slots?.[id]?.ll).filter(ane);
   plan.holdLine = gpmFrontlineTrackedLine(war, plan, positions) || plan.holdLine;
 }
 
@@ -331,7 +331,7 @@ function gpmFrontlineChange(sim, country, input, operation) {
 }
 
 function registerFrontlinePlans() {
-  for (const operation of ["upsert", "mode", "remove", "army"]) kt(`gpm.frontline.${operation}`, {
+  for (const operation of ["upsert", "mode", "remove", "army"]) _t(`gpm.frontline.${operation}`, {
     competencyDomains: ["defense"],
     validate: (sim, country, input) => {
       const result = gpmFrontlinePrepare(sim, country, input, operation);
@@ -380,12 +380,12 @@ function gpmFrontlineView(sim, input) {
   const active = gpmFrontlineActivePlans(war, owner);
   const liveLines = gpmFrontlineCachedLines(war);
   const side = war.participants[owner].side;
-  const formations = Ve(sim, sim.countries.get(owner)).filter(unit => unit.domain === "land" && unit.type !== "reserve").map(unit => {
+  const formations = et(sim, sim.countries.get(owner)).filter(unit => unit.domain === "land" && unit.type !== "reserve").map(unit => {
     const assigned = active.find(plan => plan.formationIds.includes(unit.id)) ||
       plans.find(plan => !plan.line.length && plan.formationIds.includes(unit.id));
     const reason = gpmFrontlineFormationReason(sim, war, owner, unit);
-    return { id: unit.id, name: unit.name || `${unit.type} ${unit.ord ?? ""}`.trim(), position: Pe(sim, unit) || null,
-      org: unit.org ?? Math.round(P0(unit) * 100), ammoDays: unit.supply?.ammoDays ?? null, planId: assigned?.id ?? null,
+    return { id: unit.id, name: unit.name || `${unit.type} ${unit.ord ?? ""}`.trim(), position: De(sim, unit) || null,
+      org: unit.org ?? Math.round(W0(unit) * 100), ammoDays: unit.supply?.ammoDays ?? null, planId: assigned?.id ?? null,
       armyId: assigned ? gpmFrontlineArmyRoot(plans, assigned)?.id ?? null : null,
       posture: unit._stance || unit.order?.kind || null, eligible: !reason, reason,
       ...gpmFrontlineTelemetry(sim, war, unit, assigned, reason) };
@@ -398,7 +398,7 @@ function gpmFrontlineView(sim, input) {
       const army = gpmFrontlineArmyRoot(plans, plan);
       const slots = war.frontSlots?.[side];
       const activePlan = active.includes(plan);
-      const positions = activePlan ? plan.formationIds.map(id => slots?.[id]?.ll).filter(eoe) : [];
+      const positions = activePlan ? plan.formationIds.map(id => slots?.[id]?.ll).filter(ane) : [];
       const tracked = liveLines?.get(plan.id) || gpmFrontlineTrackedLine(war, plan, positions);
       const displayArrow = !plan.completed && activePlan && gpmFrontlineDisplayArrow(sim, war, plan.arrow, tracked);
       return { ...summary, armyId: army.id, name: army.name, slot: army.slot, generalId: army.generalId,
@@ -442,18 +442,18 @@ function gpmFrontlineRank(plan, stations) {
 
 function gpmFrontlineDestination(sim, formation, enemy) {
   if (formation?.owner !== sim.playerKey) return null;
-  const war = uOA(sim, formation) || sim.wars?.get(enemy);
+  const war = JLA(sim, formation) || sim.wars?.get(enemy);
   const plan = gpmFrontlineOrders(sim, war, formation);
   if (!plan || war.status !== "active") return null;
   const side = war.participants[plan.owner].side;
   const ranked = gpmFrontlineRank(plan, gpmFrontlineStations(war));
   for (const { station } of ranked) {
     const point = [station.lon, station.lat];
-    const contact = cVe(sim, war, side, point);
-    const key = contact && Hf(contact.nodeId);
-    if (!key || Zn(point, [contact.lon, contact.lat]) > 90) continue;
+    const contact = XJe(sim, war, side, point);
+    const key = contact && i3(contact.nodeId);
+    if (!key || ii(point, [contact.lon, contact.lat]) > 90) continue;
     return { assignmentPatch: { warKey: enemy, sectorProvKey: key, gpmFrontlinePlanId: plan.id,
-      gpmFrontlineReceivedDay: sim.day ?? 0, gpmFrontlineRevision: plan.revision || 0 }, goalProvId: HB(sim, key),
+      gpmFrontlineReceivedDay: sim.day ?? 0, gpmFrontlineRevision: plan.revision || 0 }, goalProvId: n2(sim, key),
       destLL: [contact.lon, contact.lat], dest: { type: "front", warKey: enemy, provKey: key } };
   }
   return { goalProvId: -1, destLL: null, dest: { type: "front", warKey: enemy, provKey: null } };
@@ -469,11 +469,11 @@ function gpmFrontlineHeldContour(sim, war, plan, endpoint) {
   const side = war.participants[plan.owner].side;
   const origins = plan.formationIds.map(id => sim.formations.get(id))
     .filter(unit => unit?.owner === plan.owner && unit.assignment?.conflictId === war.id && unit.location?.type === "front")
-    .map(unit => Pe(sim, unit)).filter(eoe);
+    .map(unit => De(sim, unit)).filter(ane);
   if (!origins.length) return null;
   const reachable = point => origins.some(origin => {
-    const contact = uVe(sim, war, side, origin, point);
-    return contact && Zn(point, [contact.lon, contact.lat]) <= 30;
+    const contact = $Je(sim, war, side, origin, point);
+    return contact && ii(point, [contact.lon, contact.lat]) <= 30;
   });
   return gpmFrontlineTraceWindow(war, endpoint, gpmFrontlineTraceWidth(plan.line), reachable);
 }
@@ -544,14 +544,14 @@ function gpmFrontlineSlots(sim, war, side, units, stations, defaultSlots, staffO
       const line = plan.holdLine || plan.line;
       ranked = ranked.map(entry => ({ ...entry, along: gpmFrontlineRoute(line, [entry.station.lon, entry.station.lat]).alongKm }))
         .sort((a, b) => a.along - b.along || a.score - b.score);
-      const spread = new Set(FVr(ranked.map(entry => entry.station), group.length).map(station => station.id));
+      const spread = new Set(kto(ranked.map(entry => entry.station), group.length).map(station => station.id));
       ranked = ranked.filter(entry => spread.has(entry.station.id));
     }
     const remaining = ranked.slice(0, group.length);
     for (const formation of group) {
       if (!remaining.length) break;
-      const current = defaultSlots?.[formation.id]?.ll || Pe(sim, formation) || plan.line[0];
-      remaining.sort((a, b) => Zn(current, [a.station.lon, a.station.lat]) - Zn(current, [b.station.lon, b.station.lat]));
+      const current = defaultSlots?.[formation.id]?.ll || De(sim, formation) || plan.line[0];
+      remaining.sort((a, b) => ii(current, [a.station.lon, a.station.lat]) - ii(current, [b.station.lon, b.station.lat]));
       const { station, index } = remaining.shift();
       const point = [station.lon, station.lat];
       if (defaultSlots?.[formation.id]?.stationId !== station.id) formation._frontNodeRoute = null;
@@ -565,7 +565,7 @@ function gpmFrontlineSlots(sim, war, side, units, stations, defaultSlots, staffO
         plan.holdLineUnavailable = false;
       }
     }
-    const positions = group.map(unit => plannedSlots[unit.id]?.ll).filter(eoe);
+    const positions = group.map(unit => plannedSlots[unit.id]?.ll).filter(ane);
     const tracked = gpmFrontlineTrackedLine(war, plan, positions);
     lines.set(plan.id, tracked || []);
   }
@@ -576,8 +576,8 @@ function gpmFrontlineSlots(sim, war, side, units, stations, defaultSlots, staffO
   }
   const remainingUnits = ordinary.filter(unit => !plannedSlots[unit.id]);
   if (available.size && remainingUnits.length) {
-    const objective = sim.world.provByKey.get(Lz(sim, war, staffOwner))?.__centroid || null;
-    const remainder = UVr(sim, war, side, remainingUnits, stations.filter(station => available.has(station.id)), objective);
+    const objective = sim.world.provByKey.get(UV(sim, war, staffOwner))?.__centroid || null;
+    const remainder = Rto(sim, war, side, remainingUnits, stations.filter(station => available.has(station.id)), objective);
     Object.assign(plannedSlots, remainder);
   }
   war.frontSlots[side] = plannedSlots;
@@ -590,13 +590,13 @@ function gpmFrontlineOrderKind(sim, war, formation, fallback) {
   const side = war.participants[plan.owner].side;
   if (plan.mode !== "advance" || plan.completed || plan.resumeRequired || war.status !== "active" ||
       formation.assignment?.conflictId !== war.id || formation.location?.type !== "front" || !war.frontSlots?.[side]?.[formation.id] ||
-      ER(formation) <= .3 || (formation.supply?.ammoDays ?? 0) < 3) return "hold";
+      JR(formation) <= .3 || (formation.supply?.ammoDays ?? 0) < 3) return "hold";
   const objective = gpmFrontlineObjectiveState(sim, war, plan.owner, plan.arrow, plan.objectiveProvinceKey);
   return objective.reason || objective.controlled ? "hold" : "attack";
 }
 
 function gpmFrontlineCombatStance(sim, war, formation, fallback, resupply) {
-  const stance = Jca(formation, fallback, sim.day || 0, resupply);
+  const stance = yEa(formation, fallback, sim.day || 0, resupply);
   if (!gpmFrontlineOrders(sim, war, formation) || !["attack", "hold"].includes(stance)) return stance;
   return stance === "attack" && gpmFrontlineOrderKind(sim, war, formation, "hold") === "hold" ? "hold" : stance;
 }
@@ -635,11 +635,11 @@ function gpmFrontlinePressureFilter(sim, war) {
     if (!provinceSide) return false;
     if (provinceSide !== side) {
       if (!provinceAllowed.has(province.__provKey)) provinceAllowed.set(province.__provKey,
-        gpmHistoricalCheckOccupation(sim, war, province) && !u_A(sim, province.__provKey, war.id));
+        gpmHistoricalCheckOccupation(sim, war, province) && !jOA(sim, province.__provKey, war.id));
       if (!provinceAllowed.get(province.__provKey)) return false;
     }
     const target = gpmFrontlineRoute(plan.arrow, [lon, lat]);
     return target.distanceKm <= gpmFrontlineArrowKm && target.alongKm >= route.alongKm - 15 &&
-      (target.alongKm < target.total - 1 || Zn(plan.arrow.at(-1), [lon, lat]) <= 14);
+      (target.alongKm < target.total - 1 || ii(plan.arrow.at(-1), [lon, lat]) <= 14);
   };
 }
