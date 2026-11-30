@@ -883,9 +883,10 @@ function QKt(e,t,A){`);
     'this.sim=g,!r&&gpmUprising.captureStartingIdentities(g),r?retirePartyCongresses(g)',
     'this.sim=g,gpmInitializeCampaignRules(g,t.playerControl?.partyModRules,r),gpmMigrateDomesticCampaign(g),r&&(gpmMigrateFactionDoctrines(g),gpmCongressMigrateCurrents(g)),!r&&gpmUprising.captureStartingIdentities(g),r?retirePartyCongresses(g)');
   historical = replaceOnce(historical, '(A==="gpm.historicalMap"?',
-    '(A==="gpm.partyFactionQuote"?gpmFactionQuote(a,a.player,Gq(a.player,Lo(a.player)),t.params||{},"player"):' +
+    '(A==="gpm.partyFactionQuote"?gpmFactionQuote(a,a.player,Uj(a.player,Xo(a.player)),t.params||{},"player"):' +
     'A==="gpm.campaignRules"?{rules:gpmCampaignRulesFor(a),founding:a.gpmCampaignFounding??null}:' +
-    'A==="gpm.partyCampaignPlanForecast"?partyCampaignPlanForecast(a,a.player,Lo(a.player),t.params?.contestId):A==="gpm.historicalMap"?');
+    'A==="gpm.issueCampaignQuote"?(gpmActionMatchesActor({...t.params,verb:"gpm.party.issueCampaign.quote"},Io(a))?gpmIssueCampaignQuote(a,a.player,Xo(a.player),t.params):{ok:false,reason:"stale_actor"}):' +
+    'A==="gpm.partyCampaignPlanForecast"?partyCampaignPlanForecast(a,a.player,Xo(a.player),t.params?.contestId,t.params?.includeGuidance):A==="gpm.historicalMap"?');
   const { patchWorkingCapital } = require("./working-capital.cjs");
   const { patchTerritorialPayroll } = require("./territorial-payroll.cjs");
   historical = patchWorkingCapital(historical, replaceOnce);

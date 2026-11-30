@@ -153,6 +153,7 @@ function partyRegionalQuote(sim, country, party, kind, region, relocateHeadquart
   const organization = party.organization;
   let reason = null;
   if (record?.projects.some(project => project.kind === kind) || (record?.projects.length || 0) >= rules.maxRegionalProjects) reason = "active";
+  else if (gpmIssueCampaignOverlap(party, [], region.key)) reason = "overlap";
   else if (kind === "headquarters" && record?.headquarters &&
     partyRegionalProvince(sim, country, record.headquarters.id, record.headquarters.key) && (!relocateHeadquarters || hasHeadquarters)) reason = "headquarters";
   else if (kind === "rally" && day < availableDay) reason = "cooldown";

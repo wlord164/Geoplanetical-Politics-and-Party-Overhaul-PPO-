@@ -72,7 +72,7 @@ const style = `
 
 function gpmRegionalActionName(kind) {
   return { rally: "Hold rally", investment: "Build electoral presence", headquarters: "Establish headquarters",
-    meeting: "Public meeting", movement: "Peaceful backing", outreach: "Outreach" }[kind];
+    meeting: "Public meeting", movement: "Peaceful backing", outreach: "Outreach", "issue-campaign": "Issue Campaign" }[kind];
 }
 
 function gpmRegionalReason(quote, ui) {
@@ -80,6 +80,7 @@ function gpmRegionalReason(quote, ui) {
   if (quote.reason === "cooldown") return "Another rally is available here on " + ui.gameDate(quote.availableDay) + ".";
   return {
     active: "A project of this type is already underway.",
+    overlap: "An issue campaign is already working in this region.",
     headquarters: "Your party already has a headquarters.",
     saturated: "Local party presence is at its limit.",
     budget: "The party treasury is too low.",
