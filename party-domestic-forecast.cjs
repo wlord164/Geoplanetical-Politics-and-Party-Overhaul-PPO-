@@ -23,13 +23,22 @@ function gpmMigrateDomesticCampaign(sim) {
   sim.gpmDomesticMigration = 1;
 }
 
-function gpmProjectedRegionalParty(sim, country, party, electionDay) {
+function gpmProjectedRegionalParty(sim, country, party, electionDay, extra = null) {
   const regional = party.gpmRegional;
-  if (!regional?.projects?.length) return regional;
+  const issues = (party.gpmOrganizing?.projects || []).filter(project => project.kind === "issue-campaign" && project.regionKey);
+  if (extra?.regionKey) issues.push(extra);
+  if (!regional?.projects?.length && !issues.length) return regional;
   const rules = gpmCampaignRulesFor(sim);
-  const projected = { ...regional, regions: { ...regional.regions } };
-  for (const project of [...regional.projects].sort((a, b) => a.endDay - b.endDay)) {
-    if (project.endDay > electionDay || !partyRegionalProjectEligible(sim, country, party, project, Boolean(regional.headquarters))) continue;
+  const projected = { ...regional, regions: { ...regional?.regions } };
+  for (const project of [...(regional?.projects || []), ...issues].sort((a, b) => a.endDay - b.endDay)) {
+    if (project.endDay > electionDay) continue;
+    if (project.kind === "issue-campaign") {
+      if (gpmDomesticEligibleParty(country, party) && gpmIssueTargetRegion(sim, country, project.regionKey, project.regionId)) {
+        gpmIssueRegionalCredit(projected, project, project.endDay, rules);
+      }
+      continue;
+    }
+    if (!partyRegionalProjectEligible(sim, country, party, project, Boolean(regional?.headquarters))) continue;
     const local = projected.regions[project.key] || {};
     if (project.kind === "headquarters") {
       projected.headquarters = { key: project.key, weight: project.gain ?? gpmRegionalRules.headquartersWeight };
@@ -50,7 +59,7 @@ function gpmProjectedRegionalParty(sim, country, party, electionDay) {
   return projected;
 }
 
-function gpmProjectedOrganization(sim, country, party, through) {
+function gpmProjectedOrganization(sim, country, party, through, extra = null, force = false) {
   const blocs = sim._voterBlocs?.(country);
   if (!blocs?.length || through <= sim.day) return null;
   const canRecruit = gpmDomesticEligibleParty(country, party);
@@ -61,7 +70,8 @@ function gpmProjectedOrganization(sim, country, party, through) {
     partyRegionalProjectEligible(sim, country, party, project, Boolean(regional.headquarters)))
     .sort((a, b) => a.endDay - b.endDay);
   const active = party.gpmOrganizing?.projects?.length || Object.keys(party.gpmOrganizing?.groups || {}).length ||
-    party.outreach?.project || Object.keys(party.outreach?.networks || {}).length || recruitment.length;
+    party.outreach?.project || Object.keys(party.outreach?.networks || {}).length || recruitment.length ||
+    party.gpmDomestic?.membership || extra || force;
   if (!active) return null;
   const groups = new Map(hWe(country).map(group => [group.id, group]));
   const governor = Mc(sim, country, "head_of_gov");
@@ -69,15 +79,21 @@ function gpmProjectedOrganization(sim, country, party, through) {
     (governor.traits.notoriety || 0) * .12, .5, 1.7) : 1;
   const options = { blocs, salience: country.pol.salience, charisma, growthGainPct: czr(sim, country) };
   const rules = gpmCampaignRulesFor(sim);
-  const clock = { day: sim.day, gpmCampaignRules: rules, playerKey: null, gpmDomesticForecast: canRecruit };
+  const clock = { day: sim.day, world: sim.world, gpmCampaignRules: rules, playerKey: null, gpmDomesticForecast: canRecruit };
   const members = country.pol.parties.map(member => ({ ...member }));
   const expected = members.find(member => member.id === party.id);
   expected.gpmOrganizing = party.gpmOrganizing && structuredClone(party.gpmOrganizing);
+  expected.gpmRegional = party.gpmRegional && structuredClone(party.gpmRegional);
   expected.outreach = party.outreach && structuredClone(party.outreach);
   expected.organization = { ...party.organization };
   expected.gpmDomestic = party.gpmDomestic?.membership ? { membership: { ...party.gpmDomestic.membership } } : null;
+  if (extra) {
+    const record = expected.gpmOrganizing ??= { version: 2, groups: {}, projects: [], day: sim.day };
+    record.projects.push(extra);
+  }
   const polity = { ...country.pol, parties: members };
   let nextRecruitment = 0;
+  let month = P5e(sim);
   for (let tick = sim.day + 7 - sim.day % 7; tick <= last; tick += 7) {
     clock.day = tick;
     advancePartyOrganizing(clock, country, expected, groups);
@@ -86,9 +102,18 @@ function gpmProjectedOrganization(sim, country, party, through) {
       gpmDomesticEarnMembers(clock, country, expected, kind, activistsK, endDay);
     }
     hbt(clock, country, expected);
-    Pbt(polity, {}, 7, options);
+    const currentMonth = P5e(clock);
+    const membership = expected.gpmDomestic?.membership;
+    if (membership && currentMonth !== month) membership.members = gpmDomesticRetainedMembers(membership, tick);
+    month = currentMonth;
+    kYA(polity, {}, 7, options);
   }
-  return Object.fromEntries(members.map(member => [member.id, member.support]));
+  // Organizers may finish after the final weekly poll and still return activists
+  // and add members before the election.
+  clock.day = last;
+  advancePartyOrganizing(clock, country, expected, groups);
+  return { support: Object.fromEntries(members.map(member => [member.id, member.support])),
+    members: gpmDomesticMembership(expected).members };
 }
 
 function gpmPartyElectionRecap(sim, country, chamber, votes, previous, day, contestId) {
@@ -149,7 +174,7 @@ function gpmDomesticAgenda(sim, country, partyId) {
   const projects = [...(party.gpmRegional?.projects || []), ...(party.gpmOrganizing?.projects || []),
     ...(party.outreach?.project ? [{ ...party.outreach.project, kind: "outreach" }] : [])];
   const projectNames = { investment: "Local investment", headquarters: "Headquarters", rally: "Regional rally",
-    meeting: "Public meeting", movement: "Movement backing", outreach: "Outreach" };
+    meeting: "Public meeting", movement: "Movement backing", outreach: "Outreach", "issue-campaign": "Issue Campaign" };
   for (const project of projects) {
     add("due:" + project.kind + ":" + project.endDay, "project", (projectNames[project.kind] || "Party work") + " due",
       "plan", project.endDay, "upcoming");
@@ -191,17 +216,84 @@ function gpmDomesticAgenda(sim, country, partyId) {
   return { rows: rows.slice(0, 12) };
 }
 
-function partyCampaignPlanForecast(sim, country, partyId, contestId) {
+function gpmDomesticProjectedPolity(sim, country, partyId, day, extra = null) {
+  return { ...country.pol, parties: country.pol.parties.map(member => member.id === partyId ?
+    { ...member, gpmRegional: gpmProjectedRegionalParty(sim, country, member, day, extra) } : member) };
+}
+
+function gpmDomesticFirstSeatGuidance(sim, country, party, contest, election, organization, policy) {
+  if (!gpmOpeningBallotEligible(party) || !gpmDomesticEligibleParty(country, party) ||
+    !gpmDomesticFirstSeatContest(country, contest)) return { wait: { reason: "eligibility" }, route: null };
+  const district = election.before.bestDistrict;
+  const threshold = election.threshold || 0;
+  const thresholdGap = Math.max(0, threshold - election.before.qualifyingShare);
+  const route = { seats: election.before.seats, mode: election.mode, district, threshold, thresholdGap,
+    support: election.before.support, qualifyingShare: election.before.qualifyingShare };
+  const groups = hWe(country);
+  const movements = (country.domestic?.movements || []).filter(peacefulPartyMovement);
+  const reserve = gpmDomesticReserve(sim, country, party, policy);
+  const candidates = gpmDomesticOrganizingChoices(sim, country, party, groups, movements, policy, reserve, district?.key, true);
+  candidates.sort((a, b) => b.gain - a.gain || a.targetId.localeCompare(b.targetId));
+  const control = candidates.filter(candidate => candidate.quote.endDay <= contest.nextDay);
+  const affordable = control.filter(candidate => !candidate.reason);
+  const categories = [
+    candidate => !candidate.input, candidate => candidate.input?.scope === "bloc", candidate => candidate.input?.scope === "region",
+  ];
+  const samples = categories.map(matches => affordable.find(matches)).filter(Boolean);
+  const operations = gpmDomesticContestActionQuote(sim, country, party, { contestId: contest.id, election: contest }, policy);
+  let best, bestScore = 0;
+  function consider(action, estimate, projectedMembers = 0) {
+    if (!estimate) return;
+    const voteGain = estimate.support - election.before.support;
+    const seatGain = estimate.seats - election.before.seats;
+    const districtMarginGain = !thresholdGap && district && estimate.bestDistrict
+      ? estimate.bestDistrict.margin - district.margin : 0;
+    const qualifyingGain = thresholdGap > 0 ? estimate.qualifyingShare - election.before.qualifyingShare : 0;
+    const value = seatGain * .12 + Math.max(voteGain, qualifyingGain, districtMarginGain * .65);
+    const score = value / (1 + action.cost.cashM / Math.max(.01, party.organization.treasuryM));
+    if (score <= Math.max(.000005, bestScore)) return;
+    bestScore = score;
+    best = { ...action, voteGain, seatGain, districtMarginGain, qualifyingGain, projectedMembers };
+  }
+  if (!operations.reason && operations.points > 0) {
+    const after = partyCampaignForecast(sim, country, party.id, contest.id, operations.points,
+      { day: contest.nextDay, base: organization?.support, projectedPolity: gpmDomesticProjectedPolity(sim, country, party.id, contest.nextDay), local: true });
+    const preview = partyCampaignForecast(sim, country, party.id, contest.id, operations.points);
+    consider({ kind: "campaign", cost: operations.cost, endDay: sim.day, immediateGain: preview?.delta || 0 }, after?.after);
+  }
+  for (const candidate of samples) {
+    const { quote } = candidate;
+    const project = partyOrganizingProjectedProject(quote);
+    const projected = gpmProjectedOrganization(sim, country, party, contest.nextDay, structuredClone(project), true);
+    const after = partyCampaignForecast(sim, country, party.id, contest.id, 0, { day: contest.nextDay,
+      base: projected?.support, projectedPolity: gpmDomesticProjectedPolity(sim, country, party.id, contest.nextDay, project), local: true });
+    const near = Math.min(contest.nextDay, quote.endDay + 14);
+    const preview = !project.regionKey ? partyOrganizingForecast(sim, country, party, quote, near) : null;
+    consider({ kind: quote.kind, targetId: quote.targetId, input: candidate.input, endDay: quote.endDay,
+      cost: { cashM: quote.cash, activistsK: quote.activistsK, influence: quote.influence },
+      immediateGain: preview?.gain ?? 0, regionalGain: quote.regionalGain ?? 0 },
+    after?.before, Math.max(0, (projected?.members || 0) - (organization?.members || 0)));
+  }
+  const blocked = control.find(candidate => candidate.reason);
+  const wait = best ? null : affordable.length || !operations.reason ? { reason: "return" } : blocked ?
+    { reason: blocked.reason, availableDay: blocked.quote.availableDay } :
+    candidates.length ? { reason: "timing" } : { reason: operations.reason || "eligibility", availableDay: operations.availableDay };
+  return { route, action: best, wait };
+}
+
+function partyCampaignPlanForecast(sim, country, partyId, contestId, includeGuidance = null) {
   const contest = gt(country)?.contests?.[contestId];
   const party = Uj(country, partyId);
   if (!party || !contest) return null;
   const current = partyCampaignForecast(sim, country, partyId, contestId, 0, { local: true });
-  if (!current) return null;
+  if (!current) return { contestId, day: sim.day, electionDay: contest.nextDay, guidance: { wait: { reason: "eligibility" } } };
   const chamber = country.pol.chambers.find(item => contest.targetOrganId === "chamber:" + item.id);
-  const projectedPolity = { ...country.pol, parties: country.pol.parties.map(member =>
-    member.id === partyId ? { ...member, gpmRegional: gpmProjectedRegionalParty(sim, country, member, contest.nextDay) } : member) };
+  const policy = gpmDomesticPlanFor(country, party);
+  const guidance = includeGuidance ?? policy.goal === "firstSeat";
+  const organization = gpmProjectedOrganization(sim, country, party, contest.nextDay, null, guidance);
+  const projectedPolity = gpmDomesticProjectedPolity(sim, country, partyId, contest.nextDay);
   const election = partyCampaignForecast(sim, country, partyId, contestId, 0, {
-    day: contest.nextDay, base: gpmProjectedOrganization(sim, country, party, contest.nextDay),
+    day: contest.nextDay, base: organization?.support,
     projectedPolity, local: true,
   });
   return {
@@ -210,6 +302,7 @@ function partyCampaignPlanForecast(sim, country, partyId, contestId) {
     chamberNameKey: chamber?._nameKey || null, mode: current.mode, formula: current.formula,
     threshold: current.threshold, legalThreshold: current.legalThreshold, current: current.before,
     election: election?.before ?? current.before,
+    guidance: guidance && election ? gpmDomesticFirstSeatGuidance(sim, country, party, contest, election, organization, policy) : null,
     assumptions: "Estimate using current world conditions, ongoing work and expected project results. Later decisions may change it." +
       (contest.nextDay - sim.day > 730 ? " National organizing is projected through the first 730 days." : ""),
     projects: [...(party.gpmRegional?.projects || []), ...(party.gpmOrganizing?.projects || []),
@@ -222,5 +315,6 @@ function partyCampaignPlanForecast(sim, country, partyId, contestId) {
 
 module.exports = {
   workerFunctions: [gpmMigrateDomesticCampaign, gpmProjectedRegionalParty, gpmProjectedOrganization,
-    gpmPartyElectionRecap, gpmStorePartyElectionRecap, gpmPartyElectionRecapView, gpmDomesticAgenda, partyCampaignPlanForecast],
+    gpmPartyElectionRecap, gpmStorePartyElectionRecap, gpmPartyElectionRecapView, gpmDomesticAgenda,
+    gpmDomesticProjectedPolity, gpmDomesticFirstSeatGuidance, partyCampaignPlanForecast],
 };
