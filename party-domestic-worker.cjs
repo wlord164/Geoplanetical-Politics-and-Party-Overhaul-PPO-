@@ -326,9 +326,9 @@ function patchDomesticWorker(source, replaceOnce) {
     "n&&r.autoFundraise===!0&&P0a(e,t,a),gpmDomesticEligibleParty(t,a)&&gpmDomesticAssessMembership(e,t,a)}return ADt(e,t),advancePartyModAI(e,t),!0}");
   source = replaceOnce(source, "l0a(()=>OZr(e,t,A)),A[0].election.nextDay", "l0a(()=>gpmDomesticContestAI(e,t,A)),A[0].election.nextDay");
   source = replaceOnce(source, "r.lastFundraiseMonth=P5e(e),{ok:!0,partyId:A,gainM:n,treasuryM:r.treasuryM}",
-    "r.lastFundraiseMonth=P5e(e),gpmDomesticReceipt(e,t,r,\"fundraise\",{cashM:n}),{ok:!0,partyId:A,gainM:n,treasuryM:r.treasuryM}");
+    "r.lastFundraiseMonth=P5e(e),gpmDomesticReceipt(e,t,a,\"fundraise\",{cashM:n}),{ok:!0,partyId:A,gainM:n,treasuryM:r.treasuryM}");
   source = replaceOnce(source, "o.lastRecruitMonth=P5e(e),{ok:!0,partyId:A,spendM:n,gainedK:s,activistsK:o.activistsK}",
-    "o.lastRecruitMonth=P5e(e),gpmDomesticReceipt(e,t,o,\"recruit\",{cashM:-n,activistsK:s}),{ok:!0,partyId:A,spendM:n,gainedK:s,activistsK:o.activistsK}");
+    "o.lastRecruitMonth=P5e(e),gpmDomesticReceipt(e,t,r,\"recruit\",{cashM:-n,activistsK:s}),{ok:!0,partyId:A,spendM:n,gainedK:s,activistsK:o.activistsK}");
   source = replaceOnce(source, "a.opsDone=(a.opsDone||0)+1,a.lastActionDay=e.day,{ok:!0,partyId:A,contestId:a.contestId,gain:l,score:a.score,spendM:i,activistsK:s}",
     "a.opsDone=(a.opsDone||0)+1,a.lastActionDay=e.day,gpmDomesticReceipt(e,t,J0(t,A),\"campaign\",{cashM:-i,activistsK:-s,influence:-HVe,details:a.contestId}),{ok:!0,partyId:A,contestId:a.contestId,gain:l,score:a.score,spendM:i,activistsK:s}");
   source = replaceOnce(source, "i.lastStartedDay=n,fbt(e,t,A,\"started\",a),{...r,applied:!0}",

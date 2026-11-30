@@ -369,7 +369,7 @@ function gpmRenderOpeningSetupLeader(row, countryKey, organs, sovereignKey, gene
   const person = opening ? { ...generated?.portrait, ...opening } : generated.portrait;
   const role = gpmHistoricalPeople[opening?.gpmHistoricalPerson]?.role;
   row.classList.remove("hidden");
-  Z("card-leader-ic").innerHTML = pme(person, 2026, { size: "sm" });
+  Z("card-leader-ic").innerHTML = gr(person, 2026, { size: "sm" });
   Z("card-leader-name").textContent = opening?.name || xt(person);
   Z("card-leader-role").textContent = role || o(`role.${generated?.roleToken || "president"}${generated?.g === "f" ? ".f" : ""}`);
 }

@@ -219,7 +219,7 @@ function patchOpeningRegisterRenderer(source, replaceOnce) {
     "gpmChambers=a.chambers.filter(chamber=>chamber.composition?.[i.id]>0)," +
     "u=t[i.id]||gpmChambers.reduce((sum,chamber)=>sum+chamber.composition[i.id],0),d=Number.isFinite(i.support)?");
   js = replaceOnce(js, '<span class="pa-number"><b>${u}</b><small>${o("pol.seats")}</small></span>',
-    "<span class=\"pa-number\"${gpmChambers.length?` data-tip=\"${y(gpmChambers.map(chamber=>go(chamber)+\" \"+chamber.composition[i.id]).join(\" · \"))}\"`:\"\"}><b>${u}</b><small>${o(\"pol.seats\")}</small></span>");
+    "<span class=\"pa-number\"${gpmChambers.length?` data-tip=\"${y(gpmChambers.map(chamber=>Ri(chamber)+\" \"+chamber.composition[i.id]).join(\" · \"))}\"`:\"\"}><b>${u}</b><small>${o(\"pol.seats\")}</small></span>");
   js = replaceOnce(js, '<summary><span class="sh-idline pa-identity"><span class="pa-party-tag"',
     '<summary style="grid-template-columns:minmax(0,1fr) 54px auto"><span class="sh-idline pa-identity"><span class="pa-party-tag"');
   js = replaceOnce(js, "<span class=\"pa-party-tag\" style=\"--pa-color:${s}\">${y(b||\"\")}</span>",
