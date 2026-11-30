@@ -808,8 +808,7 @@ function patchWorker(bytes) {
   js = replaceOnce(js, 'n.treasuryM=Iz(se(D3(n.treasuryM),D3(i)))', 'n.treasuryM=partyForeignFundingTreasury(K0(t,a),Iz(se(D3(n.treasuryM),D3(i))))');
   js = replaceOnce(js, 'l.organization.treasuryM=B/Xu,c.organization.treasuryM=p/Xu',
     'l.organization.treasuryM=partyForeignFundingTreasury(l,B/Xu),c.organization.treasuryM=p/Xu');
-  js = replaceOnce(js, 'o.treasuryM=c/Xu,o.activistsK=gn(o.activistsK-n.activistsK)',
-    'o.treasuryM=partyForeignFundingTreasury(K0(e,t.parent),c/Xu),o.activistsK=gn(o.activistsK-i.activistsK)');
+  js = replaceOnce(js, 'o.treasuryM=c/Xu,', 'o.treasuryM=partyForeignFundingTreasury(K0(e,t.parent),c/Xu),');
   js = replaceOnce(js, 'b*=_8t(h,E.id)', 'b*=_8t(h,E.id)*partyOrganizingWeight(h,E.id)');
   js = replaceOnce(js, 'function v1a(e,t,A){return TUe(e.parties,[{share:1,', 'function v1a(e,t,A){return TUe(e.parties,[{id:t.id,share:1,');
   // Build the controlled party's private summaries before publishing the public roster.
