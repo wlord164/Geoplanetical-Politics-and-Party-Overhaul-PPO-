@@ -81,7 +81,7 @@ function gpmDomesticMoney(value, signed = false) {
 
 function gpmDomesticContestLabel(contest, ui) {
   const key = contest?.chamberNameKey;
-  const name = key && Ye(key) ? o(key) : contest?.label || contest?.chamberName;
+  const name = key && Ze(key) ? o(key) : contest?.label || contest?.chamberName;
   const kind = contest?.kind === "presidential" ? "Executive election" : "Legislative election";
   return [name || kind, Number.isFinite(contest?.electionDay) && ui.gameDate(contest.electionDay)].filter(Boolean).join(" · ");
 }
@@ -255,7 +255,7 @@ function gpmDomesticRecap(result, ui, state = {}) {
   const vote = result.voteShare ?? result.support ?? result.after?.support;
   const projectedSeats = result.projectedSeats ?? result.forecast?.seats;
   const key = result.chamberNameKey;
-  const chamber = key && Ye(key) ? o(key) : result.chamberName || result.label;
+  const chamber = key && Ze(key) ? o(key) : result.chamberName || result.label;
   const lines = [Number.isInteger(seats) && `${seats} ${seats === 1 ? "seat" : "seats"}` +
     (Number.isFinite(before) ? ` (${seats >= before ? "+" : ""}${seats - before})` : ""),
     Number.isFinite(vote) && `${gpmRegionalPercent(vote)} vote share`,
