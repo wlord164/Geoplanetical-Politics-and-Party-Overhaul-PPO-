@@ -820,9 +820,9 @@ function patchWorker(bytes) {
   js = replaceOnce(js, "party:hLo(a)}}var yLo",
     "party:hLo(a,gpmElectorate,partyForeignFundingView(e,t,a.partyId),{...gpmDomesticView(e,t,a.partyId),agenda:gpmDomesticAgenda(e,t,a.partyId),recentResult:gpmPartyElectionRecapView(t,a.partyId)},gpmFactionCongressData(e,t,a.partyId))}}var yLo");
   js = replaceOnce(js, "outreach:AYA(e,t,A),negotiations:q2a(e,t,A)",
-    'outreach:mFA(e,t,A),organizing:partyOrganizingView(e,t,A),campaignPlan:gpmPlan,congress:gpmFactionData,' +
+    'outreach:AYA(e,t,A),organizing:partyOrganizingView(e,t,A),campaignPlan:gpmPlan,congress:gpmFactionData,' +
     'regionalCampaign:partyRegionalCampaignView(e,t,A),agreement:partyAgreementView(e,t,A),foreignFunding:gpmFunding,' +
-    'supportBase:partySupportBaseView(e,t,A,gpmElectorate),negotiations:Rda(e,t,A)');
+    'supportBase:partySupportBaseView(e,t,A,gpmElectorate),negotiations:q2a(e,t,A)');
   js = replaceOnce(js, "function QKt(e,t,A){", `${isCustomParty}\n${gpmApplyEmergingPartyFounding}
 function QKt(e,t,A){`);
   js = replaceOnce(js, "o=vYA(A,B,E*.55,c)", "o=vYA(A,B,gpmFoundingSupportSeed(A,gpmCampaignRulesFor(e)),c)");

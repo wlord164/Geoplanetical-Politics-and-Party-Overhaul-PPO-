@@ -147,7 +147,7 @@ function gpmSudanInstallTasis(sim, country, rival) {
   const head = gpmSudanTransferOfficial(sim, country, office, party.id, stateOffice === office ? chair || primeMinister : primeMinister);
   const occupant = person => ({ personId: person.id, partyId: party.id, controllerRef: { kind: "party", id: party.id } });
   const government = { coalitionPartyIds: [party.id], supportPartyIds: [], status: "installed" };
-  const install = A0(sim, country, {
+  const install = m0(sim, country, {
     intent: "government.install", transitionId: official(), expectedRevision: gt(country).revision, day: sim.day,
     head: occupant(head), leadPartyId: party.id, formationProcedureId: "gpm.historical.sudan.transition", ...government,
   });
@@ -159,7 +159,7 @@ function gpmSudanInstallTasis(sim, country, rival) {
   const president = stateOffice === office ? head :
     gpmSudanTransferOfficial(sim, country, stateOffice, party.id, chair === primeMinister ? null : chair);
   const institution = gt(country);
-  const transition = A0(sim, country, {
+  const transition = m0(sim, country, {
     intent: "constitution.reconcile", transitionId: official(), expectedRevision: institution.revision,
     constitutionRevision: institution.constitutionRevision + 1, day: sim.day,
     sourceProcedureId: "gpm.historical.sudan.transition", constitution: draft.constitution,

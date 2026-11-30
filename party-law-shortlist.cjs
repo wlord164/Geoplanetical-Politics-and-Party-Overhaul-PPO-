@@ -44,7 +44,7 @@ function partyLawShortlist(sim) {
     querySim._procedurePasses(country.pol, forecast.procedureKind, forecast.fc.detail, stages);
     const { requiredVotes, vetoRisk, courtRisk } = y5e(stages._res?.history);
     laws.push({
-      lawId: law.id, value: da(choice.value), choiceId: choice.id, gain: B6(gain, 2), ...(priority ? { priority } : {}),
+      lawId: law.id, value: da(choice.value), choiceId: choice.id, gain: Number(gain.toFixed(2)), ...(priority ? { priority } : {}),
       ...(programme ? { programme } : {}),
       passes: forecast.passes, yes: forecast.fc.yes, total: forecast.fc.total,
       requiredVotes, vetoRisk, courtRisk,

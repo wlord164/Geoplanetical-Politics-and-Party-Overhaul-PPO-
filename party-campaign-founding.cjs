@@ -97,7 +97,7 @@ function gpmCommitCampaignFounding(sim, country, party, rules, draft) {
   const plan = gpmFoundingSeatPlan(country, party, requested);
   if (!plan.seats) return { seats: 0, regionKeys, seatReason: plan.reason };
   const institution = gt(country);
-  const result = A0(sim, country, {
+  const result = m0(sim, country, {
     intent: "constitution.reconcile",
     transitionId: "gpm.founding.seats:" + country.key + ":" + party.id,
     expectedRevision: institution.revision,

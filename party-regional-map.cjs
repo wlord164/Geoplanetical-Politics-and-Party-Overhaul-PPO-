@@ -218,7 +218,7 @@ function gpmCampaignSpendingText(quote, ui) {
 }
 
 function gpmRegionalProjectControls(region, data, ui, state, focusScope = "") {
-  const money = amount => Ic(amount * 1e6 * JH(), KU());
+  const money = amount => Ic(amount * 1e6 * JH(), eK());
   const effects = {
     investment: data.presenceHalfLife > 0 ? "Builds electoral presence, which halves every " + data.presenceHalfLife + " days."
       : "Builds lasting electoral presence. Gains taper as local presence rises.",
@@ -262,8 +262,8 @@ function gpmRegionalInlineTools(region, data, state, view, ui) {
   const compare = other && `<details data-gpm-region-compare ${state.compareOpen ? "open" : ""}>` +
     `<summary data-gpm-profile-focus="compare">Compare project quotes by region</summary>` +
     `<label>Compare with <select class="k" data-gpm-profile-focus="compare-region" data-gpm-compare-region>${data.regions.filter(item => item.key !== region.key).map(item => `<option value="${y(item.key)}" ${item.key === other.key ? "selected" : ""}>${y(partyName(item.key))} · ${y(gpmRegionalPercent(item.populationShare))}</option>`).join("")}</select></label>` +
-    `<div class="gpm-regional-comparison">${[region, other].map(item => `<article><strong>${y(partyName(item.key))} · ${y(gpmRegionalPercent(item.populationShare))} of modeled population</strong>` + Object.entries(item.quotes).filter(([, quote]) => Number.isFinite(quote.cash)).map(([kind, quote]) => `<small>${y(gpmRegionalActionName(kind) + " · " + Ic(quote.cash * 1e6 * JH(), KU()) + " · " + En(quote.activistsK) + " activists · " + ui.gameDate(quote.endDay))}</small>` + gpmRegionalProjection(quote, ui)).join("") + "</article>").join("")}</div></details>`;
-  return `<p>${y(Ic(data.treasuryM * 1e6 * JH(), KU()))} in party funds · ${y(En(data.activistsK))} activists available</p>` +
+    `<div class="gpm-regional-comparison">${[region, other].map(item => `<article><strong>${y(partyName(item.key))} · ${y(gpmRegionalPercent(item.populationShare))} of modeled population</strong>` + Object.entries(item.quotes).filter(([, quote]) => Number.isFinite(quote.cash)).map(([kind, quote]) => `<small>${y(gpmRegionalActionName(kind) + " · " + Ic(quote.cash * 1e6 * JH(), eK()) + " · " + En(quote.activistsK) + " activists · " + ui.gameDate(quote.endDay))}</small>` + gpmRegionalProjection(quote, ui)).join("") + "</article>").join("")}</div></details>`;
+  return `<p>${y(Ic(data.treasuryM * 1e6 * JH(), eK()))} in party funds · ${y(En(data.activistsK))} activists available</p>` +
     `<small>${headquarters ? `Party headquarters · ${y(gpmRegionalRegionName(headquarters))}` : "Party headquarters can be established in Regional Campaigning or Uprising."}</small>` +
     (region.district ? `<small>${region.district.projected} projected seat${region.district.projected === 1 ? "" : "s"} in this region · ${region.district.total} available before any national bonus or renewal adjustment</small>` : "") +
     `<div class="gpm-regional-projects">${projects.join("")}${otherAssignments.join("")}</div>` +
@@ -464,7 +464,7 @@ function gpmRenderRegionalMap(ui, state) {
     active?.matches("[data-gpm-region-action]") ? '[data-gpm-region-action="' + active.dataset.gpmRegionAction + '"]' :
     active?.matches("[data-gpm-region-breakdown] > summary") ? "[data-gpm-region-breakdown] > summary" :
     active?.matches("[data-gpm-breakdown-party] > summary") ? `[data-gpm-breakdown-party="${CSS.escape(active.parentElement.dataset.gpmBreakdownParty)}"] > summary` : null;
-  const money = amount => Ic(amount * 1e6 * JH(), KU());
+  const money = amount => Ic(amount * 1e6 * JH(), eK());
   const pct = value => new Intl.NumberFormat(pl(), { style: "percent", maximumFractionDigits: 1 }).format(value);
   const points = value => (value > 0 ? "+" : "") + (value * 100).toFixed(2) + " pp";
   const regionName = key => {

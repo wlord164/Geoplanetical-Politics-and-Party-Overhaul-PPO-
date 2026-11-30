@@ -88,7 +88,7 @@ function gpmUprisingInstallGovernment(sim, country, partyId, status) {
   const candidate = gro(sim, country, partyId, office)
     || ioo(sim, country, office, partyId);
   const institution = gt(country);
-  const transition = A0(sim, country, {
+  const transition = m0(sim, country, {
     intent: "government.install",
     transitionId: "gpm.uprising.government:" + country.key + ":" + institution.revision,
     expectedRevision: institution.revision,
@@ -242,7 +242,7 @@ function gpmUprisingGovernment(sim, country, founder, profile, transitional, cus
   const officeholder = personId => ({ personId, partyId, controllerRef: { kind: "party", id: partyId } });
   // Unfolding needs distinct, explicit officeholders even in a one-party parent.
   const institution = gt(country);
-  const transition = A0(sim, country, {
+  const transition = m0(sim, country, {
     intent: "constitution.reconcile",
     transitionId: "gpm.uprising.constitution:" + country.key + ":" + institution.revision,
     expectedRevision: institution.revision, constitutionRevision: institution.constitutionRevision + 1,
@@ -271,7 +271,7 @@ function gpmUprisingGovernment(sim, country, founder, profile, transitional, cus
   }
   country.pol.campaignPolls = {};
   H3(sim, country, sim._simYear);
-  if (sim.playerKey === country.key) YS(sim, country);
+  if (sim.playerKey === country.key) z5(sim, country);
   X6e(sim, country);
   sim._reclassRegime(country, true);
 }
@@ -416,7 +416,7 @@ function gpmInheritedPeaceTerms(sim, parent, record, entry) {
   const releases = released.filter(key => !ceded.includes(key));
   const wantsPayment = !refusing && !!war && !transfers.length && advantage >= 24 && exhaustion < .8;
   const payment = wantsPayment ? ie(Math.max(.0001, (parent.gdp || 0) * (advantage >= 40 ? .002 : .001)), "floor") : 0;
-  const payable = !payment || (opponentCountry && Ix(sim, parent, opponentCountry, payment,
+  const payable = !payment || (opponentCountry && u_(sim, parent, opponentCountry, payment,
     { allowFinancing: false, purposeId: "peace_reparations" }).ok);
   const rejectReason = !opponents.length ? "There is no opposing side available to negotiate." :
     refusing ? "The opposing side believes it can gain more by continuing to fight." :

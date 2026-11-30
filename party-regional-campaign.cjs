@@ -362,7 +362,7 @@ function partyCampaignForecast(sim, country, partyId, contestId, proposedPoints 
   const active = party.campaigns?.[contestId];
   const campaign = active?.electionDay === contest.nextDay && (active.kind || "presidential") === context.kind ? active : null;
   const score = campaign?.score || 0;
-  const nextScore = gn(_u(score + proposedPoints, 0, 50));
+  const nextScore = wn(_u(score + proposedPoints, 0, 50));
   // Both estimates use the same live promises. Keep this cache inside the forecast.
   const promiseEffects = new Map();
   const infrastructure = { plantSites: null, commitments: new WeakMap() };
