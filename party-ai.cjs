@@ -149,10 +149,10 @@ function gpmDomesticOutreach(sim, country, party, groups, policy, reserve, elect
   }
 }
 
-function gpmDomesticContestActionQuote(sim, country, party, entry, policy) {
+function gpmDomesticContestActionQuote(sim, country, party, entry, policy, manualReserve = null) {
   const active = uw(country, party, sim.day, entry.contestId);
   if (!active) return { reason: "campaign" };
-  const reserve = gpmDomesticReserve(sim, country, party, policy, entry.contestId);
+  const reserve = manualReserve || gpmDomesticReserve(sim, country, party, policy, entry.contestId);
   const organization = party.organization;
   const spendingCap = policy.monthlyBudgetM == null ? Infinity : policy.monthlyBudgetM - gpmDomesticSpendThisMonth(sim, party);
   const days = entry.election.nextDay - sim.day;

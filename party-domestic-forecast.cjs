@@ -231,8 +231,10 @@ function gpmDomesticFirstSeatGuidance(sim, country, party, contest, election, or
     support: election.before.support, qualifyingShare: election.before.qualifyingShare };
   const groups = hWe(country);
   const movements = (country.domestic?.movements || []).filter(peacefulPartyMovement);
-  const reserve = gpmDomesticReserve(sim, country, party, policy);
-  const candidates = gpmDomesticOrganizingChoices(sim, country, party, groups, movements, policy, reserve, district?.key, true);
+  const manualReserve = policy.enabled ? null : { cashM: 0, activistsK: 0, influence: 0 };
+  const authority = policy.enabled ? policy : { ...policy, reserveCashM: 0, monthlyBudgetM: null };
+  const reserve = manualReserve || gpmDomesticReserve(sim, country, party, policy);
+  const candidates = gpmDomesticOrganizingChoices(sim, country, party, groups, movements, authority, reserve, district?.key, true);
   candidates.sort((a, b) => b.gain - a.gain || a.targetId.localeCompare(b.targetId));
   const control = candidates.filter(candidate => candidate.quote.endDay <= contest.nextDay);
   const affordable = control.filter(candidate => !candidate.reason);
@@ -240,7 +242,7 @@ function gpmDomesticFirstSeatGuidance(sim, country, party, contest, election, or
     candidate => !candidate.input, candidate => candidate.input?.scope === "bloc", candidate => candidate.input?.scope === "region",
   ];
   const samples = categories.map(matches => affordable.find(matches)).filter(Boolean);
-  const operations = gpmDomesticContestActionQuote(sim, country, party, { contestId: contest.id, election: contest }, policy);
+  const operations = gpmDomesticContestActionQuote(sim, country, party, { contestId: contest.id, election: contest }, authority, manualReserve);
   let best, bestScore = 0;
   function consider(action, estimate, projectedMembers = 0) {
     if (!estimate) return;
