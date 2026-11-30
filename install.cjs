@@ -6,17 +6,31 @@ const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const { version, patchRenderer, patchWorker, sha256 } = require("./patch.cjs");
 const { withInstallerTransaction } = require("./installer-transaction.cjs");
-// Windows Steam depot 940231, manifest 246297533406324981.
+// Windows Steam depot 940231, manifest 9026115404863165528.
 const currentStock = {
   version,
-  build: 26971237,
+  build: 27016717,
+  archive: "644f6ca44abe78d63118b46b8b6f265eaf62346d5145e4997858ebfcf6334839",
+  payload: "bb2c7666c6f6fc5c219e43fab55edc7697f66f2f831109f77b96034371d09b0a",
+  executable: "59af7f9739346b7d7caedb071647ece45e730173e04577204f8b84fdb9fd7773",
+  worker: "b2461e8b3dfcf97eabfb327f28cbdfd339cf4fde094ba4bf5171f9ea02ff8a0c",
+  renderer: "05460a05c05ca22186bdfe33bf9bac8f6ac124f238a5d62118af867bca27d46c",
+};
+
+const stockDataHashes = {
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "0de6fb788f6d212fd958465a3c76aa034fe0933fc3e67838f0b33eed47f9f9a6",
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "75aebb4261f31473a41ade015f38fc2fcf49bcb9157bebe051117392630c1549",
+  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "1812d2c46a8992cfe7c634ae2fde17d3aadae7725a2b1a273a162566c688d65b",
+  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "234e94b8fffbdbbc46de4bc422a0fa755c69b642521958dec0fd12b54815f3bd",
+};
+
+const previousStock = [{
+  version: "1.1.9",
   archive: "4283d3d64e21aa2a8a09042039b96d3f5be2e8712a358cc6ec1e8920f858df7b",
   payload: "1ac65b3ab0e4ccf98c9ab6ff2c10acc98cac68c269f441c901e84e5617d2bfe3",
   executable: "03508c6f6ad804033bb15f7644c46e0dbb224554f29d72a9cba9fcc803e996ef",
   worker: "346cb7a4d21cc9d9c963c8340a621acbb85e67e80400788a206d090ae74d8bc5",
-  renderer: "5bf93822d46c2a59bca6dfb382bfcbaa9dfdf775af60bbb05e1f998bc753decc",
-};
-const previousStock = [{
+}, {
   version: "1.1.6",
   archive: "37f3278a01385a9269669e30b05a848792791f1aaff4c61212db4974efe6e70e",
   payload: "2bb7f22a54945e789c24dcf66370b7831f7c736ea7d1675c7c33f7b05c442652",
@@ -48,13 +62,8 @@ const previousStock = [{
   worker: "20a49734f11daa32d905dc9e07c7704d9d0aa73ab8dcc0902f6e81ce7e1be0bd",
 }];
 
-// Exact PPO releases built against currentStock. Stock backups from older Steam builds are handled above.
-const previousPpo = [{
-  archive: "294484bc13f09783c3c53943a09146bec61bd59f9b307b1784812aa6ead607b0",
-  worker: "5aa359a5d9d522f03e5bcf6acb1e73b438ad996ef5c2474766ac35e579f9917c",
-  renderer: "c425c14dd8aa2ac7d26347eb231f2748c193c12a61141cd59aba2db30791a5ab",
-  executable: "a7dcf185d7828bdf49b4d0f90147b696a59aa20ca3e9990a113eb137062d6028",
-}];
+// Exact earlier PPO releases built against currentStock.
+const previousPpo = [];
 const backups = { archive: "backupArchive", worker: "backupWorker", executable: "backupExecutable" };
 
 function steamGamePath() {
@@ -283,13 +292,27 @@ function preserveStockLeftovers(files, staged, backupState, detachedRenderer) {
   return { moves: names.map(file => [file, path.join(shelf, path.basename(file))]), legacy };
 }
 
+function verifyStockData(files) {
+  const resources = path.dirname(files.archive);
+  return Object.entries(stockDataHashes).map(([relativePath, expected]) => {
+    const file = path.join(resources, relativePath);
+    const identity = fileIdentity(file);
+    if (!identity || sha256(fs.readFileSync(file)) !== expected) {
+      throw new Error("Unsupported game data: " + relativePath + ". Run Steam Verify Integrity before retrying.");
+    }
+    return [file, identity];
+  });
+}
+
 function runTransaction(files, action, checkRunning) {
   return withInstallerTransaction(files, (staged, commit) => {
+    const data = verifyStockData(files);
     const state = readState(files);
     return action(files, state, staged, (moves, legacy) => {
       checkRunning?.();
-      for (const [key, file] of Object.entries(files)) {
-        if (fileIdentity(file) !== state.identities[key]) {
+      const runtime = Object.entries(files).map(([key, file]) => [file, state.identities[key]]);
+      for (const [file, identity] of [...runtime, ...data]) {
+        if (fileIdentity(file) !== identity) {
           throw new Error(`A game file changed during preparation: ${path.basename(file)}. Retry after the Steam update finishes.`);
         }
       }
