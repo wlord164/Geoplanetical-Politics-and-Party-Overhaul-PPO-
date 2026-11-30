@@ -90,8 +90,8 @@ function gpmHistoricalNativeForces(sim, parent, child, parentActor, childActor, 
   const desired = Number.isFinite(childEstimate) && childEstimate > 0
     ? Math.min(childEstimate, total * childEstimate / ((parentEstimate || total) + childEstimate))
     : original[1];
-  const parentPersonnel = e5(parent);
-  const childPersonnel = e5(child);
+  const parentPersonnel = h5(parent);
+  const childPersonnel = h5(child);
   const laborCapacity = Math.max(0, (child.employment?.laborForceM || 0) * 1000 - original[1]);
   const requested = Math.min(Math.max(0, desired - original[1]), laborCapacity);
   const replacement = Math.min(requested, parentPersonnel.replacementK);
@@ -103,31 +103,31 @@ function gpmHistoricalNativeForces(sim, parent, child, parentActor, childActor, 
     childPersonnel.replacementK += transfer;
     parent.forces.active -= transfer;
     child.forces.active += transfer;
-    Hc(parent);
-    Hc(child);
+    n0(parent);
+    n0(child);
   }
-  const definition = Wo.formationTypes.infantry;
-  const bases = gFe(sim, child);
+  const definition = lo.formationTypes.infantry;
+  const bases = dLe(sim, child);
   const slots = {};
   const readiness = childActor.strength?.readiness ?? gpmHistoricalDefaultReadiness;
   const deployable = Math.min(child.forces.active * readiness, childPersonnel.replacementK);
-  const pool = E3e(sim, child, "land");
-  const fielded = Ve(sim, child).filter(formation => formation !== pool);
+  const pool = Uge(sim, child, "land");
+  const fielded = et(sim, child).filter(formation => formation !== pool);
   for (const equipmentId of Object.keys(definition.toe)) {
     const assigned = fielded.reduce((total, formation) => total + (formation.equip[equipmentId] || 0), 0);
-    pool.equip[equipmentId] = Math.max(0, Math.floor(OA(child.forces, equipmentId) - assigned));
+    pool.equip[equipmentId] = Math.max(0, Math.floor(HA(child.forces, equipmentId) - assigned));
   }
   for (let index = 0; index < Math.ceil(deployable / definition.manpowerK); index++) {
     const province = provinces[index % provinces.length];
     const manpower = Math.min(definition.manpowerK, deployable - index * definition.manpowerK);
-    const equipment = IOA(sim, child, definition.toe, [pool]);
-    const unit = NT(sim, child, "infantry", definition, equipment, Qk({ equip: equipment }, definition),
-      definition.manpowerK, bases, slots, wOA(sim, child, "infantry"), province.__provKey);
+    const equipment = cWA(sim, child, definition.toe, [pool]);
+    const unit = RN(sim, child, "infantry", definition, equipment, $k({ equip: equipment }, definition),
+      definition.manpowerK, bases, slots, uWA(sim, child, "infantry"), province.__provKey);
     unit.manpowerK = 0;
-    tTe(child, unit, manpower);
+    VNe(child, unit, manpower);
     unit.org = Math.round(100 * readiness);
     unit.location = { type: "province", provKey: province.__provKey };
-    unit.ammunitionUnitsPerDay = cNe(unit.equip, unit.manpowerK);
+    unit.ammunitionUnitsPerDay = tGe(unit.equip, unit.manpowerK);
     unit.state = "ready";
   }
 }
@@ -149,11 +149,11 @@ function gpmHistoricalCreateNative(sim, definition, row, opening = definition.op
     throw new Error(`Invalid historical territory in ${definition.id}`);
   }
   const plan = { create: [{ key: childKey, parentKey, provIds: provinces.map(province => province.__provId),
-    a2: childKey, feature: B3o(childKey), name, hostile: definition.status === "active" }] };
-  const split = rw(sim, plan);
+    a2: childKey, feature: Y5o(childKey), name, hostile: definition.status === "active" }] };
+  const split = Rw(sim, plan);
   if (!split.ok) throw new Error(`Historical territorial split failed for ${definition.id}: ${split.reasonId}`);
   const child = sim.countries.get(childKey);
-  CVt(sim, childKey, name);
+  rXt(sim, childKey, name);
   if (replacementCapital) replacementCapital.__isCapital = true;
   if (childKey === gpmSudanRivalKey) {
     gpmSudanSeedIdentity(sim, child);
@@ -165,10 +165,10 @@ function gpmHistoricalCreateNative(sim, definition, row, opening = definition.op
     if (/^#[\da-f]{6}$/i.test(opening.color)) {
       child.mapColorCustom = [1, 3, 5].map(index => Number.parseInt(opening.color.slice(index, index + 2), 16));
     }
-    const executive = fc(sim, child, "head_of_state");
+    const executive = Mc(sim, child, "head_of_state");
     const office = actor.identity?.headOfState ? "headOfState" : "leader";
-    const premier = fc(sim, child, "head_of_gov");
-    const effective = Vt(sim, child);
+    const premier = Mc(sim, child, "head_of_gov");
+    const effective = Zt(sim, child);
     gpmHistoricalIdentifyPerson(office === "leader" && effective === premier && premier !== executive &&
       !actor.identity?.headOfGovernment ? premier : executive, actorId, office);
     if (premier && premier !== executive) {
@@ -179,12 +179,12 @@ function gpmHistoricalCreateNative(sim, definition, row, opening = definition.op
       ...(opening.subdivided ? { subdivided: true } : {}) };
   }
   gpmHistoricalNativeForces(sim, parent, child, gpmHistoricalCatalog.actors[parentActorId], actor, provinces);
-  s1a(sim, child);
+  vpa(sim, child);
   row.nativeActors = { [parentKey]: parentActorId, [childKey]: actorId };
   if (definition.status !== "active") return;
   const side = key => ({ principalKey: key, participants: [{ countryKey: key, role: "principal" }] });
-  const goal = (from, to) => P4e(from, to, 0);
-  const war = h5o(sim, { schemaVersion: 1, asOfDate: gpmHistoricalCatalog.asOf, conflicts: [{
+  const goal = (from, to) => Hhe(from, to, 0);
+  const war = Xbo(sim, { schemaVersion: 1, asOfDate: gpmHistoricalCatalog.asOf, conflicts: [{
     id: "gpm-history:" + definition.id,
     mode: "strategic", status: "active", aggressorKey: childKey,
     preT0DurationDays: startDate ? Math.max(0, Math.round((Date.parse(gpmHistoricalCatalog.asOf) - Date.parse(startDate)) / 86400000)) : 0,
@@ -193,10 +193,10 @@ function gpmHistoricalCreateNative(sim, definition, row, opening = definition.op
     warGoals: { A: [goal(parentKey, childKey)], B: [goal(childKey, parentKey)] },
     occupation: [],
   }] })[0];
-  y5o(sim, war);
+  $bo(sim, war);
   row.nativeId = war.id;
   if (Object.hasOwn(row.nativeActors, sim.playerKey)) {
-    const adopted = NVe(sim, war.id);
+    const adopted = wZe(sim, war.id);
     if (!adopted.ok) throw new Error(`Historical War Theatre could not open for ${definition.id}: ${adopted.reason}`);
   }
 }
@@ -246,16 +246,16 @@ function gpmHistoricalSettleOpeningWars(sim) {
     let country = child;
     if (reunified) {
       country = parent;
-      const territory = tm(sim, child.key)?.provinceIds;
+      const territory = bm(sim, child.key)?.provinceIds;
       const change = { moves: [{ provIds: territory, to: parent.key, claimPolicy: "settle_claims" }] };
-      if (!territory?.length || !bKt(sim, change).ok) throw new Error("Invalid opening government reunification");
-      const executive = childWon && Vt(sim, child);
-      const premier = childWon && fc(sim, child, "head_of_gov");
-      const partyId = childWon ? gpmHistoricalInstallVictoryGovernment(sim, parent, actor, plan).partyId : Ut(parent);
+      if (!territory?.length || !FNt(sim, change).ok) throw new Error("Invalid opening government reunification");
+      const executive = childWon && Zt(sim, child);
+      const premier = childWon && Mc(sim, child, "head_of_gov");
+      const partyId = childWon ? gpmHistoricalInstallVictoryGovernment(sim, parent, actor, plan).partyId : Yt(parent);
       if (childWon) {
         for (const [office, previous] of [["head_of_state", executive], ["head_of_gov", premier]]) {
-          const official = fc(sim, parent, office);
-          if (official && previous?.alive && (office === "head_of_state" || rt(parent, office) !== rt(parent, "head_of_state"))) {
+          const official = Mc(sim, parent, office);
+          if (official && previous?.alive && (office === "head_of_state" || nt(parent, office) !== nt(parent, "head_of_state"))) {
             Object.assign(official, { name: previous.name, given: previous.given, surname: previous.surname,
               g: previous.g, born: previous.born, culture: previous.culture, _seed: previous._seed });
             if (previous.gpmHistoricalPerson) official.gpmHistoricalPerson = previous.gpmHistoricalPerson;
@@ -267,7 +267,7 @@ function gpmHistoricalSettleOpeningWars(sim) {
         const handoff = sim.switchPlayerControl({ countryKey: parent.key, partyId });
         if (!handoff.ok) throw new Error("Unable to transfer opening government player");
       }
-      if (!rw(sim, change).ok || sim.countries.has(child.key)) throw new Error("Opening government reunification failed");
+      if (!Rw(sim, change).ok || sim.countries.has(child.key)) throw new Error("Opening government reunification failed");
       gpmRetireBreakawayFlag(sim, child, childWon ? parent : null);
       const interimCapital = govt.replacementCapitalKey && sim.world.provByKey.get(govt.replacementCapitalKey);
       if (interimCapital?.__countryKey === parent.key) interimCapital.__isCapital = false;
@@ -276,12 +276,12 @@ function gpmHistoricalSettleOpeningWars(sim) {
       const gained = decision.evidence.gainedProvinceKeys.map(key => sim.world.provByKey.get(key))
         .filter(province => province?.__countryKey === parent.key && !province.__isCapital &&
           gpmHistoricalAllowsRegionalGain(sim, govt, province));
-      if (gained.length && !rw(sim, { moves: [{ to: child.key, provIds: gained.map(p => p.__provId), claimPolicy: "settle_claims" }] }).ok) {
+      if (gained.length && !Rw(sim, { moves: [{ to: child.key, provIds: gained.map(p => p.__provId), claimPolicy: "settle_claims" }] }).ok) {
         throw new Error("Could not record independence gains for " + actorId);
       }
-      if (plan.scope === "independence" && !CVt(sim, child.key, plan.title)) throw new Error("Invalid independence title for " + actorId);
+      if (plan.scope === "independence" && !rXt(sim, child.key, plan.title)) throw new Error("Invalid independence title for " + actorId);
       if (plan.scope === "autonomy") {
-        const autonomy = JZe(sim, child.key, { relationProfileId: plan.relationProfileId || "self_governing_territory",
+        const autonomy = N$e(sim, child.key, { relationProfileId: plan.relationProfileId || "self_governing_territory",
           sovereignKey: parent.key, administratorKey: child.key, securitySponsorKey: parent.key });
         if (!autonomy.ok) throw new Error("Could not assign historical autonomy to " + child.key + ": " + autonomy.reasonId);
       }
@@ -293,7 +293,7 @@ function gpmHistoricalSettleOpeningWars(sim) {
     row.settlement = reunified ? "reunification" : plan?.scope === "autonomy" ? "autonomy" : "independence";
     row.winnerActor = row.nativeActors[decision.winner];
     row.victoryOutcome = childWon && plan ? { ...plan, actorId, polityKey: country.key, native: true,
-      regionKeys: tm(sim, country.key)?.provinceKeys || [] } : null;
+      regionKeys: bm(sim, country.key)?.provinceKeys || [] } : null;
     row.history.push({ day: sim.day, term: row.settlement, outcome: "implemented", ...decision.evidence });
     delete row.pendingOpeningOutcome;
   }
@@ -337,7 +337,7 @@ async function gpmHistoricalInitialize(sim, commitTransportBoundary) {
     splitParents.add((definition.openingGovernment || definition.native).parentKey);
   }
   // A territorial split divides inventory without rebalancing the parent's assignments.
-  for (const key of splitParents) F7(sim, sim.countries.get(key));
+  for (const key of splitParents) d9(sim, sim.countries.get(key));
   if (splitParents.size) await commitTransportBoundary(sim);
   gpmHistoricalUpdateDisruption(sim, state);
 }
@@ -416,7 +416,7 @@ function gpmHistoricalUpdateDisruption(sim, state) {
 
 function gpmHistoricalReviewProposal(sim, definition, row) {
   if (!row.pending && !row.nativeId && row.status === "active" && row.weeksActive >= 12 &&
-      row.pressure >= 55 && (qA(definition.id) >>> 0) % 13 === Math.floor(sim.day / 7) % 13) {
+      row.pressure >= 55 && (FA(definition.id) >>> 0) % 13 === Math.floor(sim.day / 7) % 13) {
     row.pending = { term: "ceasefire", label: gpmHistoricalTerms.ceasefire,
       offeredBy: null, reviewDay: sim.day + 14 };
   }
@@ -510,7 +510,7 @@ function gpmHistoricalNegotiation(sim, definition, row) {
     return actor?.kind === "government" && gpmHistoricalCountryMatches(actor.countryKey, sim.playerKey);
   });
   const party = transitionGovernment || gpmHistoricalFrontSide(sim, definition) >= 0;
-  const nativeParty = war && $r(war, sim.playerKey);
+  const nativeParty = war && Ao(war, sim.playerKey);
   if (!row.nativeId && status === "occupation") {
     const withdrawal = gpmHistoricalWithdrawalAction(sim, definition, row);
     if (withdrawal.option) return { options: [withdrawal.option], reason: null };
@@ -566,8 +566,8 @@ function gpmHistoricalActorView(sim, actor) {
   const ppoIdeology = gpmHistoricalCatalog.factionReview.actors[actor.id];
   if (!country) return { ...actor, ppoIdeology };
   const tracksLeadership = factionCountry || actor.simulated || actor.id === gpmSudanIncumbentActor;
-  const executive = tracksLeadership ? Vt(sim, country) : null;
-  const primeMinister = executive && fc(sim, country, "head_of_gov");
+  const executive = tracksLeadership ? Zt(sim, country) : null;
+  const primeMinister = executive && Mc(sim, country, "head_of_gov");
   const count = amount => Number.isFinite(amount) ? Math.round(amount * 1000) : null;
   return { ...actor, ppoIdeology, nativeGovernment: true, ...(tracksLeadership ? {
     leadership: { leader: executive?.alive ? nc(executive) : null,
@@ -642,7 +642,7 @@ function gpmHistoricalViewActor(sim, id) {
   if (!id?.startsWith(gpmHistoricalNativeActorPrefix)) return gpmHistoricalActorById(id);
   const countryKey = id.slice(gpmHistoricalNativeActorPrefix.length);
   const country = sim.countries.get(countryKey);
-  const name = Rr(sim, country) || countryKey;
+  const name = Nr(sim, country) || countryKey;
   const kind = country?.gpmUprisingParentKey || countryKey.startsWith("ppo-uprising-") ? "uprising" : "government";
   return { id, countryKey, name, kind, simulated: true };
 }
@@ -704,11 +704,11 @@ function gpmHistoricalRestoreNativeWars(sim) {
     });
     if (!outside.length) continue;
     const strategic = war.mode === "strategic";
-    const territoryBalance = () => HRt(sim, war, "B") - HRt(sim, war, "A");
+    const territoryBalance = () => p_t(sim, war, "B") - p_t(sim, war, "A");
     const previousBalance = strategic ? territoryBalance() : 0;
     let changed = false;
     for (const key of outside) {
-      if (!WS(sim, war, key).ok) continue;
+      if (!mI(sim, war, key).ok) continue;
       const province = sim.world.provByKey.get(key);
       war.occupied?.delete(province.__provId);
       war.lost?.delete(province.__provId);
@@ -716,14 +716,14 @@ function gpmHistoricalRestoreNativeWars(sim) {
     }
     if (!changed) continue;
     released = true;
-    z8e(sim, war);
+    s9e(sim, war);
     if (strategic) {
       // Update the territory component of the strategic score and keep the previous battle momentum.
-      if (Number.isFinite(war.score)) war.score = R9(war.score + 70 * (territoryBalance() - previousBalance), -100, 100);
-      if (war.personnel?.p && war.personnel?.e) qRt(sim, war);
+      if (Number.isFinite(war.score)) war.score = X9(war.score + 70 * (territoryBalance() - previousBalance), -100, 100);
+      if (war.personnel?.p && war.personnel?.e) Q_t(sim, war);
     }
   }
-  if (released) yq(sim);
+  if (released) vj(sim);
 }
 
 function gpmHistoricalConflictEntries(sim) {
@@ -745,7 +745,7 @@ function gpmHistoricalConflictEntries(sim) {
     const opponents = gpmHistoricalNativeOpponents(war);
     if (opponents.some(key => typeof key !== "string") || opponents[0] === opponents[1]) continue;
     const countrySides = ["A", "B"].map((side, index) => gpmHistoricalNativeSideKeys(war, side, opponents[index]));
-    const name = opponents.map(key => Rr(sim, sim.countries.get(key)) || key).join(" / ");
+    const name = opponents.map(key => Nr(sim, sim.countries.get(key)) || key).join(" / ");
     const nativeActors = Object.fromEntries(countrySides.flat().map(key => [key, gpmHistoricalCountryActor(sim, key)]));
     const sides = countrySides.map(keys => keys.map(key => nativeActors[key]));
     entries.push({
@@ -773,7 +773,7 @@ function gpmHistoricalNativeRegions(sim, war, authored) {
   const occupations = new Map();
   const front = new Set();
   if (!gpmHistoricalVisibleStatuses.has(war?.status)) return { keys, battle, occupations, front };
-  const [sideA, sideB] = [new Set(qe(war, "A")), new Set(qe(war, "B"))];
+  const [sideA, sideB] = [new Set(Je(war, "A")), new Set(Je(war, "B"))];
   const combatant = key => sideA.has(key) || sideB.has(key);
   for (const [id, pressure] of gpmHistoricalContestedCells(war)) {
     const province = sim.world.provinces[id];
@@ -789,18 +789,18 @@ function gpmHistoricalNativeRegions(sim, war, authored) {
   for (const key of candidates) {
     const province = sim.world.provByKey.get(key);
     if (!province) continue;
-    const credit = a8a(sim, war, key);
+    const credit = sva(sim, war, key);
     const owner = war.participants?.[province.__countryKey];
     const controller = war.participants?.[credit];
     if (!credit || province.__occupier !== credit || !owner || !controller || owner.side === controller.side ||
         !combatant(credit) || !combatant(province.__countryKey)) continue;
-    if (!war.occupationCredit?.[key] && u_A(sim, key, war.id)) continue;
+    if (!war.occupationCredit?.[key] && jOA(sim, key, war.id)) continue;
     occupations.set(key, credit);
     keys.add(key);
   }
   // Land contact uses only territory and captures that belong to this war.
   if (gpmHistoricalNativeOpponents(war).every(Boolean)) {
-    const contact = nsa(sim, sideA, sideB, province => province.__occupier
+    const contact = Rua(sim, sideA, sideB, province => province.__occupier
       ? occupations.get(province.__provKey) : province.__countryKey);
     for (const id of [...contact.aFront, ...contact.bFront]) {
       const key = sim.world.provinces[id]?.__provKey;
@@ -948,7 +948,7 @@ function gpmHistoricalFlags(sim) {
 
 function gpmHistoricalView(sim, { id } = {}) {
   const state = sim.gpmHistoricalState || {};
-  const control = Qo(sim);
+  const control = Io(sim);
   const header = { asOf: gpmHistoricalCatalog.asOf, day: sim.day, playerKey: sim.playerKey,
     partyId: control.partyId, campaignId: control.campaignId, controlRevision: control.controlRevision };
   const conflicts = [];
@@ -1024,7 +1024,7 @@ function gpmHistoricalView(sim, { id } = {}) {
       return { ...gpmHistoricalActorView(sim, actor), shortName: gpmHistoricalShortName(actor) };
     }),
       theatreKey: war?.mode === "operational" ? war.enemyKey : null,
-      durationDays: war ? _3(sim, war) : null,
+      durationDays: war ? Up(sim, war) : null,
       canNegotiate: options.length > 0, options, actionReason, pending: row.pending || null,
       petition,
       history: [...(row.history || []), ...gpmWarRecentChanges(sim, war)].sort((a, b) => a.day - b.day).slice(-10),
@@ -1048,7 +1048,7 @@ function gpmHistoricalNegotiate(sim, country, { id, term }) {
     return { ok: false, reason: "historical_term_unavailable", ...(negotiation.reason ? { message: negotiation.reason } : {}) };
   }
   if (term === "petition-withdrawal") {
-    const petition = { status: "pending", countryKey: country.key, partyId: Lo(country),
+    const petition = { status: "pending", countryKey: country.key, partyId: Xo(country),
       submittedDay: sim.day, reviewDay: gpmHistoricalWithdrawalReviewDay(sim.day),
       message: "Your government is considering your petition to negotiate a withdrawal." };
     row.withdrawalPetition = petition;
@@ -1072,4 +1072,4 @@ function gpmHistoricalNegotiate(sim, country, { id, term }) {
   return { ok: true, pending: row.pending };
 }
 
-gNt("gpm.historicalConflicts.negotiate", { apply: gpmHistoricalNegotiate });
+iRt("gpm.historicalConflicts.negotiate", { apply: gpmHistoricalNegotiate });

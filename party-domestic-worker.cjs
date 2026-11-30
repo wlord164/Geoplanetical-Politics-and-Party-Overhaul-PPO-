@@ -58,14 +58,14 @@ function gpmDomesticPlanFor(country, party) {
 function gpmDomesticPolicy(sim, country, party) {
   if (!gpmDomesticEligibleParty(country, party)) return null;
   const plan = gpmDomesticPlanFor(country, party);
-  if (ukr(sim, country, party.id)) return plan.enabled ? plan : null;
+  if (XKr(sim, country, party.id)) return plan.enabled ? plan : null;
   return plan.enabled ? plan : { ...plan, enabled: true, allowForeignFunding: true, allowForeignDonations: true };
 }
 
 function gpmDomesticAllowsDonation(sim, country, party, existing = false) {
   if (!gpmDomesticEligibleParty(country, party, existing)) return false;
   const plan = gpmDomesticPlanFor(country, party);
-  return ukr(sim, country, party.id) ? plan.allowForeignDonations : !plan.enabled || plan.allowForeignDonations;
+  return XKr(sim, country, party.id) ? plan.allowForeignDonations : !plan.enabled || plan.allowForeignDonations;
 }
 
 function gpmDomesticDonationBudget(sim, country, party) {
@@ -109,7 +109,7 @@ function gpmDomesticMoveMembers(source, target, share) {
 }
 
 function gpmDomesticWithStaff(sim, country, party, apply) {
-  if (!ukr(sim, country, party.id)) return apply(null);
+  if (!XKr(sim, country, party.id)) return apply(null);
   const previous = gpmDomesticStaffScope.get(sim);
   const scope = { party, actions: 0 };
   gpmDomesticStaffScope.set(sim, scope);
@@ -137,7 +137,7 @@ function gpmDomesticReceipt(sim, country, party, kind, amount = {}) {
   ledger.unshift(entry);
   ledger.length = Math.min(ledger.length, 30);
   if (cashM >= 0 || kind === "membership-upkeep") return;
-  const month = Bye(sim);
+  const month = P5e(sim);
   state.monthlySpendM = gpmDomesticMoney((month === state.spendMonth ? state.monthlySpendM || 0 : 0) - cashM);
   state.spendMonth = month;
 }
@@ -157,10 +157,10 @@ function gpmDomesticEarnMembers(sim, country, party, kind, activistsK, day = sim
 
 function gpmDomesticAssessMembership(sim, country, party) {
   const membership = party.gpmDomestic?.membership;
-  if (!membership || membership.reconciledMonth === Bye(sim)) return;
+  if (!membership || membership.reconciledMonth === P5e(sim)) return;
   const terms = gpmDomesticMembershipTerms;
   const treasury = party.organization.treasuryM;
-  const duesM = gpmDomesticMoney(Math.min(Math.max(0, Eye - treasury), Math.min(terms.monthlyDuesCap, membership.members * terms.monthlyDues) / 1e6));
+  const duesM = gpmDomesticMoney(Math.min(Math.max(0, M5e - treasury), Math.min(terms.monthlyDuesCap, membership.members * terms.monthlyDues) / 1e6));
   const upkeepM = gpmDomesticMoney(duesM * terms.monthlyUpkeep / terms.monthlyDues);
   const netM = gpmDomesticMoney(duesM - upkeepM);
   party.organization.treasuryM = gpmDomesticMoney(treasury + netM);
@@ -170,16 +170,16 @@ function gpmDomesticAssessMembership(sim, country, party) {
   const previousMembers = membership.members;
   Object.assign(membership, {
     members: Math.floor(membership.members * retention), duesM, upkeepM, netM,
-    reconciledDay: sim.day, reconciledMonth: Bye(sim),
+    reconciledDay: sim.day, reconciledMonth: P5e(sim),
   });
   if (typeof gpmCongressRetainMembers === "function") gpmCongressRetainMembers(party, previousMembers, membership.members);
 }
 
 function gpmDomesticCompleteOutreach(sim, country, party, project, eligible) {
   const before = party.organization.activistsK;
-  BFA(party);
+  $HA(party);
   gpmDomesticReceipt(sim, country, party, "activists-returned", {
-    activistsK: Oq(party.organization.activistsK - before), details: "outreach",
+    activistsK: Fj(party.organization.activistsK - before), details: "outreach",
   });
   if (eligible && project.domesticMembership) {
     gpmDomesticEarnMembers(sim, country, party, "outreach", project.activistsK, project.endDay);
@@ -188,10 +188,10 @@ function gpmDomesticCompleteOutreach(sim, country, party, project, eligible) {
 
 function gpmDomesticContestList(sim, country, policy = null) {
   const day = sim.day || 0;
-  const contests = Object.values(Qt(country)?.contests || {}).filter(contest => Number.isFinite(contest.nextDay) && contest.nextDay > day);
+  const contests = Object.values(gt(country)?.contests || {}).filter(contest => Number.isFinite(contest.nextDay) && contest.nextDay > day);
   return contests.sort((left, right) => {
     const target = Number(right.id === policy?.targetContestId) - Number(left.id === policy?.targetContestId);
-    const legislative = Number($na(country, right).kind === "legislative") - Number($na(country, left).kind === "legislative");
+    const legislative = Number(S0a(country, right).kind === "legislative") - Number(S0a(country, left).kind === "legislative");
     return target || (policy?.goal === "firstSeat" ? legislative : 0) || left.nextDay - right.nextDay || left.id.localeCompare(right.id);
   });
 }
@@ -200,7 +200,7 @@ function gpmDomesticFocusedContest(country, policy, contests) {
   const selected = contests.find(contest => contest.id === policy.targetContestId);
   if (selected || policy.goal !== "firstSeat") return selected;
   return contests.find(contest => {
-    const organ = ZA(country, contest.targetOrganId);
+    const organ = Aa(country, contest.targetOrganId);
     return organ?.legislative && organ.selection?.method === "election" &&
       !["appointed", "hereditary", "delegated", "indirect"].includes(organ.selection.selectMode);
   });
@@ -222,14 +222,14 @@ function gpmDomesticReserve(sim, country, party, policy, excludedContest = null)
   }
   return {
     cashM: Math.min(organization.treasuryM, gpmDomesticMoney(reserve.cashM)),
-    activistsK: Math.min(organization.activistsK, Oq(reserve.activistsK)),
+    activistsK: Math.min(organization.activistsK, Fj(reserve.activistsK)),
     influence: Math.min(organization.influence, reserve.influence),
   };
 }
 
 function gpmDomesticSpendThisMonth(sim, party) {
   const state = party.gpmDomestic;
-  return state && state.spendMonth === Bye(sim) ? state.monthlySpendM || 0 : 0;
+  return state && state.spendMonth === P5e(sim) ? state.monthlySpendM || 0 : 0;
 }
 
 function gpmDomesticCanCommit(sim, country, party, cost, policy, { reserve = null, endDay = null } = {}) {
@@ -240,19 +240,19 @@ function gpmDomesticCanCommit(sim, country, party, cost, policy, { reserve = nul
   const returnsBeforeElection = endDay != null && (keep.activistsK || 0) > 0 &&
     gpmDomesticContestList(sim, country, policy).every(contest => endDay <= contest.nextDay - 60);
   const remainingCash = gpmDomesticMoney(organization.treasuryM - (keep.cashM ?? keep.cash ?? 0));
-  const remainingActivists = Oq(organization.activistsK - (returnsBeforeElection ? 0 : keep.activistsK || 0));
+  const remainingActivists = Fj(organization.activistsK - (returnsBeforeElection ? 0 : keep.activistsK || 0));
   return (cashM <= Math.max(0, remainingCash)) && (activistsK <= Math.max(0, remainingActivists)) &&
     influence <= Math.max(0, organization.influence - (keep.influence || 0)) &&
     (policy.monthlyBudgetM == null || gpmDomesticMoney(gpmDomesticSpendThisMonth(sim, party) + cashM) <= policy.monthlyBudgetM);
 }
 
 function gpmDomesticView(sim, country, partyId) {
-  const party = Gq(country, partyId);
+  const party = Uj(country, partyId);
   if (!party?.organization) return null;
   const state = party.gpmDomestic;
   const plan = gpmDomesticPlanFor(country, party);
   const contests = gpmDomesticContestList(sim, country, plan).map(contest => ({
-    id: contest.id, kind: $na(country, contest).kind, targetOrganId: contest.targetOrganId, electionDay: contest.nextDay,
+    id: contest.id, kind: S0a(country, contest).kind, targetOrganId: contest.targetOrganId, electionDay: contest.nextDay,
   }));
   return {
     partyId, plan, contests, membership: { ...gpmDomesticMembership(party),
@@ -260,20 +260,20 @@ function gpmDomesticView(sim, country, partyId) {
     reserve: gpmDomesticReserve(sim, country, party, plan), cashM: party.organization.treasuryM,
     activistsK: party.organization.activistsK, influence: party.organization.influence,
     monthlySpendM: gpmDomesticSpendThisMonth(sim, party),
-    nextPlannerDay: plan.enabled ? Jje(sim) : null, lastReview: state?.lastReview || null,
+    nextPlannerDay: plan.enabled ? OVe(sim) : null, lastReview: state?.lastReview || null,
   };
 }
 
 function registerPartyDomestic() {
-  gNt("gpm.party.domestic.plan", {
+  iRt("gpm.party.domestic.plan", {
     validate(sim, country, input) {
-      const party = Gq(country, input.partyId);
-      return gpmDomesticEligibleParty(country, party) && ukr(sim, country, party.id)
+      const party = Uj(country, input.partyId);
+      return gpmDomesticEligibleParty(country, party) && XKr(sim, country, party.id)
         ? true : { ok: false, reason: "party" };
     },
     apply(sim, country, input) {
-      const party = Gq(country, input.partyId);
-      if (!gpmDomesticEligibleParty(country, party) || !ukr(sim, country, party.id)) return { ok: false, reason: "party" };
+      const party = Uj(country, input.partyId);
+      if (!gpmDomesticEligibleParty(country, party) || !XKr(sim, country, party.id)) return { ok: false, reason: "party" };
       const state = gpmDomesticState(party);
       state.plan = gpmDomesticNormalizePlan(input.plan);
       return { ok: true, changed: true, day: sim.day, plan: state.plan, campaignPlan: gpmDomesticView(sim, country, party.id) };
@@ -293,25 +293,25 @@ function patchDomesticWorker(source, replaceOnce) {
   source = replaceOnce(source, "registerPartyOrganizing();\nregisterPartyCongressSize();",
     declarations + "registerPartyOrganizing();\nregisterPartyCongressSize();");
   source = replaceOnce(source,
-    "function U1a(e,t){return QFA(e,t),kda(e,t),e._reviewPartyParliamentAi(t)}",
-    "function U1a(e,t){return gpmBindCampaignPolity(e,t.pol),kda(e,t),e._reviewPartyParliamentAi(t)}");
+    "function AQa(e,t){return tYA(e,t),Y2a(e,t),e._reviewPartyParliamentAi(t)}",
+    "function AQa(e,t){return gpmBindCampaignPolity(e,t.pol),Y2a(e,t),e._reviewPartyParliamentAi(t)}");
   source = replaceOnce(source,
-    '!n&&a.legal!==!1?HYr(e,t,a):n&&r.autoFundraise===!0&&ria(e,t,a)}return _Pt(e,t),!0}',
-    'n&&r.autoFundraise===!0&&ria(e,t,a),gpmDomesticEligibleParty(t,a)&&gpmDomesticAssessMembership(e,t,a)}return _Pt(e,t),advancePartyModAI(e,t),!0}');
-  source = replaceOnce(source, "dPt(()=>VYr(e,t,A)),A[0].election.nextDay", "dPt(()=>gpmDomesticContestAI(e,t,A)),A[0].election.nextDay");
-  source = replaceOnce(source, "r.lastFundraiseMonth=Bye(e),{ok:!0,partyId:A,gainM:n,treasuryM:r.treasuryM}",
-    'r.lastFundraiseMonth=Bye(e),gpmDomesticReceipt(e,t,r,"fundraise",{cashM:n}),{ok:!0,partyId:A,gainM:n,treasuryM:r.treasuryM}');
-  source = replaceOnce(source, "o.lastRecruitMonth=Bye(e),{ok:!0,partyId:A,spendM:n,gainedK:s,activistsK:o.activistsK}",
-    'o.lastRecruitMonth=Bye(e),gpmDomesticReceipt(e,t,o,"recruit",{cashM:-n,activistsK:s}),{ok:!0,partyId:A,spendM:n,gainedK:s,activistsK:o.activistsK}');
+    "!n&&a.legal!==!1?xZr(e,t,a):n&&r.autoFundraise===!0&&P0a(e,t,a)}return ADt(e,t),!0}",
+    "n&&r.autoFundraise===!0&&P0a(e,t,a),gpmDomesticEligibleParty(t,a)&&gpmDomesticAssessMembership(e,t,a)}return ADt(e,t),advancePartyModAI(e,t),!0}");
+  source = replaceOnce(source, "l0a(()=>OZr(e,t,A)),A[0].election.nextDay", "l0a(()=>gpmDomesticContestAI(e,t,A)),A[0].election.nextDay");
+  source = replaceOnce(source, "r.lastFundraiseMonth=P5e(e),{ok:!0,partyId:A,gainM:n,treasuryM:r.treasuryM}",
+    "r.lastFundraiseMonth=P5e(e),gpmDomesticReceipt(e,t,r,\"fundraise\",{cashM:n}),{ok:!0,partyId:A,gainM:n,treasuryM:r.treasuryM}");
+  source = replaceOnce(source, "o.lastRecruitMonth=P5e(e),{ok:!0,partyId:A,spendM:n,gainedK:s,activistsK:o.activistsK}",
+    "o.lastRecruitMonth=P5e(e),gpmDomesticReceipt(e,t,o,\"recruit\",{cashM:-n,activistsK:s}),{ok:!0,partyId:A,spendM:n,gainedK:s,activistsK:o.activistsK}");
   source = replaceOnce(source, "a.opsDone=(a.opsDone||0)+1,a.lastActionDay=e.day,{ok:!0,partyId:A,contestId:a.contestId,gain:l,score:a.score,spendM:i,activistsK:s}",
-    'a.opsDone=(a.opsDone||0)+1,a.lastActionDay=e.day,gpmDomesticReceipt(e,t,K0(t,A),"campaign",{cashM:-i,activistsK:-s,influence:-Aze,details:a.contestId}),{ok:!0,partyId:A,contestId:a.contestId,gain:l,score:a.score,spendM:i,activistsK:s}');
-  source = replaceOnce(source, 'i.lastStartedDay=n,T8t(e,t,A,"started",a),{...r,applied:!0}',
-    'i.project.domesticMembership=!0,i.lastStartedDay=n,T8t(e,t,A,"started",a),gpmDomesticReceipt(e,t,o,"outreach",{cashM:-r.cost.budgetM,activistsK:-r.cost.activistsK,influence:-r.cost.influence,details:a}),{...r,applied:!0}');
-  source = replaceOnce(source, 'BFA(a),T8t(e,t,A,"cancelled",r),{ok:!0}',
-    'gpmDomesticCompleteOutreach(e,t,a,a.outreach.project,!1),T8t(e,t,A,"cancelled",r),{ok:!0}');
-  return replaceOnce(source, 'BFA(A),T8t(e,t,A.id,r>=o.endDay?"completed":"cancelled",o.groupId)',
+    "a.opsDone=(a.opsDone||0)+1,a.lastActionDay=e.day,gpmDomesticReceipt(e,t,J0(t,A),\"campaign\",{cashM:-i,activistsK:-s,influence:-HVe,details:a.contestId}),{ok:!0,partyId:A,contestId:a.contestId,gain:l,score:a.score,spendM:i,activistsK:s}");
+  source = replaceOnce(source, "i.lastStartedDay=n,fbt(e,t,A,\"started\",a),{...r,applied:!0}",
+    "i.project.domesticMembership=!0,i.lastStartedDay=n,fbt(e,t,A,\"started\",a),gpmDomesticReceipt(e,t,o,\"outreach\",{cashM:-r.cost.budgetM,activistsK:-r.cost.activistsK,influence:-r.cost.influence,details:a}),{...r,applied:!0}");
+  source = replaceOnce(source, "$HA(a),fbt(e,t,A,\"cancelled\",r),{ok:!0}",
+    "gpmDomesticCompleteOutreach(e,t,a,a.outreach.project,!1),fbt(e,t,A,\"cancelled\",r),{ok:!0}");
+  return replaceOnce(source, "$HA(A),fbt(e,t,A.id,r>=o.endDay?\"completed\":\"cancelled\",o.groupId)",
     'gpmDomesticCompleteOutreach(e,t,A,o,r>=o.endDay&&i.has(o.groupId)&&A.legal!==!1),' +
-    'T8t(e,t,A.id,r>=o.endDay?"completed":"cancelled",o.groupId)');
+    "fbt(e,t,A.id,r>=o.endDay?\"completed\":\"cancelled\",o.groupId)");
 }
 
 module.exports = { patchDomesticWorker };

@@ -99,7 +99,7 @@ function gpmBuildFrontline(container, ui, session) {
 
 function gpmRefreshFrontlineEntry(ui) {
   if (ui.activeModule !== "military" || ui._subSel.military !== "frontline") return;
-  const host = Y("content-body")?.querySelector("[data-gpm-frontline-entry]");
+  const host = Z("content-body")?.querySelector("[data-gpm-frontline-entry]");
   const session = ui.sim;
   if (!host || !session || host.frontlinePending) return;
   const revision = `${session.playerKey}|${session.day}|${session.status?.commitRevision}`;
@@ -108,7 +108,7 @@ function gpmRefreshFrontlineEntry(ui) {
   host.frontlineLastRequest = performance.now();
   const status = host.querySelector("[data-gpm-frontline-entry-status]");
   const wars = host.querySelector("[data-gpm-frontline-wars]");
-  void Ze(session, "gpm.frontline", {}).then(result => {
+  void Ye(session, "gpm.frontline", {}).then(result => {
     if (!host.isConnected || ui.sim !== session) return;
     if (!Array.isArray(result?.wars)) throw new Error("Frontline wars unavailable");
     host.frontlineRevision = revision;
@@ -132,9 +132,9 @@ async function gpmOpenFrontline(ui, session) {
 }
 
 function gpmMountFrontline(ui, session, warId) {
-  const registry = Y("war-registry");
-  const frame = Y("mil-frame");
-  const consoleHost = Y("war-console");
+  const registry = Z("war-registry");
+  const frame = Z("mil-frame");
+  const consoleHost = Z("war-console");
   const globe = ui.globe;
   const canvas = globe?.renderer?.domElement;
   if (!registry || !frame || !canvas || !consoleHost || consoleHost.parentElement !== frame) return;
@@ -225,7 +225,7 @@ function gpmRefreshFrontlineMap(ui) {
   if (!ui.militaryModeActive) return gpmCloseFrontline(ui);
   const state = ui._gpmFrontline;
   const session = ui.sim;
-  const view = session && Io(session);
+  const view = session && qo(session);
   const key = view && ui._activeWarKey();
   const warId = view?.wars?.[key]?.id;
   if (state && (!warId || state.warId !== warId || session !== state.session ||
@@ -245,7 +245,7 @@ async function gpmLoadFrontline(state, force = false) {
   state.pending = true;
   state.lastRequest = performance.now();
   try {
-    const result = await Ze(state.session, "gpm.frontline", { warId: state.warId });
+    const result = await Ye(state.session, "gpm.frontline", { warId: state.warId });
     if (state.ui._gpmFrontline !== state || request !== state.request) return;
     if (!Array.isArray(result?.wars)) throw new Error("Unexpected Frontline view");
     const wasWaiting = state.drawing?.kind === "line" && !state.data?.contacts?.length;
@@ -340,8 +340,8 @@ function gpmFrontlineArmySlots(plans) {
 function gpmFrontlinePortrait(state, id) {
   const person = state.data?.generals?.find(item => String(item.id) === String(id));
   const year = state.data?.year || new Date().getUTCFullYear();
-  const url = person && xpe(person, year, "militaire");
-  return url ? `<img class="gpm-frontline-portrait" alt="${b(person.name)}" src="${b(url)}">`
+  const url = person && dme(person, year, "militaire");
+  return url ? `<img class="gpm-frontline-portrait" alt="${y(person.name)}" src="${y(url)}">`
     : '<span class="gpm-frontline-portrait gpm-frontline-portrait-empty" aria-hidden="true"></span>';
 }
 
@@ -363,9 +363,9 @@ function gpmPaintFrontlineRoster(state) {
     const order = plan && (currentOrders.get(plan.id) || plan);
     const status = order && (order.status === "unassigned" ? "No front" : gpmFrontlineStatus(order));
     return `<div class="gpm-frontline-slot">
-      <button type="button" class="k" data-gpm-frontline-slot="${slot}" data-army-id="${b(plan?.id || "")}" data-slot-state="${plan ? "filled" : "empty"}" aria-pressed="${state.selectedSlot === slot}" aria-label="${b(plan ? `Select ${name}, ${status}` : `Create ${name}`)}" title="${b(status ? `${name} · ${status}` : name)}" style="--frontline-color:${gpmFrontlineColor(plan?.color)}"${enabled ? "" : " disabled"}>
-        <span class="gpm-frontline-slot-name">${plan ? b(name) : "Empty"}</span>${gpmFrontlinePortrait(state, plan?.generalId)}${status ? `<small class="gpm-frontline-slot-status" data-gpm-frontline-army-status>${b(status)}</small>` : ""}
-      </button>${plan ? `<button type="button" data-gpm-frontline-remove-army="${b(plan.id)}" title="${b(`Disband ${name}`)}" aria-label="${b(`Disband ${name}`)}"${enabled ? "" : " disabled"}>×</button>` : ""}
+      <button type="button" class="k" data-gpm-frontline-slot="${slot}" data-army-id="${y(plan?.id || "")}" data-slot-state="${plan ? "filled" : "empty"}" aria-pressed="${state.selectedSlot === slot}" aria-label="${y(plan ? `Select ${name}, ${status}` : `Create ${name}`)}" title="${y(status ? `${name} · ${status}` : name)}" style="--frontline-color:${gpmFrontlineColor(plan?.color)}"${enabled ? "" : " disabled"}>
+        <span class="gpm-frontline-slot-name">${plan ? y(name) : "Empty"}</span>${gpmFrontlinePortrait(state, plan?.generalId)}${status ? `<small class="gpm-frontline-slot-status" data-gpm-frontline-army-status>${y(status)}</small>` : ""}
+      </button>${plan ? `<button type="button" data-gpm-frontline-remove-army="${y(plan.id)}" title="${y(`Disband ${name}`)}" aria-label="${y(`Disband ${name}`)}"${enabled ? "" : " disabled"}>×</button>` : ""}
     </div>`;
   }).join("") + `<button type="button" class="k gpm-frontline-add-slot" data-gpm-frontline-add-slot aria-label="Add army" title="Add army"${enabled ? "" : " disabled"}>+</button>`;
   if (state.rosterHtml !== html) {
@@ -441,7 +441,7 @@ function gpmPaintFrontline(state) {
   const canDraft = canEdit && !busy && !state.drawing?.validating;
   const disabled = canDraft ? "" : " disabled";
   const opt = (action, title, extra = "") => `<button type="button" class="k" data-gpm-frontline-action="${action}" ${extra}>${title}</button>`;
-  const command = (mode, label, plan) => `<button type="button" class="k" data-gpm-frontline-mode="${mode}" data-gpm-fl-focus="${b(plan.id)}-${mode}" aria-pressed="${plan.mode === mode}"${disabled}${mode === "advance" && !plan.arrow?.length ? " disabled" : ""}>${label}</button>`;
+  const command = (mode, label, plan) => `<button type="button" class="k" data-gpm-frontline-mode="${mode}" data-gpm-fl-focus="${y(plan.id)}-${mode}" aria-pressed="${plan.mode === mode}"${disabled}${mode === "advance" && !plan.arrow?.length ? " disabled" : ""}>${label}</button>`;
   const focusKey = document.activeElement?.getAttribute("data-gpm-fl-focus");
   const rosterScroll = host.querySelector(".gpm-frontline-roster")?.scrollTop || 0;
   const detailsOpen = host.querySelector("[data-gpm-frontline-army-details]")?.open;
@@ -450,10 +450,10 @@ function gpmPaintFrontline(state) {
   const allGenerals = data?.generals || [];
   const otherGenerals = new Set(roots.filter(plan => plan.id !== draft?.id).map(plan => String(plan.generalId)));
   const armyMeta = draft && !draft.afterId ? `<div class="gpm-frontline-army-meta">
-    <label>Army name<input class="k" type="text" maxlength="80" data-gpm-frontline-army-name data-gpm-fl-focus="army-name" value="${b(draft.name)}"${disabled}></label>
+    <label>Army name<input class="k" type="text" maxlength="80" data-gpm-frontline-army-name data-gpm-fl-focus="army-name" value="${y(draft.name)}"${disabled}></label>
     <label>General<select class="k" data-gpm-frontline-general data-gpm-fl-focus="army-general"${disabled}>
       <option value=""${!draft.generalId ? " selected" : ""}>Unassigned</option>
-      ${allGenerals.map(general => `<option value="${b(general.id)}"${draft.generalId === String(general.id) ? " selected" : ""}${otherGenerals.has(String(general.id)) ? " disabled" : ""}>${b(general.name)}</option>`).join("")}
+      ${allGenerals.map(general => `<option value="${y(general.id)}"${draft.generalId === String(general.id) ? " selected" : ""}${otherGenerals.has(String(general.id)) ? " disabled" : ""}>${y(general.name)}</option>`).join("")}
     </select></label>
   </div>` : "";
   const color = draft && !draft.metadataOnly ? `<label class="gpm-frontline-color">Color <span class="gpm-frontline-swatch" style="--frontline-color:${gpmFrontlineColor(draft.color)}"></span>
@@ -471,13 +471,13 @@ function gpmPaintFrontline(state) {
     `data-gpm-fl-focus="save-advance" data-gpm-frontline-save-mode="advance"${canSave && draft.arrow.length >= 2 ? "" : " disabled"}`) : "";
   const keyboard = state.drawing?.kind === "line" && contacts.length ? `<div class="gpm-frontline-contact-keyboard">
     <label>Choose a front <select class="k" data-gpm-frontline-contact data-gpm-fl-focus="contact"${disabled}>
-      <option value="">Select</option>${contacts.map((contact, index) => `<option value="${b(contact.id)}"${state.drawing.keyboard?.id === contact.id ? " selected" : ""}>Front ${index + 1}</option>`).join("")}
+      <option value="">Select</option>${contacts.map((contact, index) => `<option value="${y(contact.id)}"${state.drawing.keyboard?.id === contact.id ? " selected" : ""}>Front ${index + 1}</option>`).join("")}
     </select></label>${opt("assign-contact", "Use entire front", !state.drawing.keyboard || !canDraft ? "disabled" : "")}
   </div>` : "";
   const formationRoster = draft && !draft.metadataOnly && !fixedRoster ? `<div class="gpm-frontline-roster" role="group" aria-label="Ground formations">${(data?.formations || []).map(formation => {
     const taken = ownedBy.get(formation.id) && ownedBy.get(formation.id) !== draft.id;
     const note = taken ? "Assigned to another army" : formation.eligible === false ? "Unavailable" : formation.posture === "resupply" ? "Resupplying" : "";
-    return `<label><input type="checkbox" data-gpm-frontline-formation data-gpm-fl-focus="${b(formation.id)}" value="${b(formation.id)}"${draft.ids.has(formation.id) ? " checked" : ""}${disabled}${(taken || formation.eligible === false) && !draft.ids.has(formation.id) ? " disabled" : ""}><span>${b(formation.name || formation.id)}${note ? `<small>${note}</small>` : ""}</span></label>`;
+    return `<label><input type="checkbox" data-gpm-frontline-formation data-gpm-fl-focus="${y(formation.id)}" value="${y(formation.id)}"${draft.ids.has(formation.id) ? " checked" : ""}${disabled}${(taken || formation.eligible === false) && !draft.ids.has(formation.id) ? " disabled" : ""}><span>${y(formation.name || formation.id)}${note ? `<small>${note}</small>` : ""}</span></label>`;
   }).join("") || '<p>No eligible ground formations are available.</p>'}</div>` : "";
   const editing = draft && `<section class="gpm-frontline-editor" aria-label="Edit army">
     <h4>${draft.id ? draft.afterId ? "Edit order" : "Edit army" : draft.afterId ? "Queue next order" : "New army"}</h4>
@@ -501,7 +501,7 @@ function gpmPaintFrontline(state) {
     const units = root.formationIds.map(id => (data.formations || []).find(row => row.id === id)).filter(Boolean);
     const sequence = [];
     for (let next = root; next && sequence.length < plans.length; next = nextBy.get(next.id)) sequence.push(next);
-    return `<section class="gpm-frontline-group"><h4>${b(root.name || `Army ${root.slot || index + 1}`)}</h4>
+    return `<section class="gpm-frontline-group"><h4>${y(root.name || `Army ${root.slot || index + 1}`)}</h4>
       ${sequence.map((plan, order) => {
         const completed = plan.status === "completed";
         const unassigned = plan.status === "unassigned";
@@ -510,9 +510,9 @@ function gpmPaintFrontline(state) {
         const lostRoute = plan.status === "blocked" && ["water", "no_land_route"].includes(plan.reason);
         const liveOrder = plan.status !== "queued" && !completed && !unassigned;
         const objective = gpmFrontlineObjective(state, plan);
-        return `<article class="gpm-frontline-order" data-gpm-frontline-plan="${b(plan.id)}" data-mode="${b(plan.mode)}" data-status="${b(plan.status)}">
-        <strong class="gpm-frontline-order-label"><span class="gpm-frontline-swatch" style="--frontline-color:${gpmFrontlineColor(plan.color)}"></span>${sequence.length > 1 ? `Order ${order + 1} · ` : ""}${b(gpmFrontlineStatus(plan))}${completed && tail && !unavailable ? " · Holding" : ""}</strong>
-        ${objective ? `<small>${b(objective)}</small>` : ""}
+        return `<article class="gpm-frontline-order" data-gpm-frontline-plan="${y(plan.id)}" data-mode="${y(plan.mode)}" data-status="${y(plan.status)}">
+        <strong class="gpm-frontline-order-label"><span class="gpm-frontline-swatch" style="--frontline-color:${gpmFrontlineColor(plan.color)}"></span>${sequence.length > 1 ? `Order ${order + 1} · ` : ""}${y(gpmFrontlineStatus(plan))}${completed && tail && !unavailable ? " · Holding" : ""}</strong>
+        ${objective ? `<small>${y(objective)}</small>` : ""}
         ${unavailable ? "<small>No connected front near the objective.</small>" : ""}
         ${liveOrder && plan.reason === "no_connected_front" ? "<small>Waiting for a connected front.</small>" : ""}
         ${lostRoute ? "<small>No reachable land route. Edit the order to choose another objective.</small>" : ""}
@@ -527,13 +527,13 @@ function gpmPaintFrontline(state) {
         </div>
       </article>`;
       }).join("")}
-      ${units.length ? `<details data-gpm-frontline-formation-details data-army-id="${b(root.id)}"${unitDetails?.dataset.armyId !== root.id || unitDetails.open ? " open" : ""}><summary>${units.length} ${units.length === 1 ? "formation" : "formations"}</summary><dl class="gpm-frontline-formation-state">${units.map(unit => `<div data-gpm-frontline-unit="${b(unit.id)}" data-status="${b(unit.execution?.status || "")}" data-received="${Boolean(unit.execution?.received)}"><dt>${b(unit.name || unit.id)}</dt><dd>${b(gpmFrontlineFormationState(unit))}</dd></div>`).join("")}</dl></details>` : ""}
-      <div>${opt("metadata", "Edit army", `data-gpm-army-id="${b(root.id)}"${disabled}`)}</div>
+      ${units.length ? `<details data-gpm-frontline-formation-details data-army-id="${y(root.id)}"${unitDetails?.dataset.armyId !== root.id || unitDetails.open ? " open" : ""}><summary>${units.length} ${units.length === 1 ? "formation" : "formations"}</summary><dl class="gpm-frontline-formation-state">${units.map(unit => `<div data-gpm-frontline-unit="${y(unit.id)}" data-status="${y(unit.execution?.status || "")}" data-received="${Boolean(unit.execution?.received)}"><dt>${y(unit.name || unit.id)}</dt><dd>${y(gpmFrontlineFormationState(unit))}</dd></div>`).join("")}</dl></details>` : ""}
+      <div>${opt("metadata", "Edit army", `data-gpm-army-id="${y(root.id)}"${disabled}`)}</div>
     </section>`;
   }).join("");
   const html = `<header><h3 class="mc-title">Army orders</h3>${opt("close", "Deselect")}</header>
-    ${currentWar ? `<p>${b(currentWar.name || currentWar.id)}</p>` : ""}
-    <p class="gpm-frontline-feedback" data-gpm-frontline-feedback role="status">${b(state.feedback ||
+    ${currentWar ? `<p>${y(currentWar.name || currentWar.id)}</p>` : ""}
+    <p class="gpm-frontline-feedback" data-gpm-frontline-feedback role="status">${y(state.feedback ||
       (data && !canEdit ? "This war is unavailable for new orders." : ""))}</p>
     ${groups}${editing || (!state.selectedArmyId && canEdit ? `<div>${opt("new", "New army", disabled)}</div>` : "")}`;
   if (state.html !== html) {
@@ -649,13 +649,13 @@ function gpmFrontlineMidpoint(line) {
   for (let index = 0; index < spans.length; index++) {
     const distance = spans[index];
     if (distance > 0 && remaining <= distance) {
-      const from = ft(line[index][1], line[index][0], 1).normalize();
-      const to = ft(line[index + 1][1], line[index + 1][0], 1).normalize();
+      const from = yt(line[index][1], line[index][0], 1).normalize();
+      const to = yt(line[index + 1][1], line[index + 1][0], 1).normalize();
       const fraction = remaining / distance;
       const angle = from.angleTo(to);
       const vector = from.clone().multiplyScalar(Math.sin((1 - fraction) * angle)).addScaledVector(to, Math.sin(fraction * angle));
       if (vector.lengthSq() < 1e-12) return line[index];
-      const [lat, lon] = yh(vector);
+      const [lat, lon] = Lh(vector);
       return [lon, lat];
     }
     remaining -= distance;
@@ -671,7 +671,7 @@ function gpmFrontlineContactParams(contact) {
 function gpmFrontlineScreenPoint(globe, point, lift = 1) {
   const radius = globe.sphere.geometry.parameters.radius;
   const [lon, lat] = point;
-  const world = ft(lat, lon, radius);
+  const world = yt(lat, lon, radius);
   if (world.dot(globe.camera.position) <= radius ** 2) return null;
   const map = world.multiplyScalar(lift).project(globe.camera);
   if (map.z < -1 || map.z > 1) return null;
@@ -879,7 +879,7 @@ async function gpmTraceFrontline(state, draw, contact) {
   gpmPaintFrontline(state);
   const current = () => state.ui._gpmFrontline === state && state.draft === draft && state.drawing === draw;
   try {
-    const result = await Ze(state.session, "gpm.frontline.line", { warId: state.warId, afterId: draft.afterId, ...contact });
+    const result = await Ye(state.session, "gpm.frontline.line", { warId: state.warId, afterId: draft.afterId, ...contact });
     if (!current()) return;
     if (!result?.ok || !Array.isArray(result.line) || result.line.length < 2) {
       if (result?.reason === "front_changed") await gpmLoadFrontline(state, true);
@@ -905,12 +905,12 @@ async function gpmTraceFrontline(state, draw, contact) {
 
 function gpmClipFrontlinePreview(globe, from, to) {
   if (!from) return [];
-  const fromVector = ft(from[1], from[0], 1).normalize();
-  const toVector = ft(to[1], to[0], 1).normalize();
+  const fromVector = yt(from[1], from[0], 1).normalize();
+  const toVector = yt(to[1], to[0], 1).normalize();
   const steps = Math.max(1, Math.ceil(gpmFrontlineDistance(from, to) / 5));
   let last = null;
   for (let step = 1; step <= steps; step++) {
-    const [lat, lon] = yh(fromVector.clone().lerp(toVector, step / steps).normalize());
+    const [lat, lon] = Lh(fromVector.clone().lerp(toVector, step / steps).normalize());
     if (globe._provinceAt(lon, lat) < 0) break;
     last = [lon, lat];
   }
@@ -924,7 +924,7 @@ async function gpmRouteFrontlineArrow(state, draw, arrow) {
   gpmPaintFrontline(state);
   const current = () => state.ui._gpmFrontline === state && state.draft === draft && state.drawing === draw;
   try {
-    const result = await Ze(state.session, "gpm.frontline.route", { warId: state.warId, line: draft.contact ? undefined : draft.line, afterId: draft.afterId,
+    const result = await Ye(state.session, "gpm.frontline.route", { warId: state.warId, line: draft.contact ? undefined : draft.line, afterId: draft.afterId,
       validateArrow: arrow, ...gpmFrontlineContactParams(draft.contact) });
     if (!current()) return;
     if (!result?.ok || !Array.isArray(result.arrow) || result.arrow.length < 2) {
@@ -946,7 +946,7 @@ async function gpmSendFrontline(state, action, params) {
   gpmFrontlineSetDraw(state, null);
   let result;
   try {
-    result = await De(state.session, "applyPlayerAction", [{ verb: `gpm.frontline.${action}`, warId: state.warId,
+    result = await Ee(state.session, "applyPlayerAction", [{ verb: `gpm.frontline.${action}`, warId: state.warId,
       ...params, ...gpmExpectedActor(state.playerKey) }]);
     if (state.ui._gpmFrontline !== state) return;
     if (result?.ok) {
@@ -1103,8 +1103,8 @@ function gpmFrontlineObjectiveBoundary(geometry, arrow, emphasized) {
 }
 
 function gpmAddFrontlineObjective(state, arrow, objective, color, opacity, emphasis) {
-  const radius = ht * 1.007;
-  const world = ([lon, lat]) => ft(lat, lon, radius);
+  const radius = pt * 1.007;
+  const world = ([lon, lat]) => yt(lat, lon, radius);
   const tip = arrow.at(-1);
   const dot = document.createElement("span");
   dot.className = "gpm-frontline-objective-dot" + (emphasis ? "" : " is-muted");
@@ -1158,7 +1158,7 @@ function gpmExtendFrontlineObjective(globe, local, opposite, center, start, axis
       screen = project(point);
       if (!screen) break;
     }
-    const [lat, lon] = yh(point);
+    const [lat, lon] = Lh(point);
     if (globe._provinceAt(lon, lat) < 0) break;
     points.push(point);
     pixels += Math.hypot(screen[0] - previous[0], screen[1] - previous[1]);
@@ -1209,7 +1209,7 @@ function gpmFrontlineScreenBoundary(marker, origin, project, globe) {
   }
   return {
     points: [...ends[0].points.reverse(), ...left.path.reverse(), marker.center, ...right.path, ...ends[1].points].map(point => {
-      const [lat, lon] = yh(point);
+      const [lat, lon] = Lh(point);
       return [lon, lat];
     }),
     pixels: left.length + right.length + ends[0].pixels + ends[1].pixels,
@@ -1308,8 +1308,8 @@ function gpmAddFrontlineLabel(state, path, color, opacity, name) {
   element.hidden = true;
   element.style.setProperty("--frontline-color", `#${color.toString(16).padStart(6, "0")}`);
   element.style.opacity = opacity;
-  const radius = ht * 1.007;
-  const vectors = path.map(([lon, lat]) => ft(lat, lon, 1).normalize());
+  const radius = pt * 1.007;
+  const vectors = path.map(([lon, lat]) => yt(lat, lon, 1).normalize());
   const spans = vectors.slice(1).map((b, index) => {
     const a = vectors[index];
     const tipSegment = index === vectors.length - 2;
@@ -1394,9 +1394,9 @@ function gpmTickFrontlineFormationMarks(state) {
 
 function gpmAddFrontlinePath(state, path, color, arrow, opacity, emphasis = 0, objective = null, pixels = 0) {
   const segments = [];
-  const radius = ht * (arrow || objective ? 1.007 : 1.0012);
+  const radius = pt * (arrow || objective ? 1.007 : 1.0012);
   const add = (a, b) => segments.push(a.x, a.y, a.z, b.x, b.y, b.z);
-  const points = path.map(([lon, lat]) => ft(lat, lon, 1).normalize());
+  const points = path.map(([lon, lat]) => yt(lat, lon, 1).normalize());
   let length = 0;
   for (let index = 1; index < points.length; index++) {
     const a = points[index - 1];
@@ -1423,17 +1423,17 @@ function gpmAddFrontlinePath(state, path, color, arrow, opacity, emphasis = 0, o
     }
   }
   const addMesh = (ink, linewidth, alpha, order, name) => {
-    const geometry = new Bo();
+    const geometry = new Ho();
     geometry.setPositions(segments);
     const style = { color: ink, linewidth, transparent: true, opacity: alpha, depthTest: true, depthWrite: false };
     if (objective) {
       const dashes = Math.max(2, Math.min(15, Math.round(pixels / 10.5)));
       Object.assign(style, { dashed: true, dashSize: length * .64 / dashes, gapSize: length * .36 / dashes });
     }
-    const material = new yc(style);
+    const material = new Pc(style);
     material.resolution.set(window.innerWidth, window.innerHeight);
     (state.globe._lineMats ||= []).push(material);
-    const mesh = new Cu(geometry, material);
+    const mesh = new $u(geometry, material);
     mesh.renderOrder = order + emphasis;
     mesh.frustumCulled = false;
     if (objective) {

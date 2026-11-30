@@ -144,7 +144,7 @@ function gpmUprisingRegionalStatus(region, threshold) {
 function gpmUprisingMap(state, ui, prep, selected, percent) {
   const { regions, threshold } = prep;
   const layer = state.mapLayer || "foothold";
-  const name = region => Dt(region.key, region.name);
+  const name = region => Rt(region.key, region.name);
   const control = region => gpmUprisingRegionalStatus(region, threshold);
   const byId = new Map(regions.map(region => [region.id, region]));
   const world = ui.globe?.world;
@@ -153,7 +153,7 @@ function gpmUprisingMap(state, ui, prep, selected, percent) {
   const signature = JSON.stringify(features.map(feature => feature.__provKey));
   if (state.geometry?.world !== world || state.geometry?.signature !== signature) {
     const displayFeatures = world?.gpmPartyMapFeatures?.(features) || features;
-    state.geometry = { world, signature, layout: displayFeatures.length ? HA(displayFeatures, 620, 510, { pad: 12 }) : null };
+    state.geometry = { world, signature, layout: displayFeatures.length ? SI(displayFeatures, 620, 510, { pad: 12 }) : null };
   }
   const layout = state.geometry?.layout;
   const svg = (paths, width, height) => '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="'
@@ -162,13 +162,13 @@ function gpmUprisingMap(state, ui, prep, selected, percent) {
       .map(({ provId, d }) => {
       const region = byId.get(provId);
       if (!region) return "";
-      return '<path d="' + b(d) + '" data-gpm-uprising-region="' + b(String(provId)) + '" '
+      return '<path d="' + y(d) + '" data-gpm-uprising-region="' + y(String(provId)) + '" '
         + (region === selected ? "data-selected " : "") + (region.headquarters ? "data-gpm-uprising-hq " : "")
-        + 'fill="' + gpmUprisingPreparationColor(region, layer) + '"><title>' + b(name(region))
-        + ' · ' + b(percent.format(region.foothold)) + ' foothold · ' + b(control(region)) + '</title></path>';
+        + 'fill="' + gpmUprisingPreparationColor(region, layer) + '"><title>' + y(name(region))
+        + ' · ' + y(percent.format(region.foothold)) + ' foothold · ' + y(control(region)) + '</title></path>';
     }).join("") + '</svg>';
   const swatch = (color, label) => '<span><i class="gpm-uprising-swatch" style="background:' + color + '" aria-hidden="true"></i>'
-    + b(label) + "</span>";
+    + y(label) + "</span>";
   const legend = layer === "control"
     ? swatch(gpmUprisingPreparationColor({}, "control"), "Government")
       + swatch(gpmUprisingPreparationColor({ defects: true }, "control"), "Breakaway")
@@ -178,7 +178,7 @@ function gpmUprisingMap(state, ui, prep, selected, percent) {
     + '<option value="control"' + (layer === "control" ? " selected" : "") + '>Projected control</option></select></label>';
   const geometry = layout ? svg(layout.paths, layout.W, layout.H)
     + (layout.insets.length ? '<div class="gpm-support-insets">' + layout.insets.map(inset =>
-      '<div>' + svg(inset.paths, layout.box, layout.box) + '<small>' + b(inset.label) + '</small></div>').join("") + '</div>' : "")
+      '<div>' + svg(inset.paths, layout.box, layout.box) + '<small>' + y(inset.label) + '</small></div>').join("") + '</div>' : "")
     : "<small>Map geometry is unavailable. Use the region list.</small>";
   return '<div class="gpm-support-map">' + controlSelect + geometry
     + '<div class="gpm-uprising-map-key">' + legend
@@ -205,11 +205,11 @@ function gpmUprisingRoster(roster) {
     grouped.set(label, (grouped.get(label) || 0) + 1);
   }
   return '<ul class="gpm-uprising-roster">' + [...grouped].map(([label, count]) =>
-    "<li>" + b(String(count)) + " × " + b(label) + "</li>").join("") + "</ul>";
+    "<li>" + y(String(count)) + " × " + y(label) + "</li>").join("") + "</ul>";
 }
 
 function gpmUprisingPersonnel(amountK) {
-  return new Intl.NumberFormat(il(), { maximumFractionDigits: 0 }).format(amountK * 1000);
+  return new Intl.NumberFormat(pl(), { maximumFractionDigits: 0 }).format(amountK * 1000);
 }
 
 function gpmUprisingEquipmentLabel(item) {
@@ -228,41 +228,41 @@ function gpmUprisingDivisionPanel(division, state, prep, button, date, money, cr
       + " · " + gpmUprisingPersonnel(quote.activistsK) + " activists leave the party pool permanently."
     : "";
   const opts = (choices, selected) => choices.map(choice =>
-    '<option value="' + b(choice.id) + '"' + (selected === choice ? " selected" : "") + ">" + b(choice.label) + "</option>").join("");
+    '<option value="' + y(choice.id) + '"' + (selected === choice ? " selected" : "") + ">" + y(choice.label) + "</option>").join("");
   const equipmentList = items => (items || []).filter(item => item.units > 0).map(item =>
-    Number(item.units).toLocaleString(il()) + " " + gpmUprisingEquipmentLabel(item)).join(" · ");
+    Number(item.units).toLocaleString(pl()) + " " + gpmUprisingEquipmentLabel(item)).join(" · ");
   const equipment = equipmentList(kit?.equipment);
   const stock = equipmentList(division.stockpile);
   const headquarters = prep.headquarters;
   const destination = headquarters?.eligible && headquarters.name || "party headquarters";
   const stockpile = stock || headquarters?.eligible
-    ? "<p><strong>HQ stockpile</strong> · " + b(stock ? stock + " reserved for divisions" : "Empty") + "</p>"
+    ? "<p><strong>HQ stockpile</strong> · " + y(stock ? stock + " reserved for divisions" : "Empty") + "</p>"
     : "";
   const schedule = quote?.ok && Number.isFinite(quote.deliveryDay) && Number.isFinite(quote.endDay)
-    ? "<small>Equipment arrives at " + b(destination) + " on " + b(date(quote.deliveryDay)) + ". Division ready on "
-      + b(date(quote.endDay)) + ".</small>" : "";
+    ? "<small>Equipment arrives at " + y(destination) + " on " + y(date(quote.deliveryDay)) + ". Division ready on "
+      + y(date(quote.endDay)) + ".</small>" : "";
   const project = division.project;
   const delivery = project?.delivered ? "Equipment reserved at headquarters."
     : project?.deliveryPaused ? "Equipment delivery is waiting for an eligible headquarters."
     : Number.isFinite(project?.deliveryDay) ? "Equipment due " + date(project.deliveryDay) + "." : "";
   const controls = project
-    ? "<p>" + b(project.label || "Division") + (project.kitLabel ? " · " + b(project.kitLabel) : "")
-      + "</p>" + (delivery ? "<small>" + b(delivery) + "</small>" : "")
-      + "<small>" + (project.deliveryPaused ? "Training scheduled to finish " : "Ready ") + b(date(project.endDay)) + (project.activistsK
-        ? " · " + b(gpmUprisingPersonnel(project.activistsK)) + " activists recruited" : "") + ".</small>"
+    ? "<p>" + y(project.label || "Division") + (project.kitLabel ? " · " + y(project.kitLabel) : "")
+      + "</p>" + (delivery ? "<small>" + y(delivery) + "</small>" : "")
+      + "<small>" + (project.deliveryPaused ? "Training scheduled to finish " : "Ready ") + y(date(project.endDay)) + (project.activistsK
+        ? " · " + y(gpmUprisingPersonnel(project.activistsK)) + " activists recruited" : "") + ".</small>"
     : kit
       ? '<label class="gpm-uprising-prep-item">Division type<select class="k" data-gpm-uprising-field="division-type">'
         + opts(options, type) + '</select></label>'
         + '<label class="gpm-uprising-prep-item">Equipment kit<select class="k" data-gpm-uprising-field="equipment-kit">'
         + opts(type.kits, kit) + '</select></label>'
-        + (equipment ? "<small>" + b(equipment) + "</small>" : "")
-        + "<small>" + b(cost + reason(quote)) + "</small>" + schedule + button("recruit", "Prepare Division", !quote?.ok)
+        + (equipment ? "<small>" + y(equipment) + "</small>" : "")
+        + "<small>" + y(cost + reason(quote)) + "</small>" + schedule + button("recruit", "Prepare Division", !quote?.ok)
       : "<small>Division preparation is unavailable.</small>";
   const capacity = "Capacity grows by one for each eligible region at " + percent.format(prep.capacityThreshold)
     + " foothold, plus one when the headquarters reaches " + percent.format(prep.threshold) + ".";
-  return '<div class="sh-inset"><strong>Prepared divisions</strong><p>' + b(String(division.count)) + " of "
-    + b(String(division.limit)) + " prepared · " + b(credits(division.credits)) + " available</p>"
-    + stockpile + gpmUprisingRoster(division.roster) + "<small>" + b(capacity)
+  return '<div class="sh-inset"><strong>Prepared divisions</strong><p>' + y(String(division.count)) + " of "
+    + y(String(division.limit)) + " prepared · " + y(credits(division.credits)) + " available</p>"
+    + stockpile + gpmUprisingRoster(division.roster) + "<small>" + y(capacity)
     + " Prepared divisions use the joining regions’ available personnel and deploy at headquarters.</small>" + controls + "</div>";
 }
 
@@ -271,25 +271,25 @@ function gpmUprisingPreparations(state, ui, button) {
   const prep = state.data.preparations;
   if (!prep || state.confirm) return "";
   const { regions, wing, division, foreignAid, threshold } = prep;
-  const percent = new Intl.NumberFormat(il(), { style: "percent", maximumFractionDigits: 1 });
-  const number = new Intl.NumberFormat(il(), { maximumFractionDigits: 1 });
+  const percent = new Intl.NumberFormat(pl(), { style: "percent", maximumFractionDigits: 1 });
+  const number = new Intl.NumberFormat(pl(), { maximumFractionDigits: 1 });
   const points = value => number.format(value * 100) + " pp";
   const date = day => ui.gameDate?.(day) || "Day " + day;
   const money = amount => gpmForeignFundingMoney(amount);
   const credits = count => count + (count === 1 ? " aid credit" : " aid credits");
   const reason = quote => quote?.reason ? " " + gpmUprisingPreparationReason(quote.reason) : "";
-  const name = region => Dt(region.key, region.name);
+  const name = region => Rt(region.key, region.name);
   const selected = gpmUprisingSelectedRegion(prep, state.selectedRegion);
   const hqProject = prep.headquarters?.project;
   const map = gpmUprisingMap(state, ui, prep, selected, percent);
   const regionList = '<ul class="gpm-uprising-region-list" aria-label="Regional footholds">'
-    + [...regions].sort((a, b) => name(a).localeCompare(name(b), il())).map(region => {
+    + [...regions].sort((a, b) => name(a).localeCompare(name(b), pl())).map(region => {
       const color = gpmUprisingPreparationColor(region, state.mapLayer || "foothold");
-      return '<li><button class="k" type="button" data-gpm-uprising-region-row="' + b(String(region.id))
+      return '<li><button class="k" type="button" data-gpm-uprising-region-row="' + y(String(region.id))
         + '" aria-pressed="' + (region === selected) + '"><i class="gpm-uprising-swatch" style="background:' + color
-        + '" aria-hidden="true"></i><span><strong>' + b(name(region)) + '</strong><small>'
-        + b(gpmUprisingRegionalStatus(region, threshold)) + '</small></span><strong>'
-        + b(percent.format(region.foothold)) + '</strong></button></li>';
+        + '" aria-hidden="true"></i><span><strong>' + y(name(region)) + '</strong><small>'
+        + y(gpmUprisingRegionalStatus(region, threshold)) + '</small></span><strong>'
+        + y(percent.format(region.foothold)) + '</strong></button></li>';
     }).join("") + '</ul>';
   let investment = "";
   if (selected) {
@@ -308,26 +308,26 @@ function gpmUprisingPreparations(state, ui, button) {
         + " activists · " + hqQuote.days + " days."
       : "";
     const hqControls = hqProject
-      ? "<p>Headquarters project" + (activeHQProject ? " in " + b(name(activeHQProject)) : "")
-        + " completes " + b(date(hqProject.endDay)) + "." + (prep.headquarters.key ? " Your current headquarters stays open until then." : "") + "</p>"
-      : selected.headquarters ? "" : '<small>' + b(hqTerms + reason(hqQuote)) + '</small>'
+      ? "<p>Headquarters project" + (activeHQProject ? " in " + y(name(activeHQProject)) : "")
+        + " completes " + y(date(hqProject.endDay)) + "." + (prep.headquarters.key ? " Your current headquarters stays open until then." : "") + "</p>"
+      : selected.headquarters ? "" : '<small>' + y(hqTerms + reason(hqQuote)) + '</small>'
         + button("headquarters", hqQuote?.relocate ? "Relocate Headquarters Here" : "Establish Headquarters Here", !hqQuote?.ok);
 
     investment = `<div class="sh-inset gpm-uprising-prep-item">
-      <h4>${b(name(selected))}</h4>
-      <p><strong class="gpm-uprising-foothold">${b(percent.format(selected.foothold))} foothold</strong> · ${b(gpmUprisingRegionalStatus(selected, threshold))}</p>
-      ${contributors.length ? "<small>" + b(contributors.join(" · ")) + "</small>" : ""}
+      <h4>${y(name(selected))}</h4>
+      <p><strong class="gpm-uprising-foothold">${y(percent.format(selected.foothold))} foothold</strong> · ${y(gpmUprisingRegionalStatus(selected, threshold))}</p>
+      ${contributors.length ? "<small>" + y(contributors.join(" · ")) + "</small>" : ""}
       <small>Invest in Foothold builds uprising readiness. For electoral projects, open Regional Campaigning.</small>
       ${button("regional", "Open Regional Campaigning")}
       ${hqControls}
-      ${project ? `<small>Investment completes ${b(date(project.endDay))} · +${b(points(project.gain))} foothold.</small>`
-        : `<small>${b(terms + reason(quote))}</small>${button("invest", "Invest in Foothold", !quote?.ok)}`}</div>`;
+      ${project ? `<small>Investment completes ${y(date(project.endDay))} · +${y(points(project.gain))} foothold.</small>`
+        : `<small>${y(terms + reason(quote))}</small>${button("invest", "Invest in Foothold", !quote?.ok)}`}</div>`;
   }
   const wingQuote = wing.quote;
   const wingTerms = Number.isFinite(wingQuote?.cash) ? money(wingQuote.cash) + " from the party treasury." : "";
   const wingPanel = `<div class="sh-inset"><strong>Party wing</strong>
     ${wing.formed ? "<p>Formed. You can invest in footholds, prepare divisions, and request foreign aid.</p>"
-      : `<p>Forming the wing unlocks foothold investments, division preparation, and foreign aid.</p><small>${b(wingTerms + reason(wingQuote))}</small>
+      : `<p>Forming the wing unlocks foothold investments, division preparation, and foreign aid.</p><small>${y(wingTerms + reason(wingQuote))}</small>
         ${button("form", "Form Party Wing", !wingQuote?.ok)}`}</div>`;
   const divisionPanel = gpmUprisingDivisionPanel(division, state, prep, button, date, money, credits, reason, percent);
   const donors = foreignAid.donors;
@@ -345,24 +345,24 @@ function gpmUprisingPreparations(state, ui, button) {
   })[last.status];
   let aid = "<p>Form the party wing to request aid.</p>";
   if (offer) {
-    aid = `<p>${b(donorName(offer.donor))} offered ${b(credits(offer.credits))}. Expires ${b(date(offer.expiresDay))}.</p>
+    aid = `<p>${y(donorName(offer.donor))} offered ${y(credits(offer.credits))}. Expires ${y(date(offer.expiresDay))}.</p>
       <div class="gpm-uprising-actions">${button("aidAccept", "Accept Offer")}${button("aidDecline", "Decline Offer")}</div>`;
   } else if (pending) {
-    aid = `<p>Waiting for ${b(donorName(pending.donor))}. Response due ${b(date(pending.responseDay))}.</p>`;
+    aid = `<p>Waiting for ${y(donorName(pending.donor))}. Response due ${y(date(pending.responseDay))}.</p>`;
   } else if (wing.formed) {
     const cooldown = foreignAid.nextRequestDay > state.data.day;
-    const options = donors.map(entry => `<option value="${b(donorKey(entry))}" ${entry === donor ? "selected" : ""}>${b(donorName(entry))}</option>`).join("");
-    aid = cooldown ? "<p>Next request available " + b(date(foreignAid.nextRequestDay)) + ".</p>" : donor ? `<label class="gpm-uprising-prep-item">Donor<select class="k" data-gpm-uprising-donor data-gpm-uprising-field="donor">${options}</select></label>
-      <p>${b(percent.format(donor.chance))} chance of an offer · ${b(credits(donor.credits))} if approved</p>
+    const options = donors.map(entry => `<option value="${y(donorKey(entry))}" ${entry === donor ? "selected" : ""}>${y(donorName(entry))}</option>`).join("");
+    aid = cooldown ? "<p>Next request available " + y(date(foreignAid.nextRequestDay)) + ".</p>" : donor ? `<label class="gpm-uprising-prep-item">Donor<select class="k" data-gpm-uprising-donor data-gpm-uprising-field="donor">${options}</select></label>
+      <p>${y(percent.format(donor.chance))} chance of an offer · ${y(credits(donor.credits))} if approved</p>
         ${button("aidRequest", "Request Aid", donor.chance <= 0)}`
       : "<p>No foreign party is currently available to offer aid.</p>";
   }
   const aidPanel = `<div class="sh-inset"><strong>Foreign aid</strong>
     <small>Aid credits reduce the treasury cost of preparing divisions.</small>${aid}
-    ${lastResult ? `<small>${b(date(last.day))} · ${last.donor ? b(donorName(last.donor)) + " · " : ""}${b(lastResult)}</small>` : ""}</div>`;
+    ${lastResult ? `<small>${y(date(last.day))} · ${last.donor ? y(donorName(last.donor)) + " · " : ""}${y(lastResult)}</small>` : ""}</div>`;
   const regional = selected ? `<div class="gpm-uprising-map-layout${state.mapOpen ? " gpm-uprising-map-expanded" : ""}">
     ${map}<div class="gpm-uprising-prep-item">${regionList}${investment}
-      <small>Additional regions need ${b(percent.format(threshold))} foothold and a connection to the starting region.
+      <small>Additional regions need ${y(percent.format(threshold))} foothold and a connection to the starting region.
       The government keeps its capital and at least 20% of the population.</small></div></div>`
     : "<p>No regions are available for preparation.</p>";
   const mapControl = state.mapOpen ? button("closeMap", "Back to Uprising")
@@ -375,7 +375,7 @@ function gpmUprisingReadiness(prep, percent) {
   const { headquarters, division, threshold } = prep;
   const items = [
     { ready: !!headquarters?.key && !!headquarters.eligible,
-      text: headquarters?.key ? Dt(headquarters.key, headquarters.name) + " headquarters in an eligible region"
+      text: headquarters?.key ? Rt(headquarters.key, headquarters.name) + " headquarters in an eligible region"
         : "Establish party headquarters in an eligible region" },
     { ready: !!headquarters?.ready,
       text: "Headquarters foothold " + (headquarters?.key ? percent.format(headquarters.foothold) : "—") + " / " + percent.format(threshold) },
@@ -384,7 +384,7 @@ function gpmUprisingReadiness(prep, percent) {
   if (headquarters?.key && !headquarters.eligible) items[0].text = "Relocate headquarters to an eligible region";
   return '<ul class="gpm-uprising-readiness" aria-label="Declaration requirements">' + items.map(({ ready, text }) =>
     '<li><strong class="' + (ready ? "gpm-uprising-ready" : "") + '">' + (ready ? "Ready" : "Required")
-    + "</strong><span>" + b(text) + "</span></li>").join("") + "</ul>";
+    + "</strong><span>" + y(text) + "</span></li>").join("") + "</ul>";
 }
 
 
@@ -396,9 +396,9 @@ function gpmUprisingPanel(state, ui) {
   const actions = (...buttons) => '<div class="gpm-uprising-actions">' + buttons.join("") + "</div>";
   if (!data) return state.loading ? "" : actions(button("refresh", "Load uprising"));
   const party = data.partyName || state.partyName || "Your party";
-  const region = data.provinceKey ? Dt(data.provinceKey, data.regionName) : data.regionName;
+  const region = data.provinceKey ? Rt(data.provinceKey, data.regionName) : data.regionName;
   const seatOutcome = data.singleParty ? " and holds every seat in the assembly" : " under the new constitution";
-  const percent = new Intl.NumberFormat(il(), { style: "percent", maximumFractionDigits: 2 });
+  const percent = new Intl.NumberFormat(pl(), { style: "percent", maximumFractionDigits: 2 });
   const before = Number.isFinite(data.nationalSupport) ? percent.format(data.nationalSupport) : "—";
   const after = Number.isFinite(data.victorySupport) ? percent.format(data.victorySupport) : "—";
   const lawChanges = Array.isArray(data.charterLaws) ? data.charterLaws : [];
@@ -406,25 +406,25 @@ function gpmUprisingPanel(state, ui) {
     ? '<details data-gpm-uprising-charter><summary>' + lawChanges.length
       + (lawChanges.length === 1 ? " law change" : " law changes")
       + '</summary><ul class="gpm-uprising-charter">' + lawChanges.map(law =>
-        "<li>" + b(law.name || Gn(law.lawId)) + " · " + b(law.option || (Ds(law.lawId) ? hi(Ds(law.lawId), law.value, null) : law.choiceId)) + "</li>").join("") + "</ul></details>"
+        "<li>" + y(law.name || qn(law.lawId)) + " · " + y(law.option || (js(law.lawId) ? ai(js(law.lawId), law.value, null) : law.choiceId)) + "</li>").join("") + "</ul></details>"
     : "<small>The policy review found no law changes.</small>";
   if (data.phase === "active") {
     const note = data.warStatus === "suspended"
       ? "Hostilities are suspended. The uprising remains unresolved."
       : "The decisive result will determine which side governs the reunited country.";
     const summary = data.warStatus === "suspended"
-      ? b(data.breakawayName) + " and " + b(data.parentName)
-      : b(data.breakawayName) + " is at war with " + b(data.parentName);
+      ? y(data.breakawayName) + " and " + y(data.parentName)
+      : y(data.breakawayName) + " is at war with " + y(data.parentName);
     const restoration = data.restoresOriginalName ? "<p>Breakaway victory restores <strong>"
-      + b(data.victoryName) + "</strong>.</p>" : "";
+      + y(data.victoryName) + "</strong>.</p>" : "";
     const startingRegions = (data.defectingRegions || []).map(key => {
       const province = ui.globe?.world?.provByKey?.get?.(key);
-      return b(Dt(key, province?.__name || key));
+      return y(Rt(key, province?.__name || key));
     });
     const preparations = startingRegions.length
       ? "<p>Regions at declaration: " + startingRegions.join(", ")
-        + ". Prepared divisions deployed: " + b(String(data.deployedCount || 0)) + " of "
-        + b(String(data.preparedDivisionCount || 0)) + ".</p>" + gpmUprisingRoster(data.deployedRoster)
+        + ". Prepared divisions deployed: " + y(String(data.deployedCount || 0)) + " of "
+        + y(String(data.preparedDivisionCount || 0)) + ".</p>" + gpmUprisingRoster(data.deployedRoster)
       : "";
     return "<p><strong>" + summary + "</strong></p><p>" + note + "</p>" + restoration + preparations
       + actions(button("war", "Open War Theatre"));
@@ -433,13 +433,13 @@ function gpmUprisingPanel(state, ui) {
     const victory = data.result === "breakaway";
     if (data.result === "breakaway" || data.result === "government") {
       return victory
-        ? "<p><strong>Breakaway victory.</strong> " + b(party) + " governs the reunited " + b(data.victoryName || data.breakawayName)
+        ? "<p><strong>Breakaway victory.</strong> " + y(party) + " governs the reunited " + y(data.victoryName || data.breakawayName)
           + seatOutcome + ".</p>"
-          + "<p>" + b(data.government) + ". The founding laws are in effect.</p>" + charter
+          + "<p>" + y(data.government) + ". The founding laws are in effect.</p>" + charter
           + (data.integratedDivisions ? "<p>Breakaway divisions transferred to the national military: "
-            + b(String(data.integratedDivisions)) + ".</p>" : "")
-          + (Number.isFinite(data.victorySupport) ? "<p>Base national support at reunification was " + b(after) + ".</p>" : "")
-        : "<p><strong>Government victory.</strong> " + b(data.parentName) + " is reunited. " + b(party) + " is banned.</p>";
+            + y(String(data.integratedDivisions)) + ".</p>" : "")
+          + (Number.isFinite(data.victorySupport) ? "<p>Base national support at reunification was " + y(after) + ".</p>" : "")
+        : "<p><strong>Government victory.</strong> " + y(data.parentName) + " is reunited. " + y(party) + " is banned.</p>";
     }
     return "<p><strong>Conflict ended without a decisive result.</strong> The two governments remain separate.</p>";
   }
@@ -447,33 +447,33 @@ function gpmUprisingPanel(state, ui) {
   const readiness = data.preparations && !state.confirm ? gpmUprisingReadiness(data.preparations, percent) : "";
   if (state.mapOpen && preparations) return preparations;
   if (!data.available || data.phase !== "ready" || typeof data.quoteId !== "string") {
-    return readiness + preparations + "<p>" + b(gpmUprisingReason(data.reason)) + "</p>" + actions(button("refresh", "Refresh"));
+    return readiness + preparations + "<p>" + y(gpmUprisingReason(data.reason)) + "</p>" + actions(button("refresh", "Refresh"));
   }
   const otherRegions = data.preparations?.regions.filter(entry => entry.defects && !entry.starting) || [];
   const deployment = data.preparations?.deploymentCount;
   const manpower = data.preparations?.manpower;
   const preparationSummary = data.preparations
     ? "<dt>Other regions joining</dt><dd>"
-      + (otherRegions.length ? otherRegions.map(entry => b(Dt(entry.key, entry.name))).join(", ") : "None")
-      + "</dd><dt>Prepared divisions</dt><dd>" + b(String(deployment ?? 0)) + gpmUprisingRoster(data.preparations.division.roster) + "</dd>"
-      + (manpower ? "<dt>Estimated deployment personnel</dt><dd>" + b(gpmUprisingPersonnel(manpower.availableK))
-        + " / " + b(gpmUprisingPersonnel(manpower.requiredK)) + (manpower.availableK < manpower.requiredK
+      + (otherRegions.length ? otherRegions.map(entry => y(Rt(entry.key, entry.name))).join(", ") : "None")
+      + "</dd><dt>Prepared divisions</dt><dd>" + y(String(deployment ?? 0)) + gpmUprisingRoster(data.preparations.division.roster) + "</dd>"
+      + (manpower ? "<dt>Estimated deployment personnel</dt><dd>" + y(gpmUprisingPersonnel(manpower.availableK))
+        + " / " + y(gpmUprisingPersonnel(manpower.requiredK)) + (manpower.availableK < manpower.requiredK
           ? ". Understrength formations need reinforcements." : "") + "</dd>" : "")
     : "";
   const name = data.restoresOriginalName ? data.breakawayName : state.selectedName || data.breakawayName;
   const options = (data.names || []).map(option => '<option' + (option === name ? " selected" : "")
-    + ">" + b(option) + "</option>").join("");
+    + ">" + y(option) + "</option>").join("");
   const nameField = !data.restoresOriginalName && !state.confirm && data.names?.length > 1
     ? '<select aria-label="Breakaway name" data-gpm-uprising-name data-gpm-uprising-field="name">' + options + "</select>"
-    : b(name);
+    : y(name);
   const flagField = '<div class="gpm-uprising-flag">' + (state.flag
-    ? '<img src="' + b(state.flag.src) + '" alt="Selected breakaway flag">'
+    ? '<img src="' + y(state.flag.src) + '" alt="Selected breakaway flag">'
       + (state.confirm ? "Selected flag" : button("removeFlag", "Use parent flag"))
     : "Parent country’s flag") +
     (state.confirm ? "" : '<label>Choose flag image <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-gpm-uprising-flag></label>') + "</div>";
   const victorySeats = data.singleParty ? " and holds every seat in its single-party assembly."
     : " under the new constitution. The reunited assembly keeps its sitting members until an election.";
-  const nameOutcome = data.restoresOriginalName ? "Victory restores <strong>" + b(data.victoryName) + "</strong>."
+  const nameOutcome = data.restoresOriginalName ? "Victory restores <strong>" + y(data.victoryName) + "</strong>."
     : "The reunited country keeps the breakaway name.";
   const heading = state.confirm
     ? '<header class="gpm-uprising-confirmation" data-gpm-uprising-confirmation>'
@@ -481,40 +481,40 @@ function gpmUprisingPanel(state, ui) {
       + actions(button("cancel", "Cancel"), button("declare", "Declare Uprising")) + "</header>"
     : "<p><strong>Declaration preview</strong></p>";
   const vacatedSeats = data.vacatedSeats > 0
-    ? "<p>Your party gives up " + b(String(data.vacatedSeats))
+    ? "<p>Your party gives up " + y(String(data.vacatedSeats))
       + (data.vacatedSeats === 1 ? " seat" : " seats")
       + " in the original legislature when you declare. Larger parties receive priority in the redistribution.</p>"
     : "";
   const controls = state.confirm ? ""
     : actions(button("review", "Review Declaration"), button("refresh", "Refresh"));
   return readiness + preparations + heading
-    + '<dl class="gpm-uprising-details"><dt>Party</dt><dd>' + b(party)
+    + '<dl class="gpm-uprising-details"><dt>Party</dt><dd>' + y(party)
     + "</dd><dt>" + (data.restoresOriginalName ? "Wartime name" : "Breakaway") + "</dt><dd>" + nameField
     + "</dd><dt>Breakaway flag</dt><dd>" + flagField
-    + "</dd><dt>Government</dt><dd>" + b(data.government)
-    + (data.ideologyProgram ? "</dd><dt>Founding program</dt><dd>" + b(data.ideologyProgram) : "")
-    + "</dd><dt>Starting region</dt><dd>" + b(region)
-    + "</dd>" + preparationSummary + "<dt>Current base national support</dt><dd>" + b(before) + "</dd></dl>"
-    + "<p>Declaring transfers your control to the breakaway government based in " + b(region)
-    + " and starts a civil war with " + b(data.parentName) + ".</p>"
+    + "</dd><dt>Government</dt><dd>" + y(data.government)
+    + (data.ideologyProgram ? "</dd><dt>Founding program</dt><dd>" + y(data.ideologyProgram) : "")
+    + "</dd><dt>Starting region</dt><dd>" + y(region)
+    + "</dd>" + preparationSummary + "<dt>Current base national support</dt><dd>" + y(before) + "</dd></dl>"
+    + "<p>Declaring transfers your control to the breakaway government based in " + y(region)
+    + " and starts a civil war with " + y(data.parentName) + ".</p>"
     + vacatedSeats
     + (state.confirm && data.preparations ? "<p>Any unfinished projects and outstanding aid requests end at declaration.</p>" : "")
     + '<div class="gpm-uprising-outcomes">'
     + '<div class="sh-inset"><strong>Breakaway victory</strong><p>Your party takes executive control of the reunited country'
     + victorySeats + "</p><p>" + nameOutcome + " The founding charter takes effect nationwide.</p>"
-    + charter + "<p>Base national support rises from " + b(before) + " to " + b(after) + " at reunification.</p></div>"
+    + charter + "<p>Base national support rises from " + y(before) + " to " + y(after) + " at reunification.</p></div>"
     + '<div class="sh-inset"><strong>Government victory</strong><p>The incumbent reunites the country and bans your party. '
     + "The campaign continues with the incumbent.</p></div></div>"
     + controls;
 }
 
 async function gpmSyncUprisingControl(session) {
-  if (Ve !== session || !session.playerKey) return;
+  if (He !== session || !session.playerKey) return;
   const key = session.playerKey;
   if (session._gpmUprisingPresentedKey === key) return;
   session._gpmUprisingPresentedKey = key;
   try {
-    await hla({ current: { countryKey: key } });
+    await apa({ current: { countryKey: key } });
   } catch (error) {
     console.warn("[PPO] Uprising player control presentation failed", error);
   }
@@ -595,7 +595,7 @@ function gpmBindUprising(profile, view, ui) {
     } else syncControls();
   };
   const currentParty = view.player?.pol?.parties?.find(party => party.id === partyId);
-  state.partyName = currentParty ? Sa(currentParty, countryKey) : null;
+  state.partyName = currentParty ? _a(currentParty, countryKey) : null;
   state.paint = paint;
   state.syncControls = syncControls;
 
@@ -606,7 +606,7 @@ function gpmBindUprising(profile, view, ui) {
     if (state.data) state.syncControls();
     else state.paint();
     try {
-      const data = await Ze(session, "gpm.uprising", {});
+      const data = await Ye(session, "gpm.uprising", {});
       if (!isCurrent()) return;
       if (!data || data.countryKey !== countryKey || (partyId != null && data.partyId !== partyId)) {
         state.data = null;
@@ -650,12 +650,12 @@ function gpmBindUprising(profile, view, ui) {
     state.syncControls();
     let result;
     try {
-      result = await De(session, "applyPlayerAction", [{ verb: "gpm.party.uprising.declare", quoteId, name, flag: state.flag,
+      result = await Ee(session, "applyPlayerAction", [{ verb: "gpm.party.uprising.declare", quoteId, name, flag: state.flag,
         ...gpmExpectedActor(state.data.countryKey, state.data.partyId, state.data) }]);
       if (result?.ok) {
-        if (Ve === session) {
+        if (He === session) {
           await gpmSyncUprisingControl(session);
-          if (Ve === session) await ui.openMilitaryMode?.();
+          if (He === session) await ui.openMilitaryMode?.();
         }
         return;
       }
@@ -718,7 +718,7 @@ function gpmBindUprising(profile, view, ui) {
     state.status = "Applying the preparation…";
     state.syncControls();
     try {
-      const result = await De(session, "applyPlayerAction", [payload]);
+      const result = await Ee(session, "applyPlayerAction", [payload]);
       if (isCurrent()) state.status = result?.ok ? success[action] : gpmUprisingPreparationReason(result?.reason);
     } catch (error) {
       console.warn("[PPO] Uprising preparation failed", error);
@@ -754,7 +754,7 @@ function gpmBindUprising(profile, view, ui) {
     state.status = "Reading flag image…";
     state.paint();
     let image;
-    try { image = await WW(file); } catch {}
+    try { image = await oZ(file); } catch {}
     if (!isCurrent() || request !== state.flagRequest) return;
     state.flagRequest = null;
     if (image) state.flag = { src: image.src, ratio: image.ratio };
@@ -838,28 +838,28 @@ function patchUprisingRenderer(source) {
   replaceOnce(bind, bind + '\n    if (tab.id === "gpm-tab-uprising") gpmBindUprising(profile, view, ui);');
   const styleMount = "style.textContent += gpmRegionalMapStyle + gpmForeignFundingStyle + gpmLawShortlistStyle;";
   replaceOnce(styleMount, styleMount.replace(";", " + gpmUprisingStyle;"));
-  const flagLookup = "function J6(e){return b9(),e=gd(e),e?OE.get(e)||pH.get(e)||XM(e):null}";
+  const flagLookup = "function gb(e){return U9(),e=Pd(e),e?SN.get(e)||bK.get(e)||EP(e):null}";
   const { dynamicFlagKey } = require("./party-uprising.cjs");
-  replaceOnce("lLe=e=>KNt.test(y9(e))||Gie(y9(e))!==null",
-    `lLe=e=>KNt.test(y9(e))||Gie(y9(e))!==null||${dynamicFlagKey}.test(y9(e))`);
-  replaceOnce(flagLookup, `function J6(e){
-    const data=b9(),key=gd(e);
+  replaceOnce("$Be=e=>iqt.test(G9(e))||rse(G9(e))!==null",
+    `$Be=e=>iqt.test(G9(e))||rse(G9(e))!==null||${dynamicFlagKey}.test(G9(e))`);
+  replaceOnce(flagLookup, `function gb(e){
+    const data=U9(),key=Pd(e);
     if(!key)return null;
     const choice=data?.gpmUprisingFlags?.[key],parent=choice?.parentFlag;
-    return OE.get(key)||(choice?.src?{url:choice.src,ratio:choice.ratio}:null)||pH.get(key)||XM(key)||
-      (parent&&(OE.get(parent)||pH.get(parent)||XM(parent)))||null;
+    return SN.get(key)||(choice?.src?{url:choice.src,ratio:choice.ratio}:null)||bK.get(key)||EP(key)||
+      (parent&&(SN.get(parent)||bK.get(parent)||EP(parent)))||null;
   }`);
-  replaceOnce("function X6(e){return mLe(b9(),e)}",
-    'function X6(e){const data=b9(), mode=mLe(data,e), legacy=data?.gpmUprisingFlags?.[gd(e)];return mode==="base"&&legacy?.parentFlag&&legacy.src?"image":mode}');
-  replaceOnce("function tP(e){let t=b9();return t?.images?.[t?.image?.[gd(e)]]||null}",
-    'function tP(e){const data=b9(),key=gd(e),legacy=data?.gpmUprisingFlags?.[key];return data?.images?.[data?.image?.[key]]||(legacy?.parentFlag&&legacy.src?legacy:null)}');
-  replaceOnce("function wLe(e){return b9(),e=gd(e),e?pH.get(e)||XM(e):null}",
-    'function wLe(e){const data=b9(),key=gd(e),parent=data?.gpmUprisingFlags?.[key]?.parentFlag;return key?(pH.get(key)||XM(key)||(parent&&(OE.get(parent)||pH.get(parent)||XM(parent)))||null):null}');
+  replaceOnce("function yb(e){return UBe(U9(),e)}",
+    "function yb(e){const data=U9(), mode=UBe(data,e), legacy=data?.gpmUprisingFlags?.[Pd(e)];return mode===\"base\"&&legacy?.parentFlag&&legacy.src?\"image\":mode}");
+  replaceOnce("function DP(e){let t=U9();return t?.images?.[t?.image?.[Pd(e)]]||null}",
+    "function DP(e){const data=U9(),key=Pd(e),legacy=data?.gpmUprisingFlags?.[key];return data?.images?.[data?.image?.[key]]||(legacy?.parentFlag&&legacy.src?legacy:null)}");
+  replaceOnce("function QBe(e){return U9(),e=Pd(e),e?bK.get(e)||EP(e):null}",
+    "function QBe(e){const data=U9(),key=Pd(e),parent=data?.gpmUprisingFlags?.[key]?.parentFlag;return key?(bK.get(key)||EP(key)||(parent&&(SN.get(parent)||bK.get(parent)||EP(parent)))||null):null}");
   const initialize = "\nmountPartyButtons();\n";
   replaceOnce(initialize, "\nconst gpmUprisingStyle = " + JSON.stringify(style) + ";\n"
     + rendererFunctions.join("\n") + initialize);
-  const frame = "function jut(){let e=Ve.consumeViewDelta";
-  replaceOnce(frame, "function jut(){gpmWatchUprisingControl(Ve);let e=Ve.consumeViewDelta");
+  const frame = "function Qpt(){let e=He.consumeViewDelta";
+  replaceOnce(frame, "function Qpt(){gpmWatchUprisingControl(He);let e=He.consumeViewDelta");
   return asBuffer ? Buffer.from(js) : js;
 }
 

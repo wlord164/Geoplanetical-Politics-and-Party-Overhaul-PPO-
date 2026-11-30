@@ -18,7 +18,7 @@ function gpmWorkingCapitalTransfer(finance, from, to, amountBn, day, reason) {
   const kind = "ppo_working_capital_creditor_transfer";
   // Recognize the mandated assignment in both banks' books at carrying value.
   // No company debt, deposits, reserves, or total bank loan principal change.
-  rQa(kind, entries, id => finance.accounts[id].currencyCode);
+  fga(kind, entries, id => finance.accounts[id].currencyCode);
   return { kind, day, refs: { fromBankId: from.id, toBankId: to.id, amountBn, reason }, entries };
 }
 
@@ -32,11 +32,11 @@ function gpmTransferCurrencyWorkingCapital(finance, moves, receivingBank, day) {
     if (!amountBn) continue;
     const lender = finance.banks[company.bankId];
     if (lender?.id !== move.link.bankId) throw new Error("ppo-working-capital:invalid-relink-creditor");
-    byLender.set(lender, J([byLender.get(lender) || 0, amountBn]));
+    byLender.set(lender, Z([byLender.get(lender) || 0, amountBn]));
   }
   const transfers = Array.from(byLender, ([bank, amountBn]) =>
     gpmWorkingCapitalTransfer(finance, bank, receivingBank, amountBn, day, "currency-transition"));
-  if (transfers.length) gX(finance, transfers);
+  if (transfers.length) d$(finance, transfers);
 }
 
 function gpmWorkingCapitalGaps(finance) {
@@ -47,14 +47,14 @@ function gpmWorkingCapitalGaps(finance) {
     let claimed = 0;
     for (const id of bank.loanInstrumentIds) {
       const loan = finance.instruments[id];
-      if (loan?.active) claimed += ue(loan.quantityIssued);
+      if (loan?.active) claimed += Be(loan.quantityIssued);
     }
-    gaps.set(bank.id, ue(asset.balanceBn) - claimed);
+    gaps.set(bank.id, Be(asset.balanceBn) - claimed);
   }
   for (const company of Object.values(finance.companies)) {
     if (!gaps.has(company.bankId)) continue;
     const credit = gpmWorkingCapitalAccount(finance, company);
-    if (credit && !credit.closed) gaps.set(company.bankId, gaps.get(company.bankId) - ue(credit.balanceBn));
+    if (credit && !credit.closed) gaps.set(company.bankId, gaps.get(company.bankId) - Be(credit.balanceBn));
   }
   return gaps;
 }
@@ -62,7 +62,7 @@ function gpmWorkingCapitalGaps(finance) {
 function gpmCurrencyWorkingCapitalOrigins(finance) {
   const lenderByCashAccount = new Map();
   const kinds = new Set(["currency_exit_close", "currency_union_entry_close"]);
-  for (const transaction of $1(finance, { kinds })) {
+  for (const transaction of BE(finance, { kinds })) {
     const entries = transaction.entries;
     for (let index = 1; index < entries.length; index++) {
       const sourceDeposit = finance.accounts[entries[index - 1].accountId];
@@ -104,7 +104,7 @@ function gpmRecoverCurrencyWorkingCapital(sim) {
       const lender = lenderByCashAccount.get(company.cashAccountId);
       if (lender?.day !== transition.day || !(gaps.get(lender.bankId) > 0)) continue;
       const credit = gpmWorkingCapitalAccount(finance, company);
-      origins.set(lender.bankId, (origins.get(lender.bankId) || 0) + ue(credit.balanceBn));
+      origins.set(lender.bankId, (origins.get(lender.bankId) || 0) + Be(credit.balanceBn));
     }
     // A compacted journal can omit individual deposit transfers. The
     // central bank retains a native FX deposit claim against each old bank.
@@ -124,13 +124,13 @@ function gpmRecoverCurrencyWorkingCapital(sim) {
     if (amounts.reduce((total, [, units]) => total + units, 0) !== missing) continue;
     for (const [id, units] of amounts) {
       transfers.push(gpmWorkingCapitalTransfer(finance, finance.banks[id], receiver,
-        tt(units), sim.day, "legacy-save-repair"));
+        at(units), sim.day, "legacy-save-repair"));
       gaps.set(id, gaps.get(id) - units);
     }
     gaps.set(bankId, 0);
   }
   if (!transfers.length) return;
-  gX(finance, transfers);
+  d$(finance, transfers);
   for (const { refs } of transfers) sim.reportRuntimeRecovery?.({
     code: "finance.working_capital_creditor",
     domain: "finance",
@@ -158,7 +158,7 @@ function gpmRecoverFxDepositHolders(finance) {
   for (const account of Object.values(finance.accounts)) {
     const before = account?.depositClaim?.holderId;
     if (before && gpmRelinkFxDepositHolder(finance, account, before)) {
-      le({ section: "sat.finance", path: `accounts.${account.id}.depositClaim.holderId`,
+      ce({ section: "sat.finance", path: `accounts.${account.id}.depositClaim.holderId`,
         rule: "ppo-fx-deposit-holder-relink", before, after: account.ownerId });
     }
   }
@@ -168,9 +168,9 @@ function patchWorkingCapital(source, replaceOnce) {
   const helpers = [gpmWorkingCapitalAccount, gpmWorkingCapitalTransfer, gpmTransferCurrencyWorkingCapital,
     gpmWorkingCapitalGaps, gpmCurrencyWorkingCapitalOrigins, gpmRecoverCurrencyWorkingCapital,
     gpmRelinkFxDepositHolder, gpmRecoverFxDepositHolders].join("\n");
-  const relink = "function EZe(e,t,{oldCentralBank:A,centralBank:a,newCode:r,receivingBank:o}){";
+  const relink = "function e$e(e,t,{oldCentralBank:A,centralBank:a,newCode:r,receivingBank:o}){";
   source = replaceOnce(source, relink,
-    helpers + "\n" + "function EZe(e,t,{oldCentralBank:A,centralBank:a,newCode:r,receivingBank:o,day:gpmDay}){" +
+    helpers + "\n" + "function e$e(e,t,{oldCentralBank:A,centralBank:a,newCode:r,receivingBank:o,day:gpmDay}){" +
     "gpmTransferCurrencyWorkingCapital(e,t.moves,o,gpmDay);");
   source = replaceOnce(source, "newCode:c,receivingBank:B||A.homeBank});",
     "newCode:c,receivingBank:B||A.homeBank,day:d});");
@@ -178,11 +178,11 @@ function patchWorkingCapital(source, replaceOnce) {
     "newCode:A.code,receivingBank:E||a.homeBank,day:u});");
   // The native rename moves the position first. A foreign deposit stays in
   // the issuing bank's currency when only its holder's currency changes.
-  source = replaceOnce(source, "!B&&!p&&!Q||(E.currencyCode=a,p&&(E.ownerId=i,dX(e)),u++)",
+  source = replaceOnce(source, "!B&&!p&&!Q||(E.currencyCode=a,p&&(E.ownerId=i,r$(e)),u++)",
     "!B&&!p&&!Q||((E.kind!==\"central_bank_fx_deposit\"||E.currencyCode===a)&&(E.currencyCode=a)," +
-    "p&&(E.ownerId=i,gpmRelinkFxDepositHolder(e,E,i),dX(e)),u++)");
-  source = replaceOnce(source, "jpa(A),Gpa(A);let a;try{return JLt(A,t),jLt(A,t)}",
-    "jpa(A),Gpa(A),gpmRecoverFxDepositHolders(A);let a;try{return JLt(A,t),jLt(A,t)}");
+    "p&&(E.ownerId=i,gpmRelinkFxDepositHolder(e,E,i),r$(e)),u++)");
+  source = replaceOnce(source, "iga(A),$3a(A);let a;try{return QYt(A,t),EYt(A,t)}",
+    "iga(A),$3a(A),gpmRecoverFxDepositHolders(A);let a;try{return QYt(A,t),EYt(A,t)}");
   const restoreBoundary = "gpmHistoricalRestoreOpeningCapitals(g)";
   // Run against the restored, registered ledger before the player can advance.
   return replaceOnce(source, restoreBoundary, restoreBoundary + ",gpmRecoverCurrencyWorkingCapital(g)");

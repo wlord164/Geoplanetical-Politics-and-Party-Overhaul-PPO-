@@ -12,9 +12,9 @@ function gpmMoveTerritorialPayroll(source, target, workers, movedWorkers) {
   const share = movedWorkers / source[workers];
   for (const [field, matchedWorkers] of Object.entries(gpmTerritorialPayrollWorkers)) {
     if (matchedWorkers !== workers) continue;
-    const movedPayroll = lt(source[field]) * share;
-    source[field] = lt(source[field]) - movedPayroll;
-    target[field] = lt(target[field]) + movedPayroll;
+    const movedPayroll = dt(source[field]) * share;
+    source[field] = dt(source[field]) - movedPayroll;
+    target[field] = dt(target[field]) + movedPayroll;
   }
 }
 
@@ -69,7 +69,7 @@ function gpmRepairLegacyOpeningPayroll(sim, metadata) {
       repaired++;
     }
   }
-  for (const key of repairedCountries) Oi(finance, sim.countries.get(key));
+  for (const key of repairedCountries) qi(finance, sim.countries.get(key));
   if (repaired) sim.reportRuntimeRecovery?.({
     code: "finance.historical_opening_payroll", domain: "finance", repair: "redistribute-legacy-opening-payroll-by-workers",
     context: { sectors: repaired, countries: repairedCountries.size },
@@ -80,12 +80,13 @@ function patchTerritorialPayroll(source, replaceOnce) {
   // Preserve wages and contributions per worker when productive assets and
   // employment move in different proportions. Keep the territorial share for
   // payroll records with no workers available to supply a proportion.
-  source = replaceOnce(source, "function zmt(e,t){",
-    `const gpmTerritorialPayrollWorkers=${JSON.stringify(payrollWorkers)};\n${gpmMoveTerritorialPayroll}\n${gpmRepairLegacyOpeningPayroll}\nfunction zmt(e,t){`);
-  source = replaceOnce(source, "for(let h of j8A){let y=lt(c[h])*d;c[h]=lt(c[h])-y,E[h]=lt(E[h])+y}",
-    "for(let h of j8A){if(lt(c[gpmTerritorialPayrollWorkers[h]])>0)continue;let y=lt(c[h])*d;c[h]=lt(c[h])-y,E[h]=lt(E[h])+y}");
-  source = replaceOnce(source, "c[h]=Math.max(0,lt(c[h])-y),E[h]=Math.max(0,lt(E[h])+y)}let g={requiredEmploymentM:n",
-    "gpmMoveTerritorialPayroll(c,E,h,y),c[h]=Math.max(0,lt(c[h])-y),E[h]=Math.max(0,lt(E[h])+y)}let g={requiredEmploymentM:n");
+  source = replaceOnce(source, "function Qgt(e,t){",
+    `const gpmTerritorialPayrollWorkers=${JSON.stringify(payrollWorkers)};\n${gpmMoveTerritorialPayroll}\n${gpmRepairLegacyOpeningPayroll}
+function Qgt(e,t){`);
+  source = replaceOnce(source, "for(let h of oSA){let y=dt(c[h])*d;c[h]=dt(c[h])-y,E[h]=dt(E[h])+y}",
+    "for(let h of oSA){if(dt(c[gpmTerritorialPayrollWorkers[h]])>0)continue;let y=dt(c[h])*d;c[h]=dt(c[h])-y,E[h]=dt(E[h])+y}");
+  source = replaceOnce(source, "c[h]=Math.max(0,dt(c[h])-y),E[h]=Math.max(0,dt(E[h])+y)}let g={requiredEmploymentM:n",
+    "gpmMoveTerritorialPayroll(c,E,h,y),c[h]=Math.max(0,dt(c[h])-y),E[h]=Math.max(0,dt(E[h])+y)}let g={requiredEmploymentM:n");
   const restoreBoundary = "gpmHistoricalRestoreOpeningCapitals(g)";
   return replaceOnce(source, restoreBoundary, restoreBoundary + ",gpmRepairLegacyOpeningPayroll(g,t.savePayload?.meta)");
 }

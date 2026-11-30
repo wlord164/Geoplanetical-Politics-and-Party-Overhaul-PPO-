@@ -189,26 +189,26 @@ const declaration = `const gpmHistoricalOpeningTopology = ${JSON.stringify(topol
 
 function patchHistoricalOpeningTopology(source, replaceOnce, target) {
   const renderer = target === "renderer";
-  const stock = renderer ? "GR" : "pue";
-  const world = renderer ? "function vbe(){let e=Ly(Ef,Ef.objects.countries)," :
-    "function Zzt(){let e=eve(rnt,rnt.objects.countries),";
+  const stock = renderer ? "SR" : "hde";
+  const world = renderer ? "function dve(){let e=Qy(Xf,Xf.objects.countries)," :
+    "function MZt(){let e=BSe(jit,jit.objects.countries),";
   const stockCopy = `t={...${stock},objects:{...${stock}.objects,provinces:{...${stock}.objects.provinces,geometries:${stock}.objects.provinces.geometries.map(`;
   const openingCopy = stockCopy.replaceAll(stock, "openingTopology");
   let result = replaceOnce(source, world + stockCopy, declaration + world +
     `openingTopology=applyHistoricalOpeningTopology(${stock},gpmHistoricalOpeningTopology),` + openingCopy);
   if (renderer) {
     // Fill and borders must use the same vertices on both sides of a subdivided province.
-    result = replaceOnce(result, "p=(_,P=0)=>{let R=_;if(P)",
-      "p=(_,P=0,keepVertices=false)=>{let R=_;if(P)");
-    result = replaceOnce(result, "L*L+O*O<a||(M.push([C,A]),x=C,T=A)",
-      "(!keepVertices&&L*L+O*O<a)||(M.push([C,A]),x=C,T=A)");
-    result = replaceOnce(result, "A=[],L=[],O=[];m(p(E[0],C),C,A,L);for(let N=1;N<E.length;N++)E[N].length<4||(O.push(A.length/2),m(p(E[N],C),C,A,L))",
-      "A=[],L=[],O=[],keepVertices=!!(_.properties?.gpmOpeningSubdivision||_.properties?.gpmOpeningSourceProvince);m(p(E[0],C,keepVertices),C,A,L);for(let N=1;N<E.length;N++)E[N].length<4||(O.push(A.length/2),m(p(E[N],C,keepVertices),C,A,L))");
+    result = replaceOnce(result, "p=(_,M=0)=>{let I=_;if(M)",
+      "p=(_,M=0,keepVertices=false)=>{let I=_;if(M)");
+    result = replaceOnce(result, "D*D+O*O<a||(P.push([T,A]),x=T,C=A)",
+      "(!keepVertices&&D*D+O*O<a)||(P.push([T,A]),x=T,C=A)");
+    result = replaceOnce(result, "A=[],D=[],O=[];m(p(E[0],T),T,A,D);for(let N=1;N<E.length;N++)E[N].length<4||(O.push(A.length/2),m(p(E[N],T),T,A,D))",
+      "A=[],D=[],O=[],keepVertices=!!(_.properties?.gpmOpeningSubdivision||_.properties?.gpmOpeningSourceProvince);m(p(E[0],T,keepVertices),T,A,D);for(let N=1;N<E.length;N++)E[N].length<4||(O.push(A.length/2),m(p(E[N],T,keepVertices),T,A,D))");
   } else {
-    const validator = "function gqt(e,t){let A=t.sat?.territory";
+    const validator = "function Wzt(e,t){let A=t.sat?.territory";
     result = replaceOnce(result, validator, gpmMigrateHistoricalOpeningOccupation.toString() + "\n" +
       gpmMigrateHistoricalOpeningTerritory.toString() +
-      "\nfunction gqt(e,t){gpmMigrateHistoricalOpeningTerritory(e.world,t);let A=t.sat?.territory");
+      "\nfunction Wzt(e,t){gpmMigrateHistoricalOpeningTerritory(e.world,t);let A=t.sat?.territory");
   }
   return result;
 }
