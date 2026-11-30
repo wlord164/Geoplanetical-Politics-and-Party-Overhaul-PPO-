@@ -865,9 +865,9 @@ function QKt(e,t,A){`);
   js = replaceOnce(js, "if(i.transfer)return sTr(i,t,A,{rulingId:a,rig:vWe(e,r),polity:o,electoralMap:n});let s={},l=0;",
     "if(i.transfer)return sTr(i,t,A,{rulingId:a,rig:vWe(e,r),polity:o,electoralMap:n});if(o&&[\"direct\",\"equal-per-state\",\"delegated\"].includes(e.selectMode||\"direct\"))t=partyRegionalNationalShares(o,n,t);let s={},l=0;");
   js = replaceOnce(js, "let w=cYA(b,v,e.apportionment);for(let I in w)",
-    "let w=cYA(b,v,e.apportionment);if(i?.gpmDistrictSeats)i.gpmDistrictSeats.set(S.id,{total:v,seats:w});for(let I in w)");
+    "let w=cYA(b,v,e.apportionment);n?.gpmDistrictSeats?.set(h.id,{total:v,seats:w});for(let I in w)");
   js = replaceOnce(js, "u=m=>{let f=Mbt(l,m),g={};",
-    "u=m=>{i?.gpmDistrictSeats?.clear();let f=Mbt(l,m),g={};");
+    "u=m=>{n?.gpmDistrictSeats?.clear();let f=Mbt(l,m),g={};");
   js = replaceOnce(js, "reportOrder:[]},I=a.parties.filter(ae=>g[ae.id]!=null).map(ae=>({id:ae.id,votes:Math.max(0,h[ae.id]||0)}))",
     "reportOrder:[]},gpmNational=partyRegionalNationalShares(a,YG(e,t),h),I=a.parties.filter(ae=>g[ae.id]!=null).map(ae=>({id:ae.id,votes:Math.max(0,gpmNational[ae.id]||0)}))");
   js = replaceOnce(js, "c=R5e(e,t,l,n),u={day:n,electionDay:a.nextDay,kind:r,contestId:o,values:c}",
