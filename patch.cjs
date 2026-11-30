@@ -802,7 +802,7 @@ function patchWorker(bytes) {
   js = replaceOnce(js, "A.treasuryM=nj(QN(A.treasuryM||0,0,1e4))", "A.treasuryM=nj(QN(A.treasuryM||0,0,1e4),6)");
   js = replaceOnce(js, "md=1e3,M5e=1e4,p0a=10", "md=1e6,M5e=1e4,p0a=10");
   js = replaceOnce(js, "var f0a=1e8/1e3,bZr=f0a/md", "var f0a=md,bZr=f0a/md");
-  js = replaceOnce(js, "o.organization.treasuryM=Fj(o.organization.treasuryM-r.cost.budgetM)", 'o.organization.treasuryM=partyForeignFundingTreasury(o,rq(o.organization.treasuryM-r.cost.budgetM,6))');
+  js = replaceOnce(js, "o.organization.treasuryM=Fj(o.organization.treasuryM-r.cost.budgetM)", 'o.organization.treasuryM=partyForeignFundingTreasury(o,wn(o.organization.treasuryM-r.cost.budgetM,6))');
   js = replaceOnce(js, "o.treasuryM=SV(le(X3(o.treasuryM),X3(n)))", "o.treasuryM=partyForeignFundingTreasury(o,SV(le(X3(o.treasuryM),X3(n))))");
   js = replaceOnce(js, "n.treasuryM=SV(le(X3(n.treasuryM),X3(i)))", "n.treasuryM=partyForeignFundingTreasury(J0(t,a),SV(le(X3(n.treasuryM),X3(i))))");
   js = replaceOnce(js, "l.organization.treasuryM=B/md,c.organization.treasuryM=p/md",
