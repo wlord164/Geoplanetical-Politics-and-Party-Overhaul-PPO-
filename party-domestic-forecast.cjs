@@ -302,7 +302,8 @@ function partyCampaignPlanForecast(sim, country, partyId, contestId, includeGuid
     chamberNameKey: chamber?._nameKey || null, mode: current.mode, formula: current.formula,
     threshold: current.threshold, legalThreshold: current.legalThreshold, current: current.before,
     election: election?.before ?? current.before,
-    guidance: guidance && election ? gpmDomesticFirstSeatGuidance(sim, country, party, contest, election, organization, policy) : null,
+    guidance: guidance && election ? gpmDomesticFirstSeatGuidance(sim, country, party, contest, election, organization,
+      { ...policy, goal: "firstSeat" }) : null,
     assumptions: "Estimate using current world conditions, ongoing work and expected project results. Later decisions may change it." +
       (contest.nextDay - sim.day > 730 ? " National organizing is projected through the first 730 days." : ""),
     projects: [...(party.gpmRegional?.projects || []), ...(party.gpmOrganizing?.projects || []),

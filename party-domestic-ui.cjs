@@ -230,9 +230,12 @@ function gpmDomesticOpenRecommendedOrganizing(state, ui) {
     const issue = ui._gpmIssueCampaignUi;
     Object.assign(issue, { draft: { ...action.input }, open: true, quote: null, status: "", form: null });
     gpmBindIssueCampaign(panel, state.view, ui);
-    issue.body.open = true;
-    issue.body.scrollIntoView({ block: "nearest" });
-    issue.body.querySelector("summary")?.focus({ preventScroll: true });
+    const body = ui._gpmIssueCampaignUi?.body;
+    if (body) {
+      body.open = true;
+      body.scrollIntoView({ block: "nearest" });
+      body.querySelector("summary")?.focus({ preventScroll: true });
+    }
     return;
   }
   const select = panel.querySelector("[data-gpm-meeting-bloc]");
@@ -580,6 +583,7 @@ async function gpmSaveCampaignPlan(state, ui) {
       const view = { ...state.view, party: { ...state.view.party, campaignPlan: state.data } };
       gpmBindCampaignPlan(profile, view, ui, false);
       gpmFillDomesticDraft(state.panel.querySelector("[data-gpm-domestic-form]"), state.draft);
+      gpmRequestDomesticForecast(state, ui, true);
     }
   } catch {
     if (ui._gpmCampaignPlanUi === state) state.status = "Could not save this plan. Try again.";
