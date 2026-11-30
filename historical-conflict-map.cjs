@@ -1454,7 +1454,7 @@ function patchHistoricalConflictMapRenderer(source, replaceOnce) {
             if (${areaPicked.join(" || ")}) {
               vec3 normal = normalize(vPos);
               float lon = mod(degrees(atan(normal.z, -normal.x)), 360.0) - 180.0;
-              float fit = degrees(asin(clamp(normal.y, -1.0, 1.0)));
+              float lat = degrees(asin(clamp(normal.y, -1.0, 1.0)));
               ${areaPaint}
             }
           }
@@ -1488,9 +1488,9 @@ function patchHistoricalConflictMapRenderer(source, replaceOnce) {
   js = replaceOnce(js, '_nlOwnerAt(e,t){let a=this._pickData;',
     '_nlOwnerAt(e,t){let gpmOwner=gpmHistoricalLabelOwnerAt(this,e,t);if(gpmOwner>=0)return gpmOwner;let a=this._pickData;');
   js = replaceOnce(js, "let a=(this._atlasMix||0)*It.clamp((e-.1)/.45,0,1)",
-    "let a=(this._atlasMix||0)*It.clamp((e-.1)/.45,0,1)*(this.activeBody===\"earth\"&&$0a(\"earth\")===\"atlas\"&&this._mode===\"game\"?It.smoothstep(this.camera.position.length(),uE.sm,qRe):1)");
+    "let a=(this._atlasMix||0)*It.clamp((e-.1)/.45,0,1)*(this.activeBody===\"earth\"&&$0a(\"earth\")===\"atlas\"&&this._mode===\"game\"?It.smoothstep(this.camera.position.length(),uE.sm,pTe):1)");
   js = replaceOnce(js, "if(t.visible!==n&&(t.visible=n),!!n&&a!==this._nlOpacityApplied){this._nlOpacityApplied=a;for(let r of this._nlNodes.values())",
-    "if(this._gpmHistoricalMap){let gpmMap=this._gpmHistoricalMap;gpmMap.atlasLabelOpacity=this.interactive&&this.activeBody===\"earth\"&&Xsa(\"earth\")===\"atlas\"?this._polMix||0:0;for(let gpmLabel of gpmMap.nativeLabels?.values()||[])gpmLabel.mesh.material.opacity=gpmMap.atlasLabelOpacity}if(t.visible!==n&&(t.visible=n),!!n&&a!==this._nlOpacityApplied){this._nlOpacityApplied=a;for(let r of this._nlNodes.values())");
+    "if(this._gpmHistoricalMap){let gpmMap=this._gpmHistoricalMap;gpmMap.atlasLabelOpacity=this.interactive&&this.activeBody===\"earth\"&&$0a(\"earth\")===\"atlas\"?this._polMix||0:0;for(let gpmLabel of gpmMap.nativeLabels?.values()||[])gpmLabel.mesh.material.opacity=gpmMap.atlasLabelOpacity}if(t.visible!==n&&(t.visible=n),!!n&&a!==this._nlOpacityApplied){this._nlOpacityApplied=a;for(let r of this._nlNodes.values())");
   js = replaceOnce(js, "this._atlasHold=It.smoothstep(r,uE.sm,pTe)",
     "this._atlasHold=this.activeBody===\"earth\"&&$0a(\"earth\")===\"atlas\"&&this._mode===\"game\"?1:It.smoothstep(r,uE.sm,pTe)");
   js = replaceOnce(js, "name:j(n||{key:a,name:e.__label||\"\"},a),flagUrl:ji(n?.a2)||\"\"",
@@ -1507,12 +1507,12 @@ function patchHistoricalConflictMapRenderer(source, replaceOnce) {
     `function IRe(e,t,a,n){if(!e||e.length<2)return;
     const first=e[0],last=e[e.length-1];
     if(a===.012&&t===pt*1.00135&&first[0]===last[0]&&first[1]===last[1]&&
-      e.every(([lon,fit])=>Math.hypot(lon-first[0],fit-first[1])<10*a)){
+      e.every(([lon,lat])=>Math.hypot(lon-first[0],lat-first[1])<10*a)){
       a=Number.EPSILON;t=pt*1.0008;
     }`);
   js = replaceOnce(js, "provinceBordersFor:Y,adjacency:A", `provinceBordersFor:Y,gpmPartyMapFeatures:gpmCreatePartyMapFeatures(t,N),gpmPoliticalEdges:classify=>{
     const edges={control:{type:"MultiLineString",coordinates:[]},captured:{type:"MultiLineString",coordinates:[]}};
-    for(const [arc,owners] of se){
+    for(const [arc,owners] of ie){
       if(owners.length!==2)continue;
       const kind=classify(p[owners[0]],p[owners[1]]);
       if(kind)edges[kind].coordinates.push(N(arc));

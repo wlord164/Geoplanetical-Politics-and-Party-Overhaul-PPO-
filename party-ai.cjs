@@ -128,7 +128,7 @@ function gpmDomesticRenewOrganization(sim, country, party, policy, reserve, elec
     missing / (3 + organization.credibility * 4))));
   const budgetM = Math.floor(cost * 1000) / 1000;
   if (budgetM >= .05 && gpmDomesticCanCommit(sim, country, party, { cashM: budgetM }, policy, { reserve })) {
-    v0a(sim, country, party.id, budgetM);
+    LVe(sim, country, party.id, budgetM);
   }
 }
 
