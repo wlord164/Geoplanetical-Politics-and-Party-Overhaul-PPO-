@@ -334,15 +334,16 @@ function gpmShowNextWarAlert(presenter) {
   });
 }
 
-function gpmQueueWarAlert(presenter, { id, warCard } = {}, eventId) {
+function gpmQueueWarAlert(presenter, event) {
+  const { id, warCard } = event.payload ?? {};
   if (!id || presenter.sim !== He) return;
   const alerts = presenter._gpmWarAlerts ||= { seen: new Set(), queue: [], showing: false };
-  const key = eventId ?? id;
+  const key = event.id ?? id;
   if (alerts.seen.has(key)) return;
   alerts.seen.add(key);
   alerts.queue.push({ id, warCard });
   alerts.release ||= presenter.pauseController.hold("ppo-war-entry");
-  presenter.onWar?.();
+  presenter.onWar?.({ domainEvent: event });
   gpmShowNextWarAlert(presenter);
 }
 
@@ -1237,7 +1238,7 @@ function patchHistoricalConflictsRenderer(source, replaceOnce) {
   const drain = 'drain(){this._releaseHeld();let t=this.sim.drainNotifications();this.advisor.beginBatch(t);for(let a of t)this._confined(a?.event||a,()=>this._presentEnvelope(a));this.advisor.pump()}';
   js = replaceOnce(js, drain, 'drain(){this._releaseHeld();const batch=this.sim.drainNotifications();this._gpmDirectBatch=new Set(batch.map(t=>t?.event||t).filter(e=>e.type==="gpm.war_entered"&&(!Array.isArray(e.audience?.countryKeys)||e.audience.countryKeys.map(String).includes(String(this.sim.playerKey)))).map(e=>e.payload?.warId||e.payload?.id));this.advisor.beginBatch(batch);try{for(const t of batch)this._confined(t?.event||t,()=>this._presentEnvelope(t));this.advisor.pump()}finally{this._gpmDirectBatch=null}}');
   const event = 'if(Array.isArray(r)&&!ub(this.sim,r))return;let i=TK(a,{sim:this.sim,presentation:n}),s=';
-  js = replaceOnce(js, event, 'if(Array.isArray(r)&&!ub(this.sim,r))return;if(a.type==="gpm.war_entered"){gpmQueueWarAlert(this,a.payload,a.id);return}if(a.type==="gpm.war_choices_available"){const session=this.sim;void gpmSyncUprisingControl(session).then(()=>{if(session.playerKey===a.payload?.countryKey)gpmOpenHistoricalDecisions(this.ui,session)}).catch(error=>console.warn("[PPO] Could not open war decisions",error));return}let i=TK(a,{sim:this.sim,presentation:n});if((a.type==="war.player_attacked"||a.type==="war.player_attacked_news")&&this._gpmDirectBatch?.has(a.payload?.warId)){if(a.type==="war.player_attacked")this.ui.recordPassiveEvent?.(i,n);return}let s=');
+  js = replaceOnce(js, event, 'if(Array.isArray(r)&&!ub(this.sim,r))return;if(a.type==="gpm.war_entered"){gpmQueueWarAlert(this,a);return}if(a.type==="gpm.war_choices_available"){const session=this.sim;void gpmSyncUprisingControl(session).then(()=>{if(session.playerKey===a.payload?.countryKey)gpmOpenHistoricalDecisions(this.ui,session)}).catch(error=>console.warn("[PPO] Could not open war decisions",error));return}let i=TK(a,{sim:this.sim,presentation:n});if((a.type==="war.player_attacked"||a.type==="war.player_attacked_news")&&this._gpmDirectBatch?.has(a.payload?.warId)){if(a.type==="war.player_attacked")this.ui.recordPassiveEvent?.(i,n);return}let s=');
   const news = "E4a=Object.freeze({\"war.ai_started\"";
   js = replaceOnce(js, news, "E4a=Object.freeze({\"military.support_activated\":pi(\"war\",[\"supportId\",\"conflictId\",\"donorKey\",\"recipientKey\",\"shippedUnits\",\"promisedUnits\",\"shippedAmmunitionLots\",\"promisedAmmunitionLots\"],[\"donorKey\",\"recipientKey\"]),\"military.support_refused\":pi(\"war\",[\"supportId\",\"conflictId\",\"donorKey\",\"recipientKey\",\"modeId\"],[\"donorKey\",\"recipientKey\"]),\"war.ai_started\"");
   const newsHeadline = 'case"war.player_declared":return o("news.war.head",{a:a(t.playerKey),b:a(t.enemyKey)});';

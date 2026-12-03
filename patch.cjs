@@ -737,7 +737,7 @@ function patchRenderer(bytes) {
   js = replaceOnce(js, 'p.contestId&&a.party?.campaignPreviews?.[p.contestId]||a.party?.actionPreviews?.campaign',
     'p.contestId?a.party?.campaignPreviews?.[p.contestId]:a.party?.actionPreviews?.campaign');
   js = replaceOnce(js, '||e.party?.actionPreviews?.[t]||{ok:!1,reason:"resources",cost:{},effect:{}}',
-    '||(t==="campaign"&&a.contestId?e.party?.campaignPreviews?.[a.contestId]:e.party?.actionPreviews?.[t])||{ok:!1,reason:"resources",cost:{},effect:{}}');
+    '||(t==="campaign"&&a?.contestId?e.party?.campaignPreviews?.[a.contestId]:e.party?.actionPreviews?.[t])||{ok:!1,reason:"resources",cost:{},effect:{}}');
   js = patchHistoricalConflictsRenderer(patchUprisingRenderer(js, replaceOnce), replaceOnce);
   js = patchHistoricalConflictMapRenderer(js, replaceOnce);
   const { patchHistoricalIdentityRenderer } = require("./historical-identities.cjs");
