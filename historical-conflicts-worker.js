@@ -328,17 +328,22 @@ async function gpmHistoricalInitialize(sim, commitTransportBoundary) {
   }
   sim.gpmHistoricalState = state;
   const splitParents = new Set();
+  const splitCountries = new Set();
   for (const actor of Object.values(gpmHistoricalCatalog.actors)) {
     if (actor.kind === "government") gpmHistoricalApplyLaws(sim, gpmHistoricalCountry(sim, actor.countryKey), actor.lawValues);
   }
   for (const definition of gpmHistoricalDefinitions(state)) {
     if (!definition.native && !definition.openingGovernment) continue;
-    gpmHistoricalCreateNative(sim, definition, state.conflicts[definition.id]);
+    const row = state.conflicts[definition.id];
+    gpmHistoricalCreateNative(sim, definition, row);
+    for (const key of Object.keys(row.nativeActors)) splitCountries.add(key);
     splitParents.add((definition.openingGovernment || definition.native).parentKey);
   }
   // A territorial split divides inventory without rebalancing the parent's assignments.
   for (const key of splitParents) d9(sim, sim.countries.get(key));
   if (splitParents.size) await commitTransportBoundary(sim);
+  // Apply the native empty-cohort accounting after each opening territorial split.
+  for (const key of splitCountries) YP(sim, sim.countries.get(key));
   gpmHistoricalUpdateDisruption(sim, state);
 }
 
