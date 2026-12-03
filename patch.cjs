@@ -40,9 +40,11 @@ const { patchDomesticWorker } = require("./party-domestic-worker.cjs");
 const { patchAgreementWorker } = require("./party-agreements.cjs");
 const { patchPartyDomesticRenderer } = require("./party-domestic-ui.cjs");
 
-const version = "1.2.0";
-const rendererHash = "05460a05c05ca22186bdfe33bf9bac8f6ac124f238a5d62118af867bca27d46c";
-const workerHash = "b2461e8b3dfcf97eabfb327f28cbdfd339cf4fde094ba4bf5171f9ea02ff8a0c";
+const { createNativePatcher } = require("./native-hooks-121.cjs");
+
+const version = "1.2.1";
+const rendererHash = "a93014f4e6655b431b35203c79f2358278e25f517b18b2805dd889bbaab57413";
+const workerHash = "f9fbcf5adfa76e939b804ab9c42073e8d6f19d5fa8c2cb17facc201ebc289990";
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const axes = [
   { id: "econ", title: "Economy", low: "Statist", high: "Market" },
@@ -71,7 +73,7 @@ function gpmActionMatchesActor(action, control) {
     (action.expectedControlRevision === undefined || action.expectedControlRevision === control.controlRevision);
 }
 
-function replaceOnce(source, before, after) {
+function replaceUnique(source, before, after) {
   const offset = source.indexOf(before);
   if (offset < 0 || source.indexOf(before, offset + before.length) >= 0) {
     throw new Error(`Unexpected game code near ${before.slice(0, 65)}`);
@@ -631,6 +633,7 @@ function bindPartyProfile(host, view, party, ui) {
 }
 
 function patchRenderer(bytes) {
+  const replaceOnce = createNativePatcher("renderer", replaceUnique);
   if (sha256(bytes) !== rendererHash) throw new Error(`Unsupported Geoplanetical renderer. This mod targets ${version}.`);
   let js = bytes.toString("utf8");
   js = patchHistoricalOpeningTopology(js, replaceOnce, "renderer");
@@ -735,7 +738,7 @@ function patchRenderer(bytes) {
     'p.contestId?a.party?.campaignPreviews?.[p.contestId]:a.party?.actionPreviews?.campaign');
   js = replaceOnce(js, '||e.party?.actionPreviews?.[t]||{ok:!1,reason:"resources",cost:{},effect:{}}',
     '||(t==="campaign"&&a.contestId?e.party?.campaignPreviews?.[a.contestId]:e.party?.actionPreviews?.[t])||{ok:!1,reason:"resources",cost:{},effect:{}}');
-  js = patchHistoricalConflictsRenderer(patchUprisingRenderer(js), replaceOnce);
+  js = patchHistoricalConflictsRenderer(patchUprisingRenderer(js, replaceOnce), replaceOnce);
   js = patchHistoricalConflictMapRenderer(js, replaceOnce);
   const { patchHistoricalIdentityRenderer } = require("./historical-identities.cjs");
   js = patchSudanReunificationRenderer(js, replaceOnce);
@@ -744,10 +747,11 @@ function patchRenderer(bytes) {
   js = require("./frontline-ui.cjs").patchFrontlineRenderer(js, replaceOnce);
   js = patchOpeningRegisterRenderer(js, replaceOnce);
   js = patchRegisterPeopleRenderer(js, replaceOnce, openingRegister);
-  return Buffer.from(patchPartyDomesticRenderer(js, replaceOnce));
+  return replaceOnce.finish(patchPartyDomesticRenderer(js, replaceOnce));
 }
 
 function patchWorker(bytes) {
+  const replaceOnce = createNativePatcher("worker", replaceUnique);
   if (sha256(bytes) !== workerHash) throw new Error(`Unsupported Geoplanetical simulation. This mod targets ${version}.`);
   let js = bytes.toString("utf8");
   // The native editor and PPO Rename Party share the visible identity for mod-named parties.
@@ -913,7 +917,7 @@ function QKt(e,t,A){`);
     'let u=Io(e);if(!gpmActionMatchesActor(l,u))return{ok:false,reason:"stale_actor",message:"Player control changed. Refresh this view and try again."};return Te(e,r,{...l,speakerId:u.representativeId,partyId:u.partyId,roleId:u.parliamentaryRole})');
   worker = patchOpeningRegisterWorker(worker, replaceOnce);
   worker = patchRegisterPeopleWorker(worker, replaceOnce, openingRegister);
-  return Buffer.from(require("./frontline-worker.cjs").patchFrontlineWorker(worker, replaceOnce));
+  return replaceOnce.finish(require("./frontline-worker.cjs").patchFrontlineWorker(worker, replaceOnce));
 }
 
 function advancePartyModDay(sim) {

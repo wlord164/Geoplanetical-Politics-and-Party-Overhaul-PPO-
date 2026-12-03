@@ -821,10 +821,14 @@ const rendererFunctions = [gpmRenderUprising, gpmUprisingReason, gpmUprisingPrep
   gpmUprisingPreparations, gpmUprisingReadiness, gpmUprisingPanel, gpmSyncUprisingControl,
   gpmWatchUprisingControl, gpmBindUprising];
 
-function patchUprisingRenderer(source) {
+function patchUprisingRenderer(source, replaceNative) {
   const asBuffer = Buffer.isBuffer(source);
   let js = asBuffer ? source.toString("utf8") : source;
   function replaceOnce(before, after) {
+    if (replaceNative) {
+      js = replaceNative(js, before, after);
+      return;
+    }
     const index = js.indexOf(before);
     if (index < 0 || js.indexOf(before, index + before.length) >= 0) {
       throw new Error("Unexpected renderer code near " + before);
