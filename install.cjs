@@ -6,25 +6,31 @@ const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const { version, patchRenderer, patchWorker, sha256 } = require("./patch.cjs");
 const { withInstallerTransaction } = require("./installer-transaction.cjs");
-// Windows Steam depot 940231, manifest 9026115404863165528.
+// Windows Steam depot 940231, manifest 8382623901138557419.
 const currentStock = {
   version,
-  build: 27016717,
-  archive: "644f6ca44abe78d63118b46b8b6f265eaf62346d5145e4997858ebfcf6334839",
-  payload: "bb2c7666c6f6fc5c219e43fab55edc7697f66f2f831109f77b96034371d09b0a",
-  executable: "59af7f9739346b7d7caedb071647ece45e730173e04577204f8b84fdb9fd7773",
-  worker: "b2461e8b3dfcf97eabfb327f28cbdfd339cf4fde094ba4bf5171f9ea02ff8a0c",
-  renderer: "05460a05c05ca22186bdfe33bf9bac8f6ac124f238a5d62118af867bca27d46c",
+  build: 27090167,
+  archive: "ea08383c585f646b0416edfce7738b06ba4ae060a33a82a7415d79ba582935cd",
+  payload: "a557a10ed99139cfc035b67397ba4cf6fa6be417d3fcf856c32662c9aa6f6e66",
+  executable: "26903bd6b3ba427bfb674bd0f2ece748017bbec699e7398487c355d212994c61",
+  worker: "f9fbcf5adfa76e939b804ab9c42073e8d6f19d5fa8c2cb17facc201ebc289990",
+  renderer: "a93014f4e6655b431b35203c79f2358278e25f517b18b2805dd889bbaab57413",
 };
 
 const stockDataHashes = {
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "0de6fb788f6d212fd958465a3c76aa034fe0933fc3e67838f0b33eed47f9f9a6",
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "75aebb4261f31473a41ade015f38fc2fcf49bcb9157bebe051117392630c1549",
-  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "1812d2c46a8992cfe7c634ae2fde17d3aadae7725a2b1a273a162566c688d65b",
-  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "234e94b8fffbdbbc46de4bc422a0fa755c69b642521958dec0fd12b54815f3bd",
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "404afb3654830d9b2428c1c87004a48053dbe2feb6e1604bff6587d13e1c6df9",
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "ac9698d6afb2c9f1d460a58cbf50148462e406a1dcebac99b901756f73d871e8",
+  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "ebac85aca0d5ee052ff5861043ceb2863566ad56906a52c4cb0feb3287bc3174",
+  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "b856fce6aaf33a0599dc97bee0726c59386795dd1eceb4d1ce46d4e745df585c",
 };
 
 const previousStock = [{
+  version: "1.2.0",
+  archive: "644f6ca44abe78d63118b46b8b6f265eaf62346d5145e4997858ebfcf6334839",
+  payload: "bb2c7666c6f6fc5c219e43fab55edc7697f66f2f831109f77b96034371d09b0a",
+  executable: "59af7f9739346b7d7caedb071647ace45e730173e04577204f8b84fdb9fd7773",
+  worker: "b2461e8b3dfcf97eabfb327f28cbdfd339cf4fde094ba4bf5171f9ea02ff8a0c",
+}, {
   version: "1.1.9",
   archive: "4283d3d64e21aa2a8a09042039b96d3f5be2e8712a358cc6ec1e8920f858df7b",
   payload: "1ac65b3ab0e4ccf98c9ab6ff2c10acc98cac68c269f441c901e84e5617d2bfe3",
@@ -62,14 +68,8 @@ const previousStock = [{
   worker: "20a49734f11daa32d905dc9e07c7704d9d0aa73ab8dcc0902f6e81ce7e1be0bd",
 }];
 
-// Exact earlier PPO releases built against currentStock.
-const previousPpo = [{
-  // Geoplanetical 1.2.0 compatibility checkpoint, source 4085c188bab71b7b87975d2c14f0ccebdf99d651.
-  archive: "f866ee3ce2ec98e76f7fded2a0145c38e4305b133f60370abe796be7ed6c56dc",
-  executable: "313857eac3a590b8d55e57fde2f376456aab69f831a50aa456093fcf80ebb05b",
-  worker: "63f4b81851f87ff75b557db7533864f497778ad0a1246a8e8091e1e2decd9a2f",
-  renderer: "e332380bd387aca38456f4e38fcbc9a596fb64ecaa21f1149355d09f6dd1de7b",
-}];
+// No earlier PPO releases target this stock build.
+const previousPpo = [];
 const backups = { archive: "backupArchive", worker: "backupWorker", executable: "backupExecutable" };
 
 function steamGamePath() {

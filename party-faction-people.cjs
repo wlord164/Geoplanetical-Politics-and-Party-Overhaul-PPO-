@@ -238,18 +238,20 @@ function patchFactionPeopleWorker(source, replaceOnce) {
   patched = replaceOnce(patched, "return eje(i),CQ(e,i),A.nextSocialMind&&_f",
     "return eje(i),CQ(e,i),gpmPublicOfficeTransition(e,r,i),A.nextSocialMind&&_f");
   patched = replaceOnce(patched, 'A==="gpm.historicalMap"?', 'A==="gpm.partyRolePolicy"?gpmRolePolicySnapshot(a):A==="gpm.historicalMap"?');
-  const mortalityStart = 'function MAa(e,t,A,a=1/12){';
-  const mortalityEnd = 'function PAa(e,t){';
+  const mortalityStart = "function Hca(e,t,r,a=1/12){";
+  const mortalityEnd = "function Yca(e,t){";
+  const nativeRandom = "xb(e)";
+  const replaceMortality = replaceOnce.native ?? replaceOnce;
   const start = patched.indexOf(mortalityStart);
   const end = patched.indexOf(mortalityEnd, start + mortalityStart.length);
   const original = patched.slice(start, end);
   if (start < 0 || end < 0 || patched.indexOf(mortalityStart, start + 1) >= 0 ||
-      patched.indexOf(mortalityEnd, end + 1) >= 0 || original.split("x9(e)").length !== 5) {
+      patched.indexOf(mortalityEnd, end + 1) >= 0 || original.split(nativeRandom).length !== 5) {
     throw new Error("Faction leader lifecycle patch target changed");
   }
-  const mortality = replaceOnce(original, "if(!i.alive)continue;let s=Q2(i,t,A);",
-    "if(!i.alive)continue;let gpmPeopleDraw=0,s=Q2(i,t,A);");
-  return replaceOnce(patched, original, mortality.replaceAll("x9(e)", 'gpmFactionPeopleRandom(e,i,n,gpmPeopleDraw++)'));
+  const mortality = replaceMortality(original, "if(!i.alive)continue;let s=G2(i,t,r);",
+    "if(!i.alive)continue;let gpmPeopleDraw=0,s=G2(i,t,r);");
+  return replaceMortality(patched, original, mortality.replaceAll(nativeRandom, 'gpmFactionPeopleRandom(e,i,n,gpmPeopleDraw++)'));
 }
 
 function patchFactionPeopleRenderer(source, replaceOnce) {
