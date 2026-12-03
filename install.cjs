@@ -28,7 +28,7 @@ const previousStock = [{
   version: "1.2.0",
   archive: "644f6ca44abe78d63118b46b8b6f265eaf62346d5145e4997858ebfcf6334839",
   payload: "bb2c7666c6f6fc5c219e43fab55edc7697f66f2f831109f77b96034371d09b0a",
-  executable: "59af7f9739346b7d7caedb071647ace45e730173e04577204f8b84fdb9fd7773",
+  executable: "59af7f9739346b7d7caedb071647ece45e730173e04577204f8b84fdb9fd7773",
   worker: "b2461e8b3dfcf97eabfb327f28cbdfd339cf4fde094ba4bf5171f9ea02ff8a0c",
 }, {
   version: "1.1.9",
