@@ -528,7 +528,7 @@ function gpmRequestDomesticForecast(state, ui, force = false) {
 }
 
 async function gpmRunDomesticForecast(state, ui) {
-  const isCurrent = () => ui._gpmCampaignPlanUi === state && ui._mpSession === state.session;
+  const isCurrent = () => ui._gpmCampaignPlanUi === state && (ui._mpSession ?? ui.sim) === state.session;
   state.forecastRunning = true;
   try {
     while (isCurrent() && state.forecastRequest && state.panel?.isConnected && !state.panel.closest('[role="tabpanel"]')?.hidden) {
@@ -554,14 +554,14 @@ async function gpmRunDomesticForecast(state, ui) {
 }
 
 async function gpmSaveCampaignPlan(state, ui) {
-  if (state.saving || !state.dirty || ui._mpSession !== state.session) return;
+  if (state.saving || !state.dirty || (ui._mpSession ?? ui.sim) !== state.session) return;
   state.saving = true;
   state.status = "Saving plan…";
   gpmPaintDomesticForm(state);
   try {
     const plan = state.draft;
     const result = await Ee(state.session, "applyPlayerAction", [{ ...state.actor, verb: "gpm.party.domestic.plan", partyId: state.partyId, plan }]);
-    if (ui._gpmCampaignPlanUi !== state || ui._mpSession !== state.session) return;
+    if (ui._gpmCampaignPlanUi !== state || (ui._mpSession ?? ui.sim) !== state.session) return;
     if (!result?.ok) {
       state.status = ({ contest: "The target contest has changed. Choose another contest.",
         region: "Your party can no longer organize in that region.", budget: "Enter a valid budget and reserve.",
@@ -599,7 +599,8 @@ function gpmBindCampaignPlan(profile, view, ui, refreshForecast = true) {
   const panel = profile.querySelector(".gpm-domestic");
   const data = view.party?.campaignPlan;
   if (!panel || !data) return;
-  const session = ui._mpSession;
+  const session = ui._mpSession ?? ui.sim;
+  if (!session) return;
   const countryKey = view.player?.key;
   let state = ui._gpmCampaignPlanUi;
   if (!state || state.session !== session || state.partyId !== data.partyId || state.countryKey !== countryKey) {
@@ -620,7 +621,7 @@ function gpmBindCampaignPlan(profile, view, ui, refreshForecast = true) {
   });
   if (!state.dirty && !state.saving && (state.planSavedAt == null || state.planSavedAt < view.day)) state.draft = data.plan;
   const requested = ui._gpmDomesticOpen;
-  if (requested?.session === session) {
+  if (requested && requested.session === session) {
     ui._gpmDomesticOpen = null;
     if (state.contests.some(contest => contest.id === requested.contestId)) state.contestId = requested.contestId;
     state.recapContestId = requested.recap ? requested.contestId : null;
