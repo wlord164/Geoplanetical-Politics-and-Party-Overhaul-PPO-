@@ -231,7 +231,7 @@ function gpmDomesticFirstSeatGuidance(sim, country, party, contest, election, or
     support: election.before.support, qualifyingShare: election.before.qualifyingShare };
   const groups = hWe(country);
   const movements = (country.domestic?.movements || []).filter(peacefulPartyMovement);
-  const manualReserve = policy.enabled ? null : { cashM: 0, activistsK: 0, influence: 0 };
+  const manualReserve = policy.enabled ? null : { cashM: 0, activistsK: 0 };
   const authority = policy.enabled ? policy : { ...policy, reserveCashM: 0, monthlyBudgetM: null };
   const reserve = manualReserve || gpmDomesticReserve(sim, country, party, policy);
   const candidates = gpmDomesticOrganizingChoices(sim, country, party, groups, movements, authority, reserve, district?.key, true);
@@ -272,7 +272,7 @@ function gpmDomesticFirstSeatGuidance(sim, country, party, contest, election, or
     const near = Math.min(contest.nextDay, quote.endDay + 14);
     const preview = !project.regionKey ? partyOrganizingForecast(sim, country, party, quote, near) : null;
     consider({ kind: quote.kind, targetId: quote.targetId, input: candidate.input, endDay: quote.endDay,
-      cost: { cashM: quote.cash, activistsK: quote.activistsK, influence: quote.influence },
+      cost: { cashM: quote.cash, activistsK: quote.activistsK },
       immediateGain: preview?.gain ?? 0, regionalGain: quote.regionalGain ?? 0 },
     after?.before, Math.max(0, (projected?.members || 0) - (organization?.members || 0)));
   }

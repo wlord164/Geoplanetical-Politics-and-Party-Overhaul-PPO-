@@ -101,7 +101,6 @@ function partyOrganizingQuote(sim, country, partyId, kind, targetId, groupList =
   const regularActivists = Fj(meeting ? .15 + 1.4 * totalShare : .2 + .9 * totalShare);
   const cash = Math.round(regularCash * (1 - discount) * 1e6) / 1e6;
   const activistsK = Fj(regularActivists * (1 - discount));
-  const influence = meeting ? 2 : 4;
   const previous = record?.lastAction;
   const lastBlocMeeting = record?.lastMeetingByBloc?.[targetId] ??
     (previous?.kind === "meeting" && previous.groups?.includes(targetId) ? previous.day : -90);
@@ -138,9 +137,8 @@ function partyOrganizingQuote(sim, country, partyId, kind, targetId, groupList =
   else if (effects.every(effect => effect.increase <= 0 && effect.contacts <= 0)) reason = "saturated";
   else if (organization.treasuryM < cash) reason = "budget";
   else if (organization.activistsK < activistsK) reason = "resources";
-  else if (organization.influence < influence) reason = "influence";
   return { ok: !reason, reason, kind, targetId, availableDay, startDay: day, endDay: day + durationDays, durationDays,
-    cash, activistsK, influence, effects, discount, participation,
+    cash, activistsK, effects, discount, participation,
     groupShare: totalShare, fullTurnout: terms.movementFullParticipation };
 }
 
@@ -153,7 +151,6 @@ function applyPartyOrganizing(sim, country, partyId, kind, targetId) {
   decayPartyOrganizing(party, day, gpmCampaignRulesFor(sim));
   party.organization.treasuryM = partyForeignFundingTreasury(party,
     Math.round((party.organization.treasuryM - quote.cash) * 1e6) / 1e6);
-  party.organization.influence = Fj(party.organization.influence - quote.influence);
   party.organization.activistsK = Fj(party.organization.activistsK - quote.activistsK);
   record.projects.push({ kind, targetId, startDay: day, endDay: quote.endDay, workedThrough: day,
     activistsK: quote.activistsK, domesticMembership: true,
@@ -169,7 +166,7 @@ function applyPartyOrganizing(sim, country, partyId, kind, targetId) {
   }
   record.lastAction = { kind, day, groups: quote.effects.map(effect => effect.id) };
   gpmDomesticReceipt(sim, country, party, kind, { cashM: -quote.cash, activistsK: -quote.activistsK,
-    influence: -quote.influence, details: targetId });
+    details: targetId });
   return { ok: true, changed: true };
 }
 
@@ -359,7 +356,7 @@ function partyOrganizingView(sim, country, partyId) {
   const context = { blocs: sim._voterBlocs?.(country), groups: new Map(groups.map(group => [group.id, group])) };
   const preview = (kind, targetId) => {
     const quote = partyOrganizingQuote(sim, country, partyId, kind, targetId, groups);
-    if (quote.effects && [null, "budget", "resources", "influence"].includes(quote.reason)) {
+    if (quote.effects && [null, "budget", "resources"].includes(quote.reason)) {
       const forecast = partyOrganizingForecast(sim, country, party, quote, quote.endDay + 14, context);
       if (forecast) quote.forecast = { day: forecast.day, gain: forecast.gain };
     }
@@ -391,13 +388,12 @@ function partyOrganizingDetail(quote, ui) {
     saturated: "Your party has reached its organizing limit here.",
     budget: "Your party needs more money.",
     resources: "You need more available activists.",
-    influence: "You need more influence.",
   };
   const contacts = quote.effects.some(effect => effect.contacts > 0)
     ? "<li>Builds Outreach contacts.</li>" : "";
   const cash = Ic(quote.cash * 1e6 * JH(), eK());
   const activists = Math.round(quote.activistsK * 1e3).toLocaleString(pl());
-  const costs = `${cash} · ${quote.influence} influence · ${activists} activists`;
+  const costs = `${cash} · ${activists} activists`;
   const discount = quote.discount ? ` · ${Math.round(quote.discount * 100)}% small-party discount` : "";
   const projection = quote.forecast
     ? `Estimated national support gain of ${(quote.forecast.gain * 100).toFixed(3)} percentage points by ${ui.gameDate(quote.forecast.day)}.` : "";

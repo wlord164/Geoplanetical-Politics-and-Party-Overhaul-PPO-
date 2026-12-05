@@ -4,7 +4,7 @@ A Geoplanetical mod that expands party politics, elections, uprisings, and histo
 
 ## Install or update
 
-Requires **Geoplanetical 1.2.1 on Windows Steam (build 27090167)**, [Node.js LTS](https://nodejs.org/en/download), and about 4 GB free on the Steam library drive.
+Requires **Geoplanetical 1.2.2 on Windows Steam (build 27160664)**, [Node.js LTS](https://nodejs.org/en/download), and about 4 GB free on the Steam library drive.
 
 1. Close Geoplanetical and extract the PPO ZIP into a new folder.
 2. Run `Install Party Mod.cmd` from the newly extracted folder, even if PPO is already installed.
@@ -15,7 +15,7 @@ To remove PPO, close the game and run `Restore Original Game.cmd` from that fold
 ## Where to start
 
 - **New Game → Create Party** to choose an ideology and start your own party.
-- **Politics → Assembly** for the seat chart. Hover over a seat for the party name or select it to open the party’s leaders and ideology.
+- **Politics → Legislative agenda** for the seat chart. Hover over a seat for the party name or select it to open the party’s leaders and ideology.
 - **My Party** for Congress, campaigns, staff plans, foreign funding, and uprisings.
 - **Defense → Historical Conflicts** to browse wars, check who controls territory, and review peace options.
 - **Defense → Frontline** or **At War** to organize armies and issue orders on the war map.

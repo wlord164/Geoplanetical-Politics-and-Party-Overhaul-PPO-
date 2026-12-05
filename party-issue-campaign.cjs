@@ -46,7 +46,6 @@ function gpmIssueCampaignQuote(sim, country, partyId, input, groups = hWe(countr
   const validAssignment = activists >= 40 && activists <= capacity;
   const cash = gpmDomesticMoney((.005 + assigned * (method === "petition" ? .055 : .07)) *
     (1 + .20 * Math.min(2, Math.sqrt(population / 1e6))));
-  const influence = 2;
   const affinity = group ? partyModAIBlocFit(party, group) : Math.exp(-.24 * q1(party.ideology, region.__lean) ** 2);
   const demandFit = partyMovementDemandFit(party, { demandId: issue }, group || { ideal: region.__lean });
   const credibility = Math.max(0, Math.min(1, organization.credibility ?? .5));
@@ -74,9 +73,8 @@ function gpmIssueCampaignQuote(sim, country, partyId, input, groups = hWe(countr
   else if (group ? increase < .000001 && contacts < .000001 : regionalGain < .000001) reason = "saturated";
   else if (organization.treasuryM < cash) reason = "budget";
   else if (organization.activistsK < assigned) reason = "resources";
-  else if (organization.influence < influence) reason = "influence";
   const quote = { ok: !reason, reason, kind: "issue-campaign", issue, method, scope, targetId, activistsK: assigned,
-    minActivists: 40, capacity, cash, influence, startDay: day, endDay, availableDay, durationDays: terms.days,
+    minActivists: 40, capacity, cash, startDay: day, endDay, availableDay, durationDays: terms.days,
     effects, expectedContacts, groupShare: group?.share || 0, regionId: region?.__provId, regionalGain,
     expectedMembers: gpmDomesticMemberEstimate(country, party, "issue-campaign", assigned, endDay) };
   return { ...quote, token: !reason ? gpmIssueCampaignToken(quote) : null };
@@ -106,11 +104,10 @@ function gpmIssueCampaignStart(sim, country, partyId, input, expected = null) {
   decayPartyOrganizing(party, day, gpmCampaignRulesFor(sim));
   party.organization.treasuryM = partyForeignFundingTreasury(party, gpmDomesticMoney(party.organization.treasuryM - quote.cash));
   party.organization.activistsK = Fj(party.organization.activistsK - quote.activistsK);
-  party.organization.influence = Fj(party.organization.influence - quote.influence);
   record.projects.push(gpmIssueCampaignProject(quote));
   record.lastIssueDay = day;
   gpmDomesticReceipt(sim, country, party, "issue-campaign", { cashM: -quote.cash, activistsK: -quote.activistsK,
-    influence: -quote.influence, details: { issue: quote.issue, method: quote.method, scope: quote.scope, targetId: quote.targetId } });
+    details: { issue: quote.issue, method: quote.method, scope: quote.scope, targetId: quote.targetId } });
   return { ok: true, changed: true, endDay: quote.endDay, startDay: day };
 }
 

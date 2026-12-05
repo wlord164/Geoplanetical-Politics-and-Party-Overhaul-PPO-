@@ -72,7 +72,6 @@ function gpmApplyCampaignFounding(sim, country, party, rules, draft) {
 function gpmCommitCampaignFounding(sim, country, party, rules, draft) {
   if (rules.startingCash != null) party.organization.treasuryM = rules.startingCash / 1e6;
   if (rules.startingActivists != null) party.organization.activistsK = rules.startingActivists / 1e3;
-  if (rules.startingInfluence != null) party.organization.influence = rules.startingInfluence;
 
   const regionKeys = [];
   const startingPresence = (rules.startingPresence || 0) / 100;

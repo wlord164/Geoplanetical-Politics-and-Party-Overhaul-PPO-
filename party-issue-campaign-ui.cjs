@@ -22,7 +22,6 @@ function gpmIssueCampaignReason(result, ui) {
     capacity: Number.isInteger(result.capacity) ? `Assign between 40 and ${result.capacity} activists.` : "Choose an activist assignment.",
     budget: "The party treasury cannot cover this drive.",
     resources: "Fewer activists are available than the number assigned.",
-    influence: "This drive requires 2 available influence.",
     saturated: "The party has already reached the organizing limit for this target.",
     stale: "The quote changed. Review a fresh quote before confirming.",
     stale_actor: "Player control changed. Open the party view again.",
@@ -88,7 +87,7 @@ function gpmPaintIssueCampaign(state, ui) {
     const gain = quote?.scope === "region" ? `About +${(quote.regionalGain * 100).toFixed(1)} local presence points at completion`
       : quote?.effects?.[0] ? `Up to +${(quote.effects[0].increase * 100).toFixed(1)} points of bloc voting weight and +${(quote.effects[0].contacts * 100).toFixed(1)} Outreach points` : "";
     form.querySelector("[data-gpm-issue-quote]").innerHTML = quote?.durationDays ? `
-      <small>${y(`${gpmDomesticMoney(quote.cash)} · ${quote.influence} influence · ${count(quote.activistsK * 1000)} of ${count(quote.capacity)} activist capacity`)}</small>
+      <small>${y(`${gpmDomesticMoney(quote.cash)} · ${count(quote.activistsK * 1000)} of ${count(quote.capacity)} activist capacity`)}</small>
       <small>${y(`${quote.durationDays} days · activists return when the drive ends · about ${count(quote.expectedContacts)} contacts and ${count(quote.expectedMembers)} new members on completion`)}</small>
       ${gain ? `<small>${y(gain)}</small>` : ""}` : "";
     form.querySelector("[data-gpm-issue-confirm]").disabled = state.busy || !quote?.ok;
