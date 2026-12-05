@@ -745,7 +745,11 @@ function patchRenderer(bytes) {
   js = require("./frontline-ui.cjs").patchFrontlineRenderer(js, replaceOnce);
   js = patchOpeningRegisterRenderer(js, replaceOnce);
   js = patchRegisterPeopleRenderer(js, replaceOnce, openingRegister);
-  return replaceOnce.finish(patchPartyDomesticRenderer(js, replaceOnce));
+  js = patchPartyDomesticRenderer(js, replaceOnce);
+  // Switching actor after closing Legislation can reset an already released stock lease.
+  js = replaceOnce.native(js, 'this._lawInertLease?.release?.(),this._lawInteractionLease?.dispose?.(),this._lawInteractionLease=null',
+    'this._lawInertLease?.active&&this._lawInertLease.release(),this._lawInteractionLease?.dispose?.(),this._lawInteractionLease=null');
+  return replaceOnce.finish(js);
 }
 
 function patchWorker(bytes) {
@@ -882,7 +886,7 @@ function QKt(e,t,A){`);
   const { patchHistoricalNameWorker } = require("./historical-identities.cjs");
   let historical = replaceOnce(patchHistoricalConflictsWorker(patchUprisingWorker(js, replaceOnce), replaceOnce),
     'this.sim=g,!r&&gpmUprising.captureStartingIdentities(g),r?retirePartyCongresses(g)',
-    'this.sim=g,gpmInitializeCampaignRules(g,t.playerControl?.partyModRules,r),gpmMigrateDomesticCampaign(g),r&&(gpmMigrateFactionDoctrines(g),gpmCongressMigrateCurrents(g)),!r&&gpmUprising.captureStartingIdentities(g),r?retirePartyCongresses(g)');
+    'this.sim=g,gpmInitializeCampaignRules(g,t.playerControl?.partyModRules,r),gpmMigrateDomesticCampaign(g),r&&(gpmMigrateFactionDoctrines(g),gpmCongressMigrateCurrents(g)),gpmInitializeCongressSizes(g),!r&&gpmUprising.captureStartingIdentities(g),r?retirePartyCongresses(g)');
   historical = replaceOnce(historical, '(A==="gpm.historicalMap"?',
     '(A==="gpm.partyFactionQuote"?gpmFactionQuote(a,a.player,Uj(a.player,Xo(a.player)),t.params||{},"player"):' +
     'A==="gpm.campaignRules"?{rules:gpmCampaignRulesFor(a),founding:a.gpmCampaignFounding??null}:' +

@@ -74,8 +74,13 @@ const previousStock = [{
   worker: "20a49734f11daa32d905dc9e07c7704d9d0aa73ab8dcc0902f6e81ce7e1be0bd",
 }];
 
-// No earlier PPO releases target this stock build.
-const previousPpo = [];
+// Published b8190665 on the same Windows build can upgrade in place.
+const previousPpo = [{
+  archive: "746a8302576b50a420a592320147c3bf2f57deb1493bbb66a1a46b51062b756e",
+  worker: "3c3597c3252f6c45e4595d753862de49205529b6a6e2136719cbbe8a2061f441",
+  renderer: "5de78fa228bc3d48d48864d916015b7f43f29c0ff62180f92c95f9df18a7974d",
+  executable: "096cf9621b04af6bd4482281b291aefa6637ae58176f08b89ec0b46dfa499ddc",
+}];
 const backups = { archive: "backupArchive", worker: "backupWorker", executable: "backupExecutable" };
 
 function steamGamePath() {
