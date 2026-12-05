@@ -7,7 +7,6 @@ const sections = [
   { title: "New party start", fields: [
     number("startingCash", "Party treasury (USD)", 0, 10000000, 1, "Blank uses the game's founding balance.", true),
     number("startingActivists", "Activists", 0, 50000, 1, "Blank uses the game's founding roster.", true),
-    number("startingInfluence", "Influence", 0, 100, 1, "Blank uses the game's founding influence.", true),
     number("startingSupport", "National support (%)", 0.5, 20, 0.5, "The country's party roster may reduce this starting target."),
     number("startingPresence", "Regional presence (%)", 0, 100, 1, "Applied in each selected region."),
   ] },
@@ -46,7 +45,7 @@ const sections = [
 ];
 
 const standard = {
-  startingCash: null, startingActivists: null, startingInfluence: null,
+  startingCash: null, startingActivists: null,
   startingSupport: 2.5, startingSeats: 0, startingPresence: 0,
   rallyGraceDays: 21, rallyHalfLife: 60, organizingHalfLife: 180, presenceHalfLife: 0,
   rallyCost: 12000, investmentCost: 30000, headquartersCost: 55000,
@@ -59,7 +58,7 @@ const standard = {
 const presets = {
   standard: { label: "Standard", description: "PPO’s usual pace, shared AI rules, and a modest boost for small parties.", values: standard },
   easy: { label: "Easy", description: "A stronger start for your new party, cheaper organizing for everyone, and simpler AI planning.",
-    values: { ...standard, startingCash: 125000, startingActivists: 400, startingInfluence: 35, startingSupport: 5,
+    values: { ...standard, startingCash: 125000, startingActivists: 400, startingSupport: 5,
       rallyCost: 9000, investmentCost: 23000, headquartersCost: 42000, rallyHalfLife: 90,
       organizingHalfLife: 240, smallPartyBonus: 22, fundingExposure: 70, aiPlanning: "basic" } },
   competitive: { label: "Competitive", description: "Sharper AI planning, shorter-lived boosts, and greater upkeep for local organizations.",
@@ -87,6 +86,10 @@ function gpmNormalizeCampaignRules(input, legacy = false) {
         type === "select" && options.some(([key]) => key === value)) {
       rules[id] = value;
     }
+  }
+  const legacyInfluence = input?.startingInfluence;
+  if (input?.version === 1 && (legacyInfluence === null || Number.isFinite(legacyInfluence))) {
+    rules.startingInfluence = legacyInfluence === null ? null : Math.min(100, Math.max(0, Math.round(legacyInfluence)));
   }
   rules.startingRegions = Object.freeze(Array.isArray(input?.startingRegions)
     ? [...new Set(input.startingRegions.filter(key => typeof key === "string" && /^[\w+?.-]{1,32}$/.test(key)))].slice(0, 12)

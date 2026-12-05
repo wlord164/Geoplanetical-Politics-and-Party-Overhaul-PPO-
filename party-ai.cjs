@@ -13,7 +13,7 @@ function partyModAICampaignReserve(sim, country, party, contest) {
   const { treasuryM, activistsK } = party.organization;
   const cash = Math.min(treasuryM, Math.max(.05, I0a(country, party) * .45));
   const assigned = Math.min(activistsK, Math.max(.05, w0a(country, party) * .45));
-  if (cash < .05 && assigned < .05 || party.organization.influence < HVe) return null;
+  if (cash < .05 && assigned < .05) return null;
   const active = uw(country, party, sim.day, contest.id);
   const points = MZr(sim, country, party, active, cash, assigned);
   const forecast = partyCampaignForecast(sim, country, party.id, contest.id, points, { day: contest.nextDay });
@@ -21,19 +21,18 @@ function partyModAICampaignReserve(sim, country, party, contest) {
   const missing = Math.min(forecast.scoreCap - forecast.score, forecast.weightHeadroom);
   const operations = Math.max(1, Math.min(3, Math.ceil(missing / points), Math.ceil((contest.nextDay - sim.day) / 7)));
   return { cash: Math.min(treasuryM, cash * operations), activistsK: Math.min(activistsK, assigned * operations),
-    influence: HVe * operations, gain: forecast.delta };
+    gain: forecast.delta };
 }
 
 function partyModAICanCommit(party, quote, electionIn, reserve = null) {
   if (!quote?.ok) return false;
-  const { treasuryM, activistsK, influence } = party.organization;
+  const { treasuryM, activistsK } = party.organization;
   const openingParty = (party.support || 0) < .05;
   const returnsBeforeCampaign = quote.endDay - quote.startDay + Math.max(0, 60 - electionIn) <= 45;
   const keepActivists = reserve && !returnsBeforeCampaign ? reserve.activistsK : 0;
   const keepCash = reserve ? reserve.cash : openingParty ? .005 : .02;
   return quote.cash <= Math.min(treasuryM * (openingParty ? .7 : .5), treasuryM - keepCash) &&
-    quote.activistsK <= Math.min(activistsK * (openingParty ? .85 : .55), activistsK - keepActivists) &&
-    (!quote.influence || influence >= quote.influence + (reserve?.influence ?? 3));
+    quote.activistsK <= Math.min(activistsK * (openingParty ? .85 : .55), activistsK - keepActivists);
 }
 
 function gpmDomesticOrganizingChoices(sim, country, party, groups, movements, policy, reserve, districtKey = null, manual = false) {
@@ -46,7 +45,7 @@ function gpmDomesticOrganizingChoices(sim, country, party, groups, movements, po
       sum + (effect.increase + (effect.contacts || 0) * .4) * (blocs.get(effect.id) || 0), 0);
     if (gain <= 0) return;
     const reason = quote.reason || gpmDomesticCommitReason(sim, country, party,
-      { cashM: quote.cash, activistsK: quote.activistsK, influence: quote.influence }, policy, reserve, quote.endDay);
+      { cashM: quote.cash, activistsK: quote.activistsK }, policy, reserve, quote.endDay);
     if (reason && !manual && !XKr(sim, country, party.id)) return;
     candidates.push({ kind: quote.kind, targetId: quote.targetId, quote, gain, input, reason });
   }
@@ -133,19 +132,23 @@ function gpmDomesticRenewOrganization(sim, country, party, policy, reserve, elec
 }
 
 function gpmDomesticOutreach(sim, country, party, groups, policy, reserve, electionIn) {
-  if (party.outreach?.project || electionIn <= 80) return;
+  const day = sim.day || 0;
+  const outreach = party.outreach;
+  if (outreach?.project || electionIn <= 80 || day < (outreach?.lastStartedDay ?? -28) + 28) return;
   const options = groups.map(group => ({
-    id: group.id,
-    score: group.share * partyModAIBlocFit(party, group) * (1 - (party.outreach?.networks?.[group.id] || 0)),
-  })).sort((left, right) => right.score - left.score || left.id.localeCompare(right.id));
-  for (const option of options) {
-    const quote = mbt(sim, country, party.id, option.id);
-    if (quote.ok && gpmDomesticCanCommit(sim, country, party, {
-      cashM: quote.cost.budgetM, activistsK: quote.cost.activistsK, influence: quote.cost.influence,
-    }, policy, { reserve, endDay: quote.effect.endDay })) {
-      gbt(sim, country, party.id, option.id);
-      return;
-    }
+    group,
+    score: group.share * partyModAIBlocFit(party, group) * (1 - (outreach?.networks?.[group.id] || 0)),
+  })).sort((left, right) => right.score - left.score || left.group.id.localeCompare(right.group.id));
+  for (const { group } of options) {
+    if (outreach?.offices?.[group.id] || (outreach?.networks?.[group.id] || 0) >= .95 ||
+        gpmIssueCampaignOverlap(party, [group.id])) continue;
+    const audience = Math.max(0, country.pop || 0) * 1e3 * group.share;
+    const cashM = Math.round(Math.min(20, Math.max(.01, audience * 2e-5)) * 1e3) / 1e3;
+    const activistsK = Math.round(Math.min(50, Math.max(.05, audience * 5e-4)) * 1e3) / 1e3;
+    const endDay = day + 90;
+    if (!gpmDomesticCanCommit(sim, country, party, { cashM, activistsK }, policy, { reserve, endDay })) continue;
+    gpmStartTemporaryOutreach(sim, country, party, group.id, cashM, activistsK, endDay);
+    return;
   }
 }
 
@@ -169,7 +172,7 @@ function gpmDomesticContestActionQuote(sim, country, party, entry, policy, manua
     firstSeat ? Math.max(.225, bareActivists, grassrootsEffort) : bareActivists) * 1000) / 1000);
   const params = { contestId: entry.contestId, budgetM: cashM, activistsK };
   const quote = k5e(sim, country, party.id, active, params);
-  const cost = { cashM: quote.cost.treasuryM, activistsK: quote.cost.activistsK, influence: quote.cost.influence };
+  const cost = { cashM: quote.cost.treasuryM, activistsK: quote.cost.activistsK };
   const reason = !quote.ok ? quote.reason : gpmDomesticCommitReason(sim, country, party, cost, policy, reserve);
   if (reason) return { reason, availableDay: quote.availableDay };
   const offset = PZr(sim, country, party, active) + ((organization.credibility ?? .5) - .5) * 12;

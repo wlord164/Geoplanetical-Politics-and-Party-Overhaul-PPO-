@@ -40,11 +40,11 @@ const { patchDomesticWorker } = require("./party-domestic-worker.cjs");
 const { patchAgreementWorker } = require("./party-agreements.cjs");
 const { patchPartyDomesticRenderer } = require("./party-domestic-ui.cjs");
 
-const { createNativePatcher } = require("./native-hooks-121.cjs");
+const { createNativePatcher } = require("./native-hooks.cjs");
 
-const version = "1.2.1";
-const rendererHash = "a93014f4e6655b431b35203c79f2358278e25f517b18b2805dd889bbaab57413";
-const workerHash = "f9fbcf5adfa76e939b804ab9c42073e8d6f19d5fa8c2cb17facc201ebc289990";
+const version = "1.2.2";
+const rendererHash = "46b8908613ff8befa40e7c76a35196ce8b2769df92f2cfbee40b557d3518252a";
+const workerHash = "d9025bbe8d48a6600d1fd2c1bcb6e90f6e2fdf9055282cb46d947089d49391da";
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const axes = [
   { id: "econ", title: "Economy", low: "Statist", high: "Market" },
@@ -736,8 +736,6 @@ function patchRenderer(bytes) {
     'r("[data-mp-log]",this._mpLogHtml(n.campaign)),r("[data-gpm-spending-preview]",gpmCampaignSpendingText(u,this));let d=');
   js = replaceOnce(js, 'p.contestId&&a.party?.campaignPreviews?.[p.contestId]||a.party?.actionPreviews?.campaign',
     'p.contestId?a.party?.campaignPreviews?.[p.contestId]:a.party?.actionPreviews?.campaign');
-  js = replaceOnce(js, '||e.party?.actionPreviews?.[t]||{ok:!1,reason:"resources",cost:{},effect:{}}',
-    '||(t==="campaign"&&a?.contestId?e.party?.campaignPreviews?.[a.contestId]:e.party?.actionPreviews?.[t])||{ok:!1,reason:"resources",cost:{},effect:{}}');
   js = patchHistoricalConflictsRenderer(patchUprisingRenderer(js, replaceOnce), replaceOnce);
   js = patchHistoricalConflictMapRenderer(js, replaceOnce);
   const { patchHistoricalIdentityRenderer } = require("./historical-identities.cjs");
@@ -813,7 +811,6 @@ function patchWorker(bytes) {
     "l.organization.treasuryM=partyForeignFundingTreasury(l,B/md),c.organization.treasuryM=p/md");
   js = replaceOnce(js, "o.treasuryM=c/md,", "o.treasuryM=partyForeignFundingTreasury(J0(e,t.parent),c/md),");
   js = replaceOnce(js, "b*=Qbt(h,E.id)", "b*=Qbt(h,E.id)*partyOrganizingWeight(h,E.id)");
-  js = replaceOnce(js, "function Opa(e,t,A){return CWe(e.parties,[{share:1,", "function Opa(e,t,A){return CWe(e.parties,[{id:t.id,share:1,");
   // Build the controlled party's private summaries before publishing the public roster.
   js = replaceOnce(js, "function hLo({querySim:e,country:t,partyId:A}){",
     "function hLo({querySim:e,country:t,partyId:A},gpmElectorate,gpmFunding,gpmPlan,gpmFactionData){");

@@ -6,25 +6,31 @@ const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const { version, patchRenderer, patchWorker, sha256 } = require("./patch.cjs");
 const { withInstallerTransaction } = require("./installer-transaction.cjs");
-// Windows Steam depot 940231, manifest 8382623901138557419.
+// Windows Steam depot 940231, manifest 1283696448527726371.
 const currentStock = {
   version,
-  build: 27090167,
+  build: 27160664,
+  archive: "aed271a2cf3c1cd585aa9fc597c8e7f1dc721a46feb0b17825ad59742fd74fb4",
+  payload: "1dc25034dfc2604c4c9ab9d66e3aed37a43d8d8b04448e0eae129003395bd4b5",
+  executable: "d4e469d7760a67d567ddcd44871ada8c16bac317ccce0ed8807089a12ef47b0d",
+  worker: "d9025bbe8d48a6600d1fd2c1bcb6e90f6e2fdf9055282cb46d947089d49391da",
+  renderer: "46b8908613ff8befa40e7c76a35196ce8b2769df92f2cfbee40b557d3518252a",
+};
+
+const stockDataHashes = {
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "df3d93e3d0440e28ebc4b7a97e534c2496d052caa069a476f62e56c0ed0db720",
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "83e439d09e8971dea836dde483a2e45b7e7505eba78733338243368707326d45",
+  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "5d22adf961f3bc5952e1be90f5f647e37a3dc957447234f84cb6b604e6f4dfcd",
+  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "91aede2a29e70da876201087bef37af72b4c205b3bf83576ec911e0d72d4b3f2",
+};
+
+const previousStock = [{
+  version: "1.2.1",
   archive: "ea08383c585f646b0416edfce7738b06ba4ae060a33a82a7415d79ba582935cd",
   payload: "a557a10ed99139cfc035b67397ba4cf6fa6be417d3fcf856c32662c9aa6f6e66",
   executable: "26903bd6b3ba427bfb674bd0f2ece748017bbec699e7398487c355d212994c61",
   worker: "f9fbcf5adfa76e939b804ab9c42073e8d6f19d5fa8c2cb17facc201ebc289990",
-  renderer: "a93014f4e6655b431b35203c79f2358278e25f517b18b2805dd889bbaab57413",
-};
-
-const stockDataHashes = {
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "404afb3654830d9b2428c1c87004a48053dbe2feb6e1604bff6587d13e1c6df9",
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "ac9698d6afb2c9f1d460a58cbf50148462e406a1dcebac99b901756f73d871e8",
-  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "ebac85aca0d5ee052ff5861043ceb2863566ad56906a52c4cb0feb3287bc3174",
-  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "b856fce6aaf33a0599dc97bee0726c59386795dd1eceb4d1ce46d4e745df585c",
-};
-
-const previousStock = [{
+}, {
   version: "1.2.0",
   archive: "644f6ca44abe78d63118b46b8b6f265eaf62346d5145e4997858ebfcf6334839",
   payload: "bb2c7666c6f6fc5c219e43fab55edc7697f66f2f831109f77b96034371d09b0a",

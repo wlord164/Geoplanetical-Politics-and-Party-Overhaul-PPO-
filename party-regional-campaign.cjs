@@ -641,7 +641,7 @@ function advancePartyRegionalAI(sim, country, electionIn, contest = null, planne
         if (!quote.ok || quote.endDay >= sim.day + electionIn) continue;
         if (!policy && !partyModAICanCommit(party, quote, electionIn, reserve)) continue;
         if (policy && !gpmDomesticCanCommit(sim, country, party, {
-          cashM: quote.cash, activistsK: quote.activistsK, influence: 0,
+          cashM: quote.cash, activistsK: quote.activistsK,
         }, policy, { reserve, endDay: quote.endDay })) continue;
         const weight = kind === "investment"
           ? (quote.chance * quote.presenceGain.strong + (1 - quote.chance) * quote.presenceGain.partial) * gpmRegionalRules.presenceWeight

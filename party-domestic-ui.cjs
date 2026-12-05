@@ -95,11 +95,9 @@ function gpmDomesticAccount(state, ui) {
   const counter = new Intl.NumberFormat(pl(), { maximumFractionDigits: 0 });
   return `<div class="gpm-domestic-grid">${details([
     ["Treasury", gpmDomesticMoney(data.cashM)], ["Activists available", Number.isFinite(data.activistsK) ? En(data.activistsK) : "—"],
-    ["Influence", Number.isFinite(data.influence) ? counter.format(data.influence) : "—"],
     ["Spent this month", gpmDomesticMoney(data.monthlySpendM)],
   ], "Party resources")}${details([
     ["Treasury", gpmDomesticMoney(reserve.cashM ?? 0)], ["Activists", En(reserve.activistsK ?? 0)],
-    ["Influence", counter.format(reserve.influence ?? 0)],
   ], "Staff reserve")}${membership ? details([
     ["Members", Number.isFinite(membership.members) ? counter.format(membership.members) : "—"],
     ["Dues", gpmDomesticMoney(membership.duesM)],
@@ -171,8 +169,6 @@ function gpmDomesticDecisionReason(wait, ui) {
     "monthly-limit": "The next suitable action would exceed the monthly spending limit.",
     "activist-reserve": "Activists need to stay available for the election campaign.",
     resources: "The next suitable action needs more available activists.",
-    "influence-reserve": "Influence is reserved for the election campaign.",
-    influence: "The next suitable action needs more influence.",
     active: "A suitable project is already underway.",
     overlap: "A project already covers that target.",
     return: "Other available actions are projected to add too little support to justify their cost.",
@@ -206,7 +202,7 @@ function gpmDomesticFirstSeatHtml(guidance, state, ui) {
       : `${gpmRegionalPercent(route.support)} projected national vote share`;
   const routeText = `${route.mode === "regional" ? "Constituency route" : "National seat route"} · ${route.seats} projected ${route.seats === 1 ? "seat" : "seats"} · ${qualifier}`;
   const actionHtml = !action ? `<small>${y(gpmDomesticDecisionReason(wait, ui))}</small>` : (() => {
-    const cost = [gpmDomesticMoney(action.cost.cashM), `${En(action.cost.activistsK)} activists`, `${action.cost.influence} influence`].join(" · ");
+    const cost = [gpmDomesticMoney(action.cost.cashM), `${En(action.cost.activistsK)} activists`].join(" · ");
     const short = action.regionalGain > 0 ? `+${points(action.regionalGain)} local presence at completion` :
       `+${points(Math.max(0, action.immediateGain))} projected vote share ${action.kind === "campaign" ? "from this operation" : "after the project"}`;
     const election = [action.voteGain > 0 && `+${points(action.voteGain)} vote share`,
