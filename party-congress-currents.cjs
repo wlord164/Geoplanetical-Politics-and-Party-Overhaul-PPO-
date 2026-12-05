@@ -15,7 +15,8 @@ function gpmCongressLegacyCurrents(sim, party, identity) {
   const day = sim.day || 0;
   const activeProgramme = partyCongressActiveProgramme(party, day);
   const programmeRows = party.gpmCongressSizeState?.lastProgrammeVote?.factions || [];
-  const size = party.gpmCongressSizeState?.size ?? gpmCongressDefaultSize;
+  // These are seats from the previous congress, before any standing size is seeded.
+  const size = partyCongressResolvedSize(party);
   return Object.values(politics?.factions || {}).flatMap(faction => {
     if (!(faction.seats > 0) || faction.doctrineId && faction.doctrineId === identity.congressDoctrine?.platform) return [];
     const ideology = partyCongressIdeology(faction.ideology) || partyCongressIdeology(party.ideology);
@@ -76,13 +77,40 @@ function gpmCongressTransferAffiliations(source, target, moved, originalMembers)
   }
 }
 
-function gpmCongressCurrentProfiles(sim, party, identity, platform, figures, activeMembers) {
-  const platformId = identity.congressDoctrine?.platform;
+function gpmCongressStandingProfiles(sim, country, party, identity, platform, electorate) {
+  if (!partyCongressEligible(party) || isCustomParty(party)) return [];
+  const ideals = new Map(hWe(country).map(group => [group.id, group.ideal]));
+  const evidence = (partySupportBaseView(sim, country, party.id, electorate ?? partyCongressPlanningData(sim, country).electorate)?.blocs || []).flatMap(bloc => {
+    const ideal = partyCongressIdeology(ideals.get(bloc.id));
+    if (!ideal || !(bloc.shareOfSupport > 0)) return [];
+    const ideology = Object.fromEntries(gpmAxes.map(({ id }) => [id, platform[id] * .38 + ideal[id] * .62]));
+    return [{ ideology, weight: bloc.shareOfSupport }];
+  });
+  const context = identity.congressDoctrine ?? identity.currentCompatibility;
+  const wings = gpmCongressCurrentDoctrines(identity).filter(doctrine =>
+    doctrine.id !== context?.platform && !doctrine.explicitOrganization);
+  if (!context) {
+    const platformLabel = estimatePartyIdeology(platform);
+    const remaining = evidence.filter(profile => estimatePartyIdeology(profile.ideology) !== platformLabel);
+    return remaining.map(profile => ({ ...profile, origin: "supporter-estimate" }));
+  }
+  if (!wings.length) return [];
+  const distance = (left, right) => gpmAxes.reduce((sum, { id }) => sum + (left[id] - right[id]) ** 2, 0);
+  const ranked = wings.map(wing => {
+    const affinity = evidence.reduce((sum, profile) => sum + profile.weight / (.3 + distance(profile.ideology, wing.axes)), 0);
+    const baseline = .16 / (.3 + distance(platform, wing.axes));
+    return { origin: "supporter-estimate", doctrineId: wing.id, ideology: wing.axes, weight: affinity + baseline };
+  });
+  return ranked.sort((left, right) => right.weight - left.weight || left.doctrineId.localeCompare(right.doctrineId)).slice(0, 3);
+}
+
+function gpmCongressCurrentProfiles(sim, country, party, identity, platform, figures, activeMembers, electorate) {
+  const platformId = identity.congressDoctrine?.platform ?? identity.currentCompatibility?.platform;
   const profiles = [{ origin: "platform", sourceId: party.id, doctrineId: platformId, ideology: platform, weight: 0 }];
   const affiliations = gpmCongressActiveAffiliations(party, identity, activeMembers);
   const representedMembers = affiliations.reduce((sum, [, members]) => sum + members, 0);
   // The founding slate gives a new party a represented platform even before it enrolls members.
-  const unaligned = Math.max(100, activeMembers - representedMembers);
+  const unaligned = Math.max(100, activeMembers) - representedMembers;
   const day = sim.day || 0;
   const legacy = party.gpmCongressCurrents?.legacy || gpmCongressLegacyCurrents(sim, party, identity);
   const validLegacy = legacy.filter(slate => slate.untilDay > day);
@@ -93,7 +121,14 @@ function gpmCongressCurrentProfiles(sim, party, identity, platform, figures, act
     legacyShare += weight;
     profiles.push({ origin: "legacy", legacyLabel: slate.label, doctrineId: slate.doctrineId, ideology: slate.ideology, weight });
   }
-  profiles[0].weight = Math.max(0.001, unaligned - legacyShare);
+  const remainder = Math.max(0, unaligned - legacyShare);
+  const estimates = remainder > 0 ? gpmCongressStandingProfiles(sim, country, party, identity, platform, electorate) : [];
+  const estimatedWeight = estimates.reduce((total, profile) => total + profile.weight, 0);
+  const estimatedShare = estimatedWeight > 0 ? remainder * .36 : 0;
+  profiles[0].weight = Math.max(0.001, remainder - estimatedShare);
+  for (const profile of estimates) {
+    profiles.push({ ...profile, weight: estimatedShare * profile.weight / estimatedWeight });
+  }
   for (const [id, members] of affiliations) {
     profiles.push({ origin: "membership", doctrineId: id, ideology: gpmCongressDoctrine(id).axes, weight: members });
   }
@@ -202,5 +237,5 @@ function registerPartyCongressCurrents() {
 
 module.exports = { workerFunctions: [gpmCongressCurrentState, gpmCongressCurrentDoctrines, gpmCongressLegacyCurrents,
   gpmCongressMigrateCurrents, gpmCongressActiveAffiliations, gpmCongressRetainMembers, gpmCongressTransferAffiliations,
-  gpmCongressCurrentProfiles, gpmCongressCurrentQuote, gpmCongressCurrentOptions, gpmCongressOrganizeCurrent,
+  gpmCongressStandingProfiles, gpmCongressCurrentProfiles, gpmCongressCurrentQuote, gpmCongressCurrentOptions, gpmCongressOrganizeCurrent,
   gpmCongressOrganizeCurrentAI, registerPartyCongressCurrents] };

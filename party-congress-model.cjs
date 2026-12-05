@@ -5,6 +5,48 @@ function partyCongressIdeology(ideal) {
   return Object.fromEntries(gpmAxes.map(({ id }) => [id, ideal[id]]));
 }
 
+function partyCongressStanding(country, party) {
+  if (!partyCongressEligible(party) || isCustomParty(party)) return null;
+  const seats = (country.pol?.chambers || []).reduce((largest, chamber) =>
+    Math.max(largest, chamber.composition?.[party.id] || 0), 0);
+  const support = Math.max(0, Math.min(1, party.support || 0));
+  const reach = Math.max(0, country.pop || 0) * support;
+  if (seats >= 150 || (support >= .17 && reach >= 8)) {
+    return { label: "Mass party", min: 750, max: gpmCongressSizeMax, size: 850 };
+  }
+  if (seats >= 50 || reach >= 1 || support >= .22) {
+    return { label: "Nationwide party", min: 400, max: 600, size: 500 };
+  }
+  if (seats >= 5 || reach >= .15 || support >= .045) {
+    return { label: "Multi-region party", min: 150, max: 300, size: 250 };
+  }
+  return null;
+}
+
+function partyCongressResolvedSize(party) {
+  const size = party.gpmCongressSizeState?.size;
+  return partyCongressSizeIsValid(size) ? size : gpmCongressDefaultSize;
+}
+
+function gpmInitializeCongressSizes(sim) {
+  for (const country of sim.countries.values()) {
+    for (const party of country.pol?.parties || []) {
+      if (!partyCongressEligible(party) || isCustomParty(party)) continue;
+      const saved = party.gpmCongressSizeState;
+      const valid = partyCongressSizeIsValid(saved?.size);
+      // Signed terms and votes already refer to the delegates of the previous congress.
+      const signedTerms = party.gpmFactionPolitics?.offers?.some(offer => offer.status === "accepted" && offer.deadlineDay > sim.day);
+      if (saved?.standingSizeInitialized || saved?.lastVote || saved?.pendingResize || saved?.nextSizeVoteDay > 0 ||
+          signedTerms || (valid && saved.size !== gpmCongressDefaultSize)) {
+        if (!valid) party.gpmCongressSizeState = { ...saved, size: gpmCongressDefaultSize };
+        continue;
+      }
+      const size = partyCongressStanding(country, party)?.size ?? gpmCongressDefaultSize;
+      party.gpmCongressSizeState = { ...saved, size, standingSizeInitialized: true };
+    }
+  }
+}
+
 function partyCongressOrganizationSize(sim, country, party) {
   const members = gpmDomesticMembership(party).members;
   const record = party.gpmRegional;
@@ -18,7 +60,9 @@ function partyCongressOrganizationSize(sim, country, party) {
     if (partyRegionalPresence(record?.regions?.[key], sim.day, rules) >= .10 ||
         partyRegionalHeadquartersWeight(record, key) > 0) regions++;
   }
-  return partyCongressSizeRecommendation(members, regions, totalRegions);
+  const organized = partyCongressSizeRecommendation(members, regions, totalRegions);
+  const standing = partyCongressStanding(country, party);
+  return standing?.size > organized.size ? { ...organized, ...standing } : organized;
 }
 
 function partyCongressView(sim, country, partyId, electorate, people = sim.people?.values?.() || [], factionData = null, legacyProjection = false) {
@@ -26,7 +70,7 @@ function partyCongressView(sim, country, partyId, electorate, people = sim.peopl
   if (!party) return null;
 
   const saved = party.gpmCongressSizeState;
-  const size = partyCongressSizeIsValid(saved?.size) ? saved.size : gpmCongressDefaultSize;
+  const size = partyCongressResolvedSize(party);
   const day = sim.day || 0;
   const pendingResize = saved?.pendingResize ?? null;
   const overview = {
@@ -64,7 +108,7 @@ function partyCongressView(sim, country, partyId, electorate, people = sim.peopl
   if (!platform) return { ...overview, profiles: [], figures };
 
   const profiles = legacyProjection ? partyCongressLegacyProfiles(sim, country, party, electorate, overview.identity, platform, figures)
-    : gpmCongressCurrentProfiles(sim, party, overview.identity, platform, figures, overview.sizeRecommendation.members);
+    : gpmCongressCurrentProfiles(sim, country, party, overview.identity, platform, figures, overview.sizeRecommendation.members, electorate);
   const congress = { ...overview, profiles, figures };
   if (factionData && !legacyProjection) {
     congress.currents = gpmCongressCurrentOptions(sim, country, party, overview.identity, overview.sizeRecommendation);
@@ -211,6 +255,7 @@ function advancePartyCongressAI(sim, country, party, policy) {
 }
 
 module.exports = { workerFunctions: [
-  "const gpmCongressPlanningCache = new WeakMap();", partyCongressIdeology, partyCongressOrganizationSize, partyCongressView, partyCongressLegacyProfiles, retirePartyCongress,
+  "const gpmCongressPlanningCache = new WeakMap();", partyCongressIdeology, partyCongressStanding, partyCongressResolvedSize, gpmInitializeCongressSizes,
+  partyCongressOrganizationSize, partyCongressView, partyCongressLegacyProfiles, retirePartyCongress,
   partyCongressPlanningData, advancePartyCongressAI,
 ] };

@@ -229,7 +229,7 @@ function gpmFactionUpdateLeaders(sim, country, party, people, partyLeaderId = gp
   const state = party.gpmFactionPolitics;
   const factions = Object.values(state?.factions || {}).filter(faction => faction.seats > 0);
   const used = new Set(partyLeaderId ? [partyLeaderId] : []);
-  const minimum = partyCongressRecognitionSeats(party.gpmCongressSizeState?.size ?? gpmCongressDefaultSize);
+  const minimum = partyCongressRecognitionSeats(partyCongressResolvedSize(party));
   for (const faction of factions) {
     const outgoingId = faction.leadership?.personId;
     const others = new Set(factions.filter(other => other !== faction).map(other => other.leadership?.personId).filter(Boolean));
@@ -398,7 +398,7 @@ function gpmFactionClose(sim, country, party, state, offer, status, reason) {
 
 function gpmFactionExpire(sim, country, party) {
   const state = party.gpmFactionPolitics;
-  const threshold = partyCongressRecognitionSeats(party.gpmCongressSizeState?.size ?? gpmCongressDefaultSize);
+  const threshold = partyCongressRecognitionSeats(partyCongressResolvedSize(party));
   for (const offer of state?.offers || []) {
     if (!gpmFactionOpen(offer)) continue;
     const faction = state.factions[offer.factionId];
@@ -525,7 +525,7 @@ function gpmFactionDaily(sim, country, party, reviewResize = false) {
     }
   }
   if (gpmOpeningNonparty(party) || state?.nextReviewDay == null) return;
-  const minimum = partyCongressRecognitionSeats(party.gpmCongressSizeState?.size ?? gpmCongressDefaultSize);
+  const minimum = partyCongressRecognitionSeats(partyCongressResolvedSize(party));
   const due = Object.values(state.factions).some(faction => {
     if (!faction.seats) return false;
     const leadership = faction.leadership;

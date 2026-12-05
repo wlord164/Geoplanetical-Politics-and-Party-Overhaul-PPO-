@@ -66,7 +66,8 @@ function renderPartyCongressChart(factions, total, membershipBacked) {
     const id = "gpm-ideology-" + index;
     const { key, label, seats, color } = ideology;
     const outline = gpmCongressColorOutlines[color];
-    const keyline = outline ? ` style="stroke:${outline};stroke-width:${outlineWidth.toFixed(2)}px" vector-effect="non-scaling-stroke"` : "";
+    const ink = ` style="--hc-ink:${color}${outline ? `;stroke:${outline};stroke-width:${outlineWidth.toFixed(2)}px` : ""}"`;
+    const keyline = outline ? ' vector-effect="non-scaling-stroke"' : "";
     const ideologyKey = y(key);
     for (const group of ideology.factions) {
       const factionKey = y(group.label);
@@ -74,7 +75,7 @@ function renderPartyCongressChart(factions, total, membershipBacked) {
         const point = places[pointIndex++];
         marks.push(`<circle class="seat" data-pty="${id}" data-gpm-congress-seat-faction="${factionKey}"
           data-gpm-congress-seat-ideology="${ideologyKey}" data-delegates="1"
-          cx="${point.x.toFixed(2)}" cy="${point.y.toFixed(2)}" r="${dotRadius.toFixed(2)}" fill="${color}"${keyline}/>`);
+          cx="${point.x.toFixed(2)}" cy="${point.y.toFixed(2)}" r="${dotRadius.toFixed(2)}" fill="${color}"${ink}${keyline}/>`);
       }
     }
     const count = seats + (seats === 1 ? " delegate" : " delegates");
@@ -100,6 +101,8 @@ function renderPartyCongressChart(factions, total, membershipBacked) {
   <div class="hemicycle">
     ${chart}
     <div class="hc-legend">${legend.join("")}</div>
+    ${membershipBacked && factions.some(group => group.sources?.supporters > 0) ?
+      '<small data-gpm-standing-current-note>Standing currents are modeled from the party platform and available voter data.</small>' : ""}
   </div>
   <details class="gpm-congress-evidence" data-gpm-congress-faction-evidence>
     <summary>Faction positions and evidence</summary>
