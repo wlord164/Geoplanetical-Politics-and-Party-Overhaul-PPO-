@@ -1,0 +1,12 @@
+{
+  "id": "ppo-scenario-rules",
+  "version": "1.0.0",
+  "contentApi": 3,
+  "tier": "code",
+  "name": "PPO Scenario Rules",
+  "description": "Opt-in organization invitations, sanctions, territorial scenario tools, and scoped organization-accession rules. Campaign achievements are disabled while this module runs.",
+  "script": "main.js",
+  "data": {
+    "rules": "rules.json"
+  }
+}

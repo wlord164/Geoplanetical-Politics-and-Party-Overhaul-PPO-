@@ -1,0 +1,9 @@
+{
+  "id": "ppo-world-politics",
+  "version": "1.0.0",
+  "contentApi": 3,
+  "tier": "code",
+  "name": "PPO World Politics",
+  "description": "World politics, diplomatic relations and recent events for the Politics and Party Overhaul.",
+  "script": "main.js"
+}

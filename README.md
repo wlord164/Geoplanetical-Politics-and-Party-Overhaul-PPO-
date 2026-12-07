@@ -4,7 +4,7 @@ A Geoplanetical mod that expands party politics, elections, uprisings, and histo
 
 ## Install or update
 
-Requires **Geoplanetical 1.2.2 on Windows Steam (build 27160664)**, [Node.js LTS](https://nodejs.org/en/download), and about 4 GB free on the Steam library drive.
+Requires **Geoplanetical 1.2.3 on Windows Steam (depot manifest 2415026636716437135)**, [Node.js LTS](https://nodejs.org/en/download), and about 4 GB free on the Steam library drive.
 
 1. Close Geoplanetical and extract the PPO ZIP into a new folder.
 2. Run `Install Party Mod.cmd` from the newly extracted folder, even if PPO is already installed.
@@ -33,3 +33,25 @@ The center of the dashed objective line follows the far edge of the target provi
 Armies can run orders in parallel. Queue a follow-on order to start after the current objective is secured. When an advance finishes, its arrow disappears and the army takes up the connected front nearest the objective. A queued order starts from that front. Saved campaigns retain the armies, colors, postures, and queued orders.
 
 [Detailed gameplay guide, sources, and credits](docs/gameplay-reference.txt)
+
+## Native modding modules
+
+The ZIP includes two Geoplanetical code mods. With the game closed, run
+`node install-native.cjs world` from the extracted PPO folder. Launch the game, authorize
+**PPO World Politics** in **Manage Mods**, and restart. Its Mods page lists relations,
+organizations, current wars, sanctions, territory, and recent world events.
+The module follows the game's own code approval and keeps the campaign eligible for
+Steam achievements.
+
+For a separate sandbox campaign, run `node install-native.cjs rules` to add
+**PPO Scenario Rules** and authorize it the same way. This module acts as your
+country's government, queues organization invitations and trade negotiations,
+imposes sanctions, and supports province transfers and single-province secession.
+Its Mods page lists commands and receipts. A queued request normally returns a
+receipt on the next game day. Enabling this module disables Steam achievements
+for the campaign. To set an optional restriction on applications to a particular
+organization, configure `organizationBarriers` in the installed `rules.json` as an
+array of objects containing `countryKey` and `organizationId`, then restart.
+
+Both install commands accept an optional second argument for a custom profile
+folder. Disable or remove each module through Manage Mods independently.

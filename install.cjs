@@ -6,25 +6,33 @@ const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const { version, patchRenderer, patchWorker, sha256 } = require("./patch.cjs");
 const { withInstallerTransaction } = require("./installer-transaction.cjs");
-// Windows Steam depot 940231, manifest 1283696448527726371.
+// Windows Steam depot 940231, manifest 2415026636716437135.
 const currentStock = {
   version,
+  build: 27214255,
+  archive: "c9f31c4c347608933b591c2e8e03c0388d85deb4667fe799942e7ab80d1156ed",
+  payload: "56c4ae2df2bc58324cc9a3726e0f1c04986aafbc159c03b815661f99ce77cbb1",
+  executable: "53c08353e16054387a12c273438f0ee711d0716ed185d09a3ff1f60866fd7410",
+  renderer: "d48f1b77668fdaa01b594fff1fe5e67dabb2819ded9eb492cf33d0a80cfe0a94",
+  worker: "6b6bd75d1b54ce280fa7ce6395c2c38d5ba53f2a4931d1b2dacfd841273385d9",
+};
+
+const stockDataHashes = {
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "dc9d081af6c44b9cca0e233a9d43f2cdf3d9e93b49a427f5fc25dc0c6fc5a17e",
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "8b9a1663dd8dcb2d653d5e86a6e41b87689fce2f4ab350b49d03be112f2bfc40",
+  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "5d22adf961f3bc5952e1be90f5f647e37a3dc957447234f84cb6b604e6f4dfcd",
+  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "91aede2a29e70da876201087bef37af72b4c205b3bf83576ec911e0d72d4b3f2"
+};
+
+const previousStock = [{
+  version: "1.2.2",
   build: 27160664,
   archive: "aed271a2cf3c1cd585aa9fc597c8e7f1dc721a46feb0b17825ad59742fd74fb4",
   payload: "1dc25034dfc2604c4c9ab9d66e3aed37a43d8d8b04448e0eae129003395bd4b5",
   executable: "d4e469d7760a67d567ddcd44871ada8c16bac317ccce0ed8807089a12ef47b0d",
   worker: "d9025bbe8d48a6600d1fd2c1bcb6e90f6e2fdf9055282cb46d947089d49391da",
   renderer: "46b8908613ff8befa40e7c76a35196ce8b2769df92f2cfbee40b557d3518252a",
-};
-
-const stockDataHashes = {
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "df3d93e3d0440e28ebc4b7a97e534c2496d052caa069a476f62e56c0ed0db720",
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "83e439d09e8971dea836dde483a2e45b7e7505eba78733338243368707326d45",
-  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "5d22adf961f3bc5952e1be90f5f647e37a3dc957447234f84cb6b604e6f4dfcd",
-  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "91aede2a29e70da876201087bef37af72b4c205b3bf83576ec911e0d72d4b3f2",
-};
-
-const previousStock = [{
+}, {
   version: "1.2.1",
   archive: "ea08383c585f646b0416edfce7738b06ba4ae060a33a82a7415d79ba582935cd",
   payload: "a557a10ed99139cfc035b67397ba4cf6fa6be417d3fcf856c32662c9aa6f6e66",
@@ -74,13 +82,8 @@ const previousStock = [{
   worker: "20a49734f11daa32d905dc9e07c7704d9d0aa73ab8dcc0902f6e81ce7e1be0bd",
 }];
 
-// Published b8190665 on the same Windows build can upgrade in place.
-const previousPpo = [{
-  archive: "746a8302576b50a420a592320147c3bf2f57deb1493bbb66a1a46b51062b756e",
-  worker: "3c3597c3252f6c45e4595d753862de49205529b6a6e2136719cbbe8a2061f441",
-  renderer: "5de78fa228bc3d48d48864d916015b7f43f29c0ff62180f92c95f9df18a7974d",
-  executable: "096cf9621b04af6bd4482281b291aefa6637ae58176f08b89ec0b46dfa499ddc",
-}];
+// The first PPO package for this exact 1.2.3 depot has no same-build predecessor.
+const previousPpo = [];
 const backups = { archive: "backupArchive", worker: "backupWorker", executable: "backupExecutable" };
 
 function steamGamePath() {
