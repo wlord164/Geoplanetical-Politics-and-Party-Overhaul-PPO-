@@ -6,15 +6,15 @@ const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const { version, patchRenderer, patchWorker, sha256 } = require("./patch.cjs");
 const { withInstallerTransaction } = require("./installer-transaction.cjs");
-// Windows Steam depot 940231, manifest 2415026636716437135.
+// Windows Steam depot 940231, manifest 4704045698912176226.
 const currentStock = {
   version,
-  build: 27214255,
-  archive: "c9f31c4c347608933b591c2e8e03c0388d85deb4667fe799942e7ab80d1156ed",
-  payload: "56c4ae2df2bc58324cc9a3726e0f1c04986aafbc159c03b815661f99ce77cbb1",
-  executable: "53c08353e16054387a12c273438f0ee711d0716ed185d09a3ff1f60866fd7410",
-  renderer: "d48f1b77668fdaa01b594fff1fe5e67dabb2819ded9eb492cf33d0a80cfe0a94",
+  build: 27215608,
+  archive: "20d244d7e5e49c9cb4f0e28ee1dc58548e69ad56aaea21d78fe3672b3b6e847f",
+  payload: "208917f733273db7a7270d9bd58cafb6bae85395d188cfbb438b5122c9f32268",
+  executable: "6b53cdab1a97317d00fd02b5c7fe6471f1b44c86929ac379b1029f2392d36048",
   worker: "6b6bd75d1b54ce280fa7ce6395c2c38d5ba53f2a4931d1b2dacfd841273385d9",
+  renderer: "e42fd0c369fa562d180a601d3a4963f4447d726ec190b3c8d4a231a079aaab21",
 };
 
 const stockDataHashes = {
@@ -25,6 +25,14 @@ const stockDataHashes = {
 };
 
 const previousStock = [{
+  version: "1.2.3",
+  build: 27214255,
+  archive: "c9f31c4c347608933b591c2e8e03c0388d85deb4667fe799942e7ab80d1156ed",
+  payload: "56c4ae2df2bc58324cc9a3726e0f1c04986aafbc159c03b815661f99ce77cbb1",
+  executable: "53c08353e16054387a12c273438f0ee711d0716ed185d09a3ff1f60866fd7410",
+  renderer: "d48f1b77668fdaa01b594fff1fe5e67dabb2819ded9eb492cf33d0a80cfe0a94",
+  worker: "6b6bd75d1b54ce280fa7ce6395c2c38d5ba53f2a4931d1b2dacfd841273385d9",
+}, {
   version: "1.2.2",
   build: 27160664,
   archive: "aed271a2cf3c1cd585aa9fc597c8e7f1dc721a46feb0b17825ad59742fd74fb4",

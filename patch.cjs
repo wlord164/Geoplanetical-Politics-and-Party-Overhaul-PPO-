@@ -43,7 +43,7 @@ const { patchPartyDomesticRenderer } = require("./party-domestic-ui.cjs");
 const { createNativePatcher } = require("./native-hooks.cjs");
 
 const version = "1.2.3";
-const rendererHash = "d48f1b77668fdaa01b594fff1fe5e67dabb2819ded9eb492cf33d0a80cfe0a94";
+const rendererHash = "e42fd0c369fa562d180a601d3a4963f4447d726ec190b3c8d4a231a079aaab21";
 const workerHash = "6b6bd75d1b54ce280fa7ce6395c2c38d5ba53f2a4931d1b2dacfd841273385d9";
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const axes = [
