@@ -756,7 +756,21 @@ function patchRenderer(bytes) {
   js = require("./party-funding-relationships.cjs").patchFunding(js, replaceOnce.native, true);
   js = require("./uprising-aid.cjs").patchAid(js, replaceOnce.native, true);
   js = require("./uprising-settlement.cjs").patchSettlement(js, replaceOnce.native, true);
+  js = replaceOnce.native(js, "state.draft = { id: plan?.id, afterId:",
+    "state.draft = { expectedFront: state.data.orderToken, id: plan?.id, afterId:");
+  js = replaceOnce.native(js, "...params, ...gpmExpectedActor(state.playerKey) }]);",
+    "...params, expectedFront: ((action==='upsert'||action==='army') && state.draft?.expectedFront) || state.data.orderToken, ...gpmExpectedActor(state.playerKey) }]);");
+  js = replaceOnce.native(js, 'if (!result?.ok && reason === "front_changed" && action === "upsert" && state.draft) {',
+    'if (!result?.ok && reason === "stale_order") { state.draft=null; await gpmLoadFrontline(state,true); state.feedback="Control or army orders changed. Review the current formation before issuing another order."; } else if (!result?.ok && reason === "front_changed" && action === "upsert" && state.draft) {');
   return replaceOnce.finish(js);
+}
+
+function gpmFrontlineOrderToken(sim, war, owner) {
+  const control = lA(sim);
+  const orders = (war.gpmFrontline || []).filter(plan => plan.owner === owner).map(plan =>
+    [plan.id, plan.revision, plan.afterId, plan.mode, plan.completed, plan.slot, plan.generalId, plan.name, plan.formationIds]);
+  return JSON.stringify([war.id, war.startDay, war.status, war.participants[owner]?.side, owner,
+    control.partyId, control.campaignId, control.controlRevision, orders]);
 }
 
 function patchWorker(bytes) {
@@ -952,7 +966,15 @@ function QKt(e,t,A){`);
   worker = require("./party-funding-relationships.cjs").patchFunding(worker, replaceOnce.native, false);
   worker = require("./uprising-aid.cjs").patchAid(worker, replaceOnce.native, false);
   worker = require("./uprising-settlement.cjs").patchSettlement(worker, replaceOnce.native, false);
-  return replaceOnce.finish(require("./frontline-worker.cjs").patchFrontlineWorker(worker, replaceOnce));
+  worker = require("./frontline-worker.cjs").patchFrontlineWorker(worker, replaceOnce);
+  const front = "function gpmFrontlinePrepare(sim, country, input, operation) {";
+  worker = replaceOnce.native(worker,front,gpmFrontlineOrderToken+"\n"+front);
+  const plans = "const plans = war.gpmFrontline || [];\n  const record = plans.find(plan => plan.id === input.id";
+  worker = replaceOnce.native(worker,plans,
+    'if (input.expectedFront != null && input.expectedFront !== gpmFrontlineOrderToken(sim,war,owner)) return {ok:false,reason:"stale_order"};\n  '+plans);
+  worker = replaceOnce.native(worker,"return { wars, warId: war.id, side, status: war.status,",
+    "return { wars, orderToken:gpmFrontlineOrderToken(sim,war,owner), warId: war.id, side, status: war.status,");
+  return replaceOnce.finish(worker);
 }
 
 function advancePartyModDay(sim) {
