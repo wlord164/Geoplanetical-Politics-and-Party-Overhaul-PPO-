@@ -116,4 +116,3 @@ function patchFunding(source,replace,renderer) {
   return source;
 }
 module.exports={patchFunding};
-

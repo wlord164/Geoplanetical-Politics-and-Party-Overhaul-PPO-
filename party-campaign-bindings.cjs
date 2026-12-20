@@ -107,4 +107,3 @@ function patchCampaign(source,replace,renderer) {
   return source;
 }
 module.exports={patchCampaign};
-

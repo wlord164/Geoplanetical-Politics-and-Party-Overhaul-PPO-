@@ -33,7 +33,7 @@ function createNativePatcher(kind, replaceUnique) {
     return replaceUnique(source, anchor, replacement + authored.slice(offset));
   }
 
-  replace.native = replaceUnique;
+  replace.native = (source, before, after) => replaceUnique(source, normalize(before), normalize(after));
   replace.finish = source => {
     if (index !== hooks.length) {
       throw new Error("Incomplete PPO " + kind + " patch");

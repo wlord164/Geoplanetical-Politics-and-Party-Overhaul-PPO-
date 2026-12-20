@@ -62,4 +62,3 @@ function patchSettlement(source,replace,renderer) {
   return source;
 }
 module.exports={patchSettlement};
-

@@ -113,4 +113,3 @@ function patchReview(source,replace,renderer) {
   return source;
 }
 module.exports={patchReview};
-

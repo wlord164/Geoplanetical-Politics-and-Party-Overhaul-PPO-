@@ -764,6 +764,7 @@ function patchRenderer(bytes) {
     'if (!result?.ok && reason === "stale_order") { state.draft=null; await gpmLoadFrontline(state,true); state.feedback="Control or army orders changed. Review the current formation before issuing another order."; } else if (!result?.ok && reason === "front_changed" && action === "upsert" && state.draft) {');
   js = require("./review.cjs").patchReview(js, replaceOnce.native, true);
   js = require("./programs.cjs").patchPrograms(js, replaceOnce.native, true);
+  js = require("./blocs.cjs").patchBlocs(js, replaceOnce.native);
   js = require("./indicators.cjs").patchIndicators(js, replaceOnce.native);
   return replaceOnce.finish(js);
 }
