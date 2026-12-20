@@ -762,6 +762,9 @@ function patchRenderer(bytes) {
     "...params, expectedFront: ((action==='upsert'||action==='army') && state.draft?.expectedFront) || state.data.orderToken, ...gpmExpectedActor(state.playerKey) }]);");
   js = replaceOnce.native(js, 'if (!result?.ok && reason === "front_changed" && action === "upsert" && state.draft) {',
     'if (!result?.ok && reason === "stale_order") { state.draft=null; await gpmLoadFrontline(state,true); state.feedback="Control or army orders changed. Review the current formation before issuing another order."; } else if (!result?.ok && reason === "front_changed" && action === "upsert" && state.draft) {');
+  js = require("./review.cjs").patchReview(js, replaceOnce.native, true);
+  js = require("./programs.cjs").patchPrograms(js, replaceOnce.native, true);
+  js = require("./indicators.cjs").patchIndicators(js, replaceOnce.native);
   return replaceOnce.finish(js);
 }
 
@@ -966,6 +969,9 @@ function QKt(e,t,A){`);
   worker = require("./party-funding-relationships.cjs").patchFunding(worker, replaceOnce.native, false);
   worker = require("./uprising-aid.cjs").patchAid(worker, replaceOnce.native, false);
   worker = require("./uprising-settlement.cjs").patchSettlement(worker, replaceOnce.native, false);
+  worker = replaceOnce.native(worker, 'gpmDomesticReceipt(e,t,i,"recruit",', 'gpmDomesticReceipt(e,t,n,"recruit",');
+  worker = require("./review.cjs").patchReview(worker, replaceOnce.native, false);
+  worker = require("./programs.cjs").patchPrograms(worker, replaceOnce.native, false);
   worker = require("./frontline-worker.cjs").patchFrontlineWorker(worker, replaceOnce);
   const front = "function gpmFrontlinePrepare(sim, country, input, operation) {";
   worker = replaceOnce.native(worker,front,gpmFrontlineOrderToken+"\n"+front);
@@ -974,6 +980,7 @@ function QKt(e,t,A){`);
     'if (input.expectedFront != null && input.expectedFront !== gpmFrontlineOrderToken(sim,war,owner)) return {ok:false,reason:"stale_order"};\n  '+plans);
   worker = replaceOnce.native(worker,"return { wars, warId: war.id, side, status: war.status,",
     "return { wars, orderToken:gpmFrontlineOrderToken(sim,war,owner), warId: war.id, side, status: war.status,");
+  worker = require("./tourism.cjs").patchTourism(worker, replaceOnce.native);
   return replaceOnce.finish(worker);
 }
 

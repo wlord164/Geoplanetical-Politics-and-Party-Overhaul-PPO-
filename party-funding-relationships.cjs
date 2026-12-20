@@ -82,6 +82,24 @@ function patchFunding(source,replace,renderer) {
     change(action,'if (action==="renew" || action==="withdraw") return gpmFundingAction(sim,country,party,input,action);\n        if (action==="request" && (party.gpmForeignFunding?.relationship || input.linkId)) return {ok:false,reason:"active"};\n        '+action);
     change("requestId, responseDay, amountM, visibility, domesticBudgeted: true,", "requestId, responseDay, amountM, visibility, continuing:!input.linkId && input.continuing===true,linkId:input.linkId||null, domesticBudgeted: true,");
     change("requestId: pending.requestId, donor: pending.donor, amountM,", "requestId: pending.requestId, continuing:pending.continuing,linkId:pending.linkId, donor: pending.donor, amountM,");
+    // Keep paid obligations on succession. The new donor must approve new business.
+    const merged="const state = partyForeignFundingState(survivor);";
+    change(merged,merged+`
+    if (previous.refunds?.length) state.refunds = [...(state.refunds||[]),...previous.refunds]
+      .sort((a,b)=>b.day-a.day).slice(0,12);
+    if (previous.relationship) state.previousRelationship = {...previous.relationship,reason:"merged",closedDay:sim.day};`);
+    const deals="for (const deal of [funding?.pending, funding?.offer, ...partyForeignFundingGrants(funding)]) {";
+    change(deals,`if (!funding) continue;
+      const retired = deal => deal?.donor?.countryKey===country.key && deal.donor.partyId===absorbedId;
+      if (retired(funding.relationship)) {
+        funding.previousRelationship={...funding.relationship,reason:"merged",closedDay:sim.day};
+        funding.relationship=null;
+      }
+      for (const key of ["pending","offer"]) if (retired(funding[key])) {
+        partyForeignFundingReceipt(funding,funding[key],"refused",sim.day,{reason:"donor"});
+        funding[key]=null;
+      }
+      for (const deal of partyForeignFundingGrants(funding)) {`);
     const elig="const eligible = partyForeignFundingParticipant(party, true);";
     change(elig,elig+"\n  if (state.relationship) gpmFundingReview(sim,country,party,state,day);");
     const accept="if (!partyForeignFundingTransfer(donor, party, offer.amountM))";

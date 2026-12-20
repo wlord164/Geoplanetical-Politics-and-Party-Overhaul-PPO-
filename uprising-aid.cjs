@@ -47,10 +47,22 @@ function gpmAidDeploy(sim,child,aid) {
   LN(sim,child);
 }
 
-function gpmAidReadout(aid) {
+function gpmAidReturn(sim,aid,id) {
+  const shipment=aid.shipment;
+  if (!shipment || shipment.id!==id) return {ok:false,reason:"stale"};
+  const donor=sim.countries.get(shipment.donor.countryKey);
+  if (!donor?.forces) return {ok:false,reason:"donor"};
+  for (const [key,lots] of Object.entries(shipment.cargo.pendingLotsByClass)) XO(donor.forces,key,lots);
+  aid.shipment=null;
+  aid.last={status:"returned",day:sim.day,donor:shipment.donor,requestId:id};
+  LN(sim,donor);
+  return {ok:true,changed:true};
+}
+
+function gpmAidReadout(aid,button) {
   const inventory = items=>Object.entries(items).map(([id,count])=>h(id.replaceAll("_"," "))+" × "+Math.floor(count)).join(", ");
   if (aid.shipment) return "<small>In transit · "+inventory(aid.shipment.equipment)+" · "+(aid.shipment.paused ?
-    "Waiting for eligible headquarters" : "Arrival on day "+aid.shipment.deliveryDay)+". Delivery must finish before declaration.</small>";
+    "Waiting for eligible headquarters" : "Arrival on day "+aid.shipment.deliveryDay)+". Receive or return before declaration.</small>"+button("aidReturn","Return shipment");
   if (aid.reserve) return "<small>HQ reserve for declaration · "+inventory(aid.reserve)+"</small>";
   return "";
 }
@@ -60,6 +72,7 @@ function patchAid(source,replace,renderer) {
   if (renderer) {
     const marker="function gpmRegionalActionName(kind) {";
     change(marker,gpmAidReadout+"\n"+marker);
+    change('} else if (action === "aidRequest") {', '} else if (action==="aidReturn") { if (!prep.foreignAid.shipment) return; payload.verb="gpm.party.uprising.aidDecline"; payload.returnShipment=prep.foreignAid.shipment.id; } else if (action === "aidRequest") {');
     change('button("aidAccept", "Accept Offer")','button("aidAccept", "Accept credits")}\${offer.equipment ? button("aidEquipment", "Receive equipment in 7 days · "+Object.entries(offer.equipment).map(([id,n])=>h(id)+" × "+n).join(", ")) : ""');
     change('action === "aidAccept" || action === "aidDecline"', 'action === "aidAccept" || action === "aidEquipment" || action === "aidDecline"');
     change('payload.requestId = prep.foreignAid.offer.requestId;',`payload.requestId = prep.foreignAid.offer.requestId;
@@ -67,20 +80,23 @@ function patchAid(source,replace,renderer) {
         payload.verb="gpm.party.uprising.aidAccept";
         payload.packageToken=JSON.stringify([payload.requestId,prep.foreignAid.offer.equipment]);
       }`);
-    change('aidAccept: "Foreign aid accepted.",','aidEquipment:"Equipment dispatched.",aidAccept: "Foreign aid accepted.",');
-    change('Aid credits reduce the treasury cost of preparing divisions.</small>', 'Aid credits reduce the treasury cost of preparing divisions. Equipment instead joins the new army reserve.</small>${gpmAidReadout(foreignAid)}');
-    change('accepted: "Aid accepted.",','dispatched:"Shipment dispatched.",delivered:"Shipment delivered.",accepted: "Aid accepted.",');
+    change('aidAccept: "Foreign aid accepted.",','aidReturn:"Shipment returned.",aidEquipment:"Equipment dispatched.",aidAccept: "Foreign aid accepted.",');
+    change('Aid credits reduce the treasury cost of preparing divisions.</small>', 'Aid credits reduce the treasury cost of preparing divisions. Equipment instead joins the new army reserve.</small>${gpmAidReadout(foreignAid,button)}');
+    change('accepted: "Aid accepted.",','returned:"Shipment returned.",dispatched:"Shipment dispatched.",delivered:"Shipment delivered.",accepted: "Aid accepted.",');
     change('headquarters_required: "Establish an eligible party headquarters to receive equipment.",','shipment:"Wait for the equipment delivery at an eligible headquarters.", headquarters_required: "Establish an eligible party headquarters to receive equipment.",');
   } else {
     const marker="function gpmUprisingAidAction(sim, country, party, input, action) {";
-    change(marker,[gpmAidPackage,gpmAidDispatch,gpmAidArrive,gpmAidDeploy,marker].join("\n"));
+    change(marker,[gpmAidPackage,gpmAidDispatch,gpmAidArrive,gpmAidDeploy,gpmAidReturn,marker].join("\n"));
+    change('if (aid.pending || aid.offer)', 'if (aid.pending || aid.offer || aid.shipment)');
+    change('state?.wing && !aid.pending && !aid.offer &&', 'state?.wing && !aid.pending && !aid.offer && !aid.shipment &&');
+    change('const offer = aid.offer;', 'if (action==="aidDecline" && input.returnShipment!=null) return gpmAidReturn(sim,aid,input.returnShipment); const offer = aid.offer;');
     change("aid.offer = { requestId, donor: label, credits:", "aid.offer = { requestId, donor: label, equipment:gpmAidPackage(sim,country,party,label,Math.min(quote.credits,label.credits)), credits:");
     const spend="gpmUprisingSpend(donor, offer.credits * uprisingPreparationRules.aidDiscount);";
     change(spend,'if (input.packageToken!=null) return gpmAidDispatch(sim,country,party,offer,input);\n    '+spend);
     const check="if (aid.pending && sim.day >= aid.pending.responseDay) {";
     change(check,"gpmAidArrive(sim,country,party,aid);\n  "+check);
     const view="offer: aid?.offer || null, last: aid?.last || null,";
-    change(view,`shipment:aid?.shipment ? {deliveryDay:aid.shipment.deliveryDay,equipment:aid.shipment.cargo.committedByClass,paused:sim.day>=aid.shipment.deliveryDay} : null,
+    change(view,`shipment:aid?.shipment ? {id:aid.shipment.id,deliveryDay:aid.shipment.deliveryDay,equipment:aid.shipment.cargo.committedByClass,paused:sim.day>=aid.shipment.deliveryDay} : null,
       reserve:aid?.reserve ? Object.fromEntries(Object.entries(aid.reserve).map(([id,lots])=>[id,uut(lots)])) : null,
       `+view);
     const guard="const preparations = founder.gpmUprisingPreparations;";
