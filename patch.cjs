@@ -918,6 +918,18 @@ function QKt(e,t,A){`);
     'let u=Io(e);if(!gpmActionMatchesActor(l,u))return{ok:false,reason:"stale_actor",message:"Player control changed. Refresh this view and try again."};return Te(e,r,{...l,speakerId:u.representativeId,partyId:u.partyId,roleId:u.parliamentaryRole})');
   worker = patchOpeningRegisterWorker(worker, replaceOnce);
   worker = patchRegisterPeopleWorker(worker, replaceOnce, openingRegister);
+  // Combining two reserve books changes the weighted price of gold awaiting
+  // sale. Value that share on the ledger grid in both reconciliation paths.
+  // Keep the stock floor for spending and settlement.
+  const gold = 'function uXe(e){';
+  worker = replaceOnce.native(worker, gold,
+    'function gpmGoldInTransit(bank){' +
+    'const tonnes=bank?.goldT,sale=Math.min(tonnes,Math.max(0,bank?.saleT||0));' +
+    'return tonnes>0&&sale>0?te(Math.max(0,bank.goldBookBn||0)*sale/tonnes,"nearest"):0}' + gold);
+  worker = replaceOnce.native(worker, 'let o=uXe(a),n=Math.max(0,ls(e,r)-YZe(e,r)+o);',
+    'let o=gpmGoldInTransit(a),n=Math.max(0,ca([ls(e,r),-te(YZe(e,r)),o]));');
+  worker = replaceOnce.native(worker, 'let i=a.cb[A],s=ls(e,A)+uXe(i);',
+    'let i=a.cb[A],s=ca([ls(e,A),gpmGoldInTransit(i)]);');
   // Stock consolidates all accounts of an empty social group into the surviving
   // household. Follow that transfer with the book owner, without another posting.
   const moved = 'd$(e.finance,B.householdTransfers,E,e.day||0,{membership:!0}),c=JSn(e,d.id,a.id,';
