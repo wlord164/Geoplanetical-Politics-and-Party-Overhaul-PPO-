@@ -752,6 +752,7 @@ function patchRenderer(bytes) {
   js = require("./founding-slate.cjs").patchFounding(js, replaceOnce.native, true);
   js = require("./party-branches.cjs").patchBranches(js, replaceOnce.native, true);
   js = require("./party-representation.cjs").patchRepresentation(js, replaceOnce.native, true);
+  js = require("./party-campaign-bindings.cjs").patchCampaign(js, replaceOnce.native, true);
   return replaceOnce.finish(js);
 }
 
@@ -944,6 +945,7 @@ function QKt(e,t,A){`);
   worker = require("./founding-slate.cjs").patchFounding(worker, replaceOnce.native, false);
   worker = require("./party-branches.cjs").patchBranches(worker, replaceOnce.native, false);
   worker = require("./party-representation.cjs").patchRepresentation(worker, replaceOnce.native, false);
+  worker = require("./party-campaign-bindings.cjs").patchCampaign(worker, replaceOnce.native, false);
   return replaceOnce.finish(require("./frontline-worker.cjs").patchFrontlineWorker(worker, replaceOnce));
 }
 
