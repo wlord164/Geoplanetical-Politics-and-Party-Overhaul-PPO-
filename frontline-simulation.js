@@ -341,10 +341,10 @@ function registerFrontlinePlans() {
   });
 }
 
-function gpmFrontlinePlanState(sim, war, plan) {
+function gpmFrontlinePlanState(sim, war, plan, activePlan) {
   if (plan.completed) return "completed";
   if (!plan.line.length) return "unassigned";
-  if (!gpmFrontlineActivePlans(war, plan.owner).includes(plan)) return "queued";
+  if (!activePlan) return "queued";
   if (plan.routeBlocked) return "blocked";
   if (war.status !== "active" || plan.resumeRequired) return "paused";
   const units = plan.formationIds.map(id => sim.formations?.get(id)).filter(unit => unit?.owner === plan.owner);
@@ -377,16 +377,38 @@ function gpmFrontlineView(sim, input) {
   const war = eligibleWars.find(item => item.id === input.warId) || eligibleWars[0];
   if (!war) return { wars, warId: null, day: sim.day ?? 0, formations: [], stations: [], contacts: [], plans: [], generals: [] };
   const plans = (war.gpmFrontline || []).filter(plan => plan.owner === owner);
-  const active = gpmFrontlineActivePlans(war, owner);
+  // One snapshot per query. Preserve first match and prefer live orders to unassigned armies.
+  const active = new Set(gpmFrontlineActivePlans(war, owner));
+  const assignments = new Map();
+  const byId = new Map();
+  const roots = new Map();
+  function assign(plan) {
+    for (const id of plan.formationIds) if (!assignments.has(id)) assignments.set(id, plan);
+  }
+  for (const plan of active) assign(plan);
+  for (const plan of plans) {
+    if (!plan.line.length) assign(plan);
+    byId.set(plan.id, plan);
+  }
+  function armyRoot(plan) {
+    if (!plan.afterId) return plan;
+    let root = plan;
+    while (root?.afterId && !roots.has(root)) root = byId.get(root.afterId);
+    root = roots.get(root) || root;
+    while (plan && plan !== root && !roots.has(plan)) {
+      roots.set(plan, root);
+      plan = byId.get(plan.afterId);
+    }
+    return root;
+  }
   const liveLines = gpmFrontlineCachedLines(war);
   const side = war.participants[owner].side;
   const formations = et(sim, sim.countries.get(owner)).filter(unit => unit.domain === "land" && unit.type !== "reserve").map(unit => {
-    const assigned = active.find(plan => plan.formationIds.includes(unit.id)) ||
-      plans.find(plan => !plan.line.length && plan.formationIds.includes(unit.id));
+    const assigned = assignments.get(unit.id);
     const reason = gpmFrontlineFormationReason(sim, war, owner, unit);
     return { id: unit.id, name: unit.name || `${unit.type} ${unit.ord ?? ""}`.trim(), position: De(sim, unit) || null,
       org: unit.org ?? Math.round(W0(unit) * 100), ammoDays: unit.supply?.ammoDays ?? null, planId: assigned?.id ?? null,
-      armyId: assigned ? gpmFrontlineArmyRoot(plans, assigned)?.id ?? null : null,
+      armyId: assigned ? armyRoot(assigned)?.id ?? null : null,
       posture: unit._stance || unit.order?.kind || null, eligible: !reason, reason,
       ...gpmFrontlineTelemetry(sim, war, unit, assigned, reason) };
   });
@@ -395,14 +417,14 @@ function gpmFrontlineView(sim, input) {
     stations: gpmFrontlineStations(war).map(station => ({ id: station.id, position: [station.lon, station.lat] })),
     plans: plans.map(plan => {
       const { owner: countryKey, ...summary } = plan;
-      const army = gpmFrontlineArmyRoot(plans, plan);
+      const army = armyRoot(plan);
       const slots = war.frontSlots?.[side];
-      const activePlan = active.includes(plan);
+      const activePlan = active.has(plan);
       const positions = activePlan ? plan.formationIds.map(id => slots?.[id]?.ll).filter(ane) : [];
       const tracked = liveLines?.get(plan.id) || gpmFrontlineTrackedLine(war, plan, positions);
       const displayArrow = !plan.completed && activePlan && gpmFrontlineDisplayArrow(sim, war, plan.arrow, tracked);
       return { ...summary, armyId: army.id, name: army.name, slot: army.slot, generalId: army.generalId,
-        arrow: plan.completed ? [] : plan.arrow, status: gpmFrontlinePlanState(sim, war, plan),
+        arrow: plan.completed ? [] : plan.arrow, status: gpmFrontlinePlanState(sim, war, plan, activePlan),
         liveLine: tracked || [], ...(displayArrow ? { displayArrow } : {}),
         reason: plan.routeBlocked ? "no_land_route" : plan.line.length && !tracked?.length ? "no_connected_front" : null };
     }) };
@@ -584,8 +606,7 @@ function gpmFrontlineSlots(sim, war, side, units, stations, defaultSlots, staffO
   return plannedSlots;
 }
 
-function gpmFrontlineOrderKind(sim, war, formation, fallback) {
-  const plan = gpmFrontlineOrders(sim, war, formation);
+function gpmFrontlineOrderKind(sim, war, formation, fallback, plan = gpmFrontlineOrders(sim, war, formation)) {
   if (!plan) return fallback;
   const side = war.participants[plan.owner].side;
   if (plan.mode !== "advance" || plan.completed || plan.resumeRequired || war.status !== "active" ||
@@ -597,14 +618,16 @@ function gpmFrontlineOrderKind(sim, war, formation, fallback) {
 
 function gpmFrontlineCombatStance(sim, war, formation, fallback, resupply) {
   const stance = yEa(formation, fallback, sim.day || 0, resupply);
-  if (!gpmFrontlineOrders(sim, war, formation) || !["attack", "hold"].includes(stance)) return stance;
-  return stance === "attack" && gpmFrontlineOrderKind(sim, war, formation, "hold") === "hold" ? "hold" : stance;
+  if (stance !== "attack") return stance;
+  const plan = gpmFrontlineOrders(sim, war, formation);
+  if (!plan) return stance;
+  return gpmFrontlineOrderKind(sim, war, formation, "hold", plan) === "hold" ? "hold" : stance;
 }
 
 function gpmFrontlineProjectsPressure(sim, war, formation) {
   if (formation._stance !== "attack" && formation._stance !== "encircled") return false;
   const plan = gpmFrontlineOrders(sim, war, formation);
-  return !plan || gpmFrontlineOrderKind(sim, war, formation, "hold") === "attack";
+  return !plan || gpmFrontlineOrderKind(sim, war, formation, "hold", plan) === "attack";
 }
 
 function gpmFrontlinePressureFilter(sim, war) {

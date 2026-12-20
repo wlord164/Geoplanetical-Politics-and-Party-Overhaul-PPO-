@@ -22,6 +22,12 @@ To remove PPO, close the game and run `Restore Original Game.cmd` from that fold
 
 You can continue an existing campaign. Start a new game to load the January 1, 2026 opening register. PPO includes its opening names and portrait assets. The two Workshop party identity mods can be disabled.
 
+### Optimization update
+
+- Existing PPO 1.2.8 installations can update directly from the previous release. Keep the entire extracted folder together. The installer packs portraits and flags into the game archive for offline use.
+- The political map prepares visible labels first. Searching for a bloc reuses its labels while the selected bloc and map remain unchanged.
+- Frontline reuses army and formation lookups within each view. Orders, campaign rules and the save format are unchanged.
+
 ### What changed
 
 - Found a party with a quick preset or choose how its members divide among currents. The opening seat and support previews show limits. Check the actual result after founding.
