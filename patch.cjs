@@ -751,6 +751,7 @@ function patchRenderer(bytes) {
     'this._lawInertLease?.active&&this._lawInertLease.release(),this._lawInteractionLease?.dispose?.(),this._lawInteractionLease=null');
   js = require("./founding-slate.cjs").patchFounding(js, replaceOnce.native, true);
   js = require("./party-branches.cjs").patchBranches(js, replaceOnce.native, true);
+  js = require("./party-representation.cjs").patchRepresentation(js, replaceOnce.native, true);
   return replaceOnce.finish(js);
 }
 
@@ -942,6 +943,7 @@ function QKt(e,t,A){`);
     'c=JSn(e,d.id,a.id,');
   worker = require("./founding-slate.cjs").patchFounding(worker, replaceOnce.native, false);
   worker = require("./party-branches.cjs").patchBranches(worker, replaceOnce.native, false);
+  worker = require("./party-representation.cjs").patchRepresentation(worker, replaceOnce.native, false);
   return replaceOnce.finish(require("./frontline-worker.cjs").patchFrontlineWorker(worker, replaceOnce));
 }
 
