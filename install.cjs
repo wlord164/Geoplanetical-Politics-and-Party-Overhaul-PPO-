@@ -99,9 +99,14 @@ const previousStock = [{
   worker: "20a49734f11daa32d905dc9e07c7704d9d0aa73ab8dcc0902f6e81ce7e1be0bd",
 }];
 
-// The first PPO package for this exact 1.2.8 depot has no same-build predecessor.
 const media = require("./installer/media.cjs");
 const previousPpo = [{
+  // PPO 12e42b5, same Steam depot. Archive identity is the ASAR header digest.
+  archive: "f031cfb978092f2697b6834bee3acd5a84d593edeab1e88a74add754707ffac2",
+  renderer: "418c035fb9e871a015bcc07e5efb60d33c0dbce0c1dfad8bf6ab1fc3bfae7516",
+  worker: "494c532c3b330488b10346111afb3fb39cd352fa7c897e373604cbe55213d467",
+  executable: "d6584f1394bd7d2098437bf8aa37eb22ae8882123c0a8ef78956f1173dfa87f3",
+}, {
   // PPO d6da539, same Steam depot. Archive identity is the ASAR header digest.
   archive: "b06780f50e6d3a4e16b9ca82d464b2bc6fa81ec057230b64804e5a46249ddeed",
   renderer: "e0aba4b01b8d244d6a64770b178a1f06b07f976151fa902342f58372153f36c6",
