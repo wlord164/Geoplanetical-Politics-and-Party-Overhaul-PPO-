@@ -302,8 +302,18 @@ function partyOrganizingProjectedProject(quote) {
 }
 
 function partyOrganizingForecast(sim, country, party, quote, through = quote.endDay + 14, context = null) {
+  return partyOrganizingForecasts(sim, country, party, [{ quote, through }], context)[0];
+}
+
+// Within one decision every candidate starts from the same polity. Advance
+// the unchanged parties once, and keep separate support histories per option.
+function partyOrganizingForecasts(sim, country, party, requests, context) {
+  const results = requests.map(() => null);
+  const pending = requests.map(({ quote, through }, index) => ({ quote, through, index }))
+    .filter(row => row.quote.effects?.length && row.through > sim.day);
+  if (!pending.length) return results;
   const blocs = context?.blocs ?? sim._voterBlocs?.(country);
-  if (!blocs?.length || !quote.effects?.length || through <= sim.day) return null;
+  if (!blocs?.length) return results;
   const groups = context?.groups ?? new Map(hWe(country).map(group => [group.id, group]));
   const governor = Mc(sim, country, "head_of_gov");
   const charisma = governor ? ZV(1 + (governor.traits.charisma - .5) * .3 +
@@ -320,33 +330,50 @@ function partyOrganizingForecast(sim, country, party, quote, through = quote.end
   });
   const baseline = { ...country.pol, parties: country.pol.parties.map(copy) };
   const partyIndex = baseline.parties.findIndex(member => member.id === party.id);
-  const withProject = copy(party);
-  const record = withProject.gpmOrganizing ??= { version: 2, groups: {}, projects: [], day: sim.day };
-  record.projects.push(partyOrganizingProjectedProject(quote));
-  // The native model holds each party's support between weekly recalculations.
-  let withSupport = withProject.support;
-  let alternate = baseline.parties.map(member => ({ ...member }));
-  for (let tick = sim.day + 1; tick <= through; tick++) {
+  for (const row of pending) {
+    const projected = copy(party);
+    const record = projected.gpmOrganizing ??= { version: 2, groups: {}, projects: [], day: sim.day };
+    record.projects.push(partyOrganizingProjectedProject(row.quote));
+    row.projected = projected;
+    row.alternate = baseline.parties;
+  }
+  const last = Math.max(...pending.map(row => row.through));
+  for (let tick = sim.day + 1; tick <= last; tick++) {
     clock.day = tick;
-    advancePartyOrganizing(clock, country, withProject, groups);
+    for (const row of pending) {
+      if (tick <= row.through) advancePartyOrganizing(clock, country, row.projected, groups);
+    }
     for (const member of baseline.parties) {
       if (member.gpmOrganizing?.projects.length) advancePartyOrganizing(clock, country, member, groups);
     }
-    if (tick % 7) continue;
-    for (const member of baseline.parties) {
-      advancePartyOrganizing(clock, country, member, groups);
-      hbt(clock, country, member);
+    if (tick % 7 === 0) {
+      for (const member of baseline.parties) {
+        advancePartyOrganizing(clock, country, member, groups);
+        hbt(clock, country, member);
+      }
+      for (const row of pending) {
+        if (tick > row.through) continue;
+        const withProject = row.projected;
+        hbt(clock, country, withProject);
+        row.alternate = baseline.parties.map((member, index) => ({
+          ...(index === partyIndex ? withProject : member), support: row.alternate[index].support,
+        }));
+      }
+      kYA(baseline, {}, 7, options);
+      for (const row of pending) {
+        if (tick > row.through) continue;
+        const alternate = row.alternate;
+        kYA({ ...baseline, parties: alternate }, {}, 7, options);
+      }
     }
-    hbt(clock, country, withProject);
-    alternate = baseline.parties.map((member, index) => index === partyIndex
-      ? { ...withProject, support: withSupport } : { ...member, support: alternate[index].support });
-    kYA(baseline, {}, 7, options);
-    kYA({ ...baseline, parties: alternate }, {}, 7, options);
-    withSupport = alternate[partyIndex].support;
+    for (const row of pending) {
+      if (tick !== Math.floor(row.through)) continue;
+      const before = Object.fromEntries(baseline.parties.map(member => [member.id, member.support]));
+      const after = Object.fromEntries(row.alternate.map(member => [member.id, member.support]));
+      results[row.index] = { day: row.through, before, after, gain: after[party.id] - before[party.id] };
+    }
   }
-  const before = Object.fromEntries(baseline.parties.map(member => [member.id, member.support]));
-  const after = Object.fromEntries(alternate.map(member => [member.id, member.support]));
-  return { day: through, before, after, gain: after[party.id] - before[party.id] };
+  return results;
 }
 
 function partyOrganizingView(sim, country, partyId) {
@@ -485,7 +512,7 @@ module.exports = {
     partyMovementParticipants, partyMovementParticipation, partyOrganizingTaper,
     partyMovementDemandFit, partyOrganizingQuote, applyPartyOrganizing, partyOrganizingMovementRate,
     creditPartyOrganizingContacts, finishPartyOrganizing, advancePartyOrganizing, registerPartyOrganizing,
-    partyOrganizingProjectedProject, partyOrganizingForecast,
+    partyOrganizingProjectedProject, partyOrganizingForecast, partyOrganizingForecasts,
     partyOrganizingView, ...issueWorker],
   rendererFunctions: [partyOrganizingDetail, renderPartyOrganizing, bindPartyOrganizing, ...issueRenderer],
 };

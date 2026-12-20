@@ -92,10 +92,13 @@ function partyModAIOrganizing(sim, country, party, groups, movements, electionIn
   let best = null;
   const affordable = candidates.filter(candidate => !candidate.reason);
   const sample = [...new Set([...affordable.slice(0, count), affordable.find(candidate => candidate.input)].filter(Boolean))];
-  for (const candidate of sample) {
-    const { quote } = candidate;
-    const through = Math.min(quote.endDay + 14, contest?.nextDay ?? Infinity);
-    const forecast = partyOrganizingForecast(sim, country, party, quote, through, context);
+  const requests = sample.map(({ quote }) => ({
+    quote, through: Math.min(quote.endDay + 14, contest?.nextDay ?? Infinity),
+  }));
+  const forecasts = partyOrganizingForecasts(sim, country, party, requests, context);
+  for (const [index, candidate] of sample.entries()) {
+    const { quote, through } = requests[index];
+    const forecast = forecasts[index];
     const gain = forecast?.gain || (quote.scope === "region" && quote.endDay <= through ? candidate.gain : 0);
     if (gain < .000005) continue;
     let cost = 1 + quote.cash / party.organization.treasuryM + quote.activistsK / party.organization.activistsK;
