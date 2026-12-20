@@ -6,25 +6,34 @@ const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const { version, patchRenderer, patchWorker, sha256 } = require("./patch.cjs");
 const { withInstallerTransaction } = require("./installer-transaction.cjs");
-// Windows Steam depot 940231, manifest 4704045698912176226.
+// Windows Steam depot 940231, manifest 6489347635860448868.
 const currentStock = {
   version,
+  build: 27532959,
+  archive: "963ffbb2f07ae8860bd0f10c53576026cceb72acde049c7d711a10899c53e48f",
+  payload: "11c4692dbb455a4d3b03b7288341c607af070cc64645b7454456e0a80fd907e6",
+  executable: "cbac8f3172032e91c22e5e40dfc69349b8b74d7cb100029b00b555055407c82c",
+  renderer: "c8cf5ea6fa994b37b9739659ba797f26e93f0ecf1381035ca685172dd89eb91e",
+  worker: "8bf0e7fa365029b6397afc550296779d87eda99a2faa3f3292f31daf06419951",
+};
+
+const stockDataHashes = {
+  "app.asar.unpacked/renderer/runtime-data/mod-api.json": "59edca795156ad8f3e7de00772dbedfcf289ad3810d64c7d7ba62a5f48b60c2a",
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "4b5f5ad8e20d0bc4cb39e4a408806f102071ca108ecd1182cbce1a2cb2257915",
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "fa264e5dfa9bee1148464725eca2e54f0e855bab13ca970cd67f938dd153a521",
+  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "c674bc8d2224ac23026dae0495f56f32a28d5c91a1dbc9f463a80df437551963",
+  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "4b9f708eb58f349c6a3f80979c99a25e506eab3f895c40c206d844a8069883f1"
+};
+
+const previousStock = [{
+  version: "1.2.3",
   build: 27215608,
   archive: "20d244d7e5e49c9cb4f0e28ee1dc58548e69ad56aaea21d78fe3672b3b6e847f",
   payload: "208917f733273db7a7270d9bd58cafb6bae85395d188cfbb438b5122c9f32268",
   executable: "6b53cdab1a97317d00fd02b5c7fe6471f1b44c86929ac379b1029f2392d36048",
   worker: "6b6bd75d1b54ce280fa7ce6395c2c38d5ba53f2a4931d1b2dacfd841273385d9",
   renderer: "e42fd0c369fa562d180a601d3a4963f4447d726ec190b3c8d4a231a079aaab21",
-};
-
-const stockDataHashes = {
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "dc9d081af6c44b9cca0e233a9d43f2cdf3d9e93b49a427f5fc25dc0c6fc5a17e",
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "8b9a1663dd8dcb2d653d5e86a6e41b87689fce2f4ab350b49d03be112f2bfc40",
-  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "5d22adf961f3bc5952e1be90f5f647e37a3dc957447234f84cb6b604e6f4dfcd",
-  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "91aede2a29e70da876201087bef37af72b4c205b3bf83576ec911e0d72d4b3f2"
-};
-
-const previousStock = [{
+}, {
   version: "1.2.3",
   build: 27214255,
   archive: "c9f31c4c347608933b591c2e8e03c0388d85deb4667fe799942e7ab80d1156ed",
@@ -90,7 +99,7 @@ const previousStock = [{
   worker: "20a49734f11daa32d905dc9e07c7704d9d0aa73ab8dcc0902f6e81ce7e1be0bd",
 }];
 
-// The first PPO package for this exact 1.2.3 depot has no same-build predecessor.
+// The first PPO package for this exact 1.2.8 depot has no same-build predecessor.
 const previousPpo = [];
 const backups = { archive: "backupArchive", worker: "backupWorker", executable: "backupExecutable" };
 
@@ -285,6 +294,12 @@ function stockRuntime(hashes) {
 }
 
 function verifyBackups(files, state) {
+  // A Steam refresh can leave PPO's old unpacked renderer behind.
+  if (state.hashes.renderer !== null &&
+      state.hashes.renderer !== "154e00727e63fb8d938ccdaf2e83539d5ef29993e01f6f1dfba70e7e23229ba5" &&
+      state.hashes.renderer !== sha256(buildRenderer(files.archive, state.headers.archive))) {
+    throw new Error("Unknown detached renderer. Preserve it and resolve the conflict before installing PPO.");
+  }
   const existing = Object.entries(backups).filter(([, key]) => state.hashes[key] !== null);
   if (!existing.length) return { existing, stock: null };
   const stock = [currentStock, ...previousStock].find(profile =>

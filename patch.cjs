@@ -42,9 +42,9 @@ const { patchPartyDomesticRenderer } = require("./party-domestic-ui.cjs");
 
 const { createNativePatcher } = require("./native-hooks.cjs");
 
-const version = "1.2.3";
-const rendererHash = "e42fd0c369fa562d180a601d3a4963f4447d726ec190b3c8d4a231a079aaab21";
-const workerHash = "6b6bd75d1b54ce280fa7ce6395c2c38d5ba53f2a4931d1b2dacfd841273385d9";
+const version = "1.2.8";
+const rendererHash = "c8cf5ea6fa994b37b9739659ba797f26e93f0ecf1381035ca685172dd89eb91e";
+const workerHash = "8bf0e7fa365029b6397afc550296779d87eda99a2faa3f3292f31daf06419951";
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const axes = [
   { id: "econ", title: "Economy", low: "Statist", high: "Market" },

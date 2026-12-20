@@ -107,6 +107,14 @@ function recoverTransaction({ stage, game, valid }) {
 function withInstallerTransaction(files, action) {
   const transaction = transactionPaths(files);
   const { resources, game, stage } = transaction;
+  // Never recover a transaction through a redirected game subdirectory.
+  for (const folder of new Set(Object.values(files).map(file => path.dirname(file)))) {
+    for (let dir = folder; dir !== game; dir = path.dirname(dir)) {
+      if (path.dirname(dir) === dir || !fs.lstatSync(dir).isDirectory()) {
+        throw new Error("Unexpected installer directory: " + dir);
+      }
+    }
+  }
   const lock = fs.mkdtempSync(path.join(resources, `.party-mod-lock-${process.pid}-`));
   try {
     for (const entry of fs.readdirSync(resources, { withFileTypes: true })) {
