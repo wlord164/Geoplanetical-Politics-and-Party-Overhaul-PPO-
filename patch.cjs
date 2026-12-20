@@ -749,6 +749,7 @@ function patchRenderer(bytes) {
   // Switching actor after closing Legislation can reset an already released stock lease.
   js = replaceOnce.native(js, 'this._lawInertLease?.release?.(),this._lawInteractionLease?.dispose?.(),this._lawInteractionLease=null',
     'this._lawInertLease?.active&&this._lawInertLease.release(),this._lawInteractionLease?.dispose?.(),this._lawInteractionLease=null');
+  js = require("./founding-slate.cjs").patchFounding(js, replaceOnce.native, true);
   return replaceOnce.finish(js);
 }
 
@@ -938,6 +939,7 @@ function QKt(e,t,A){`);
     'const holding=hn(e)?.hh?.[String(t.key)];' +
     'if(holding?.bearer===d.groupId&&B.householdTransfers.length)holding.bearer=a.groupId;' +
     'c=JSn(e,d.id,a.id,');
+  worker = require("./founding-slate.cjs").patchFounding(worker, replaceOnce.native, false);
   return replaceOnce.finish(require("./frontline-worker.cjs").patchFrontlineWorker(worker, replaceOnce));
 }
 
