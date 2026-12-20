@@ -918,6 +918,14 @@ function QKt(e,t,A){`);
     'let u=Io(e);if(!gpmActionMatchesActor(l,u))return{ok:false,reason:"stale_actor",message:"Player control changed. Refresh this view and try again."};return Te(e,r,{...l,speakerId:u.representativeId,partyId:u.partyId,roleId:u.parliamentaryRole})');
   worker = patchOpeningRegisterWorker(worker, replaceOnce);
   worker = patchRegisterPeopleWorker(worker, replaceOnce, openingRegister);
+  // Stock consolidates all accounts of an empty social group into the surviving
+  // household. Follow that transfer with the book owner, without another posting.
+  const moved = 'd$(e.finance,B.householdTransfers,E,e.day||0,{membership:!0}),c=JSn(e,d.id,a.id,';
+  worker = replaceOnce.native(worker, moved,
+    'd$(e.finance,B.householdTransfers,E,e.day||0,{membership:!0});' +
+    'const holding=hn(e)?.hh?.[String(t.key)];' +
+    'if(holding?.bearer===d.groupId&&B.householdTransfers.length)holding.bearer=a.groupId;' +
+    'c=JSn(e,d.id,a.id,');
   return replaceOnce.finish(require("./frontline-worker.cjs").patchFrontlineWorker(worker, replaceOnce));
 }
 
