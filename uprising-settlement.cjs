@@ -18,6 +18,8 @@ function gpmTruceEligible(sim,parent,opponent,war) {
 function patchSettlement(source,replace,renderer) {
   function change(a,b){source=replace(source,a,b);}
   if (renderer) {
+    change('(!hasCurrentQuote && (action === "review" || action === "declare"))',
+      '(!hasCurrentQuote && (action === "review" || action === "reviewBills" || action === "declare"))');
     change('actions(button("review", "Review Declaration"), button("refresh", "Refresh"))',
       'actions(button("review", "Review Declaration"), button("reviewBills", "Review with postwar bills"), button("refresh", "Refresh"))');
     change('} else if (action === "review" || action === "cancel") {',`} else if (action === "review" || action === "reviewBills" || action === "cancel") {

@@ -4,7 +4,7 @@ A Geoplanetical mod that expands party politics, elections, uprisings, and histo
 
 ## Install or update
 
-Requires **Geoplanetical 1.2.3 on Windows Steam (depot manifest 4704045698912176226)**, [Node.js LTS](https://nodejs.org/en/download), and about 4 GB free on the Steam library drive.
+Requires **Geoplanetical 1.2.8 on Windows Steam (build 27532959, depot manifest 6489347635860448868)**, [Node.js LTS](https://nodejs.org/en/download), and about 4 GB free on the Steam library drive.
 
 1. Close Geoplanetical and extract the PPO ZIP into a new folder.
 2. Run `Install Party Mod.cmd` from the newly extracted folder, even if PPO is already installed.
@@ -21,6 +21,19 @@ To remove PPO, close the game and run `Restore Original Game.cmd` from that fold
 - **Defense → Frontline** or **At War** to organize armies and issue orders on the war map.
 
 You can continue an existing campaign. Start a new game to load the January 1, 2026 opening register. PPO includes its opening names and portrait assets. The two Workshop party identity mods can be disabled.
+
+### What changed
+
+- Found a party with a quick preset or choose how its members divide among currents. The opening seat and support previews show limits. Check the actual result after founding.
+- Register a branch under My Party, meet residents and invite contacts to join. Review your staff assignments and law forecasts before committing resources.
+- In a minority government, review the signatories and bill deadline under Support Agreement. Filing the agreed bill fulfills the promise even if the vote fails. Older agreements keep their original terms.
+- A foreign grant is a one-time choice by default. A continuing arrangement allows up to three grants in two years. Each payment needs a new decision. Withdrawing ends future requests and leaves accepted grants in place.
+- Eligible uprising donors may offer equipment from spare stocks. Leave seven days for delivery and keep a qualifying headquarters, or return the shipment. At declaration, choose the founding charter or review individual bills after victory.
+- In Buildings, apply one program while keeping other edits open. Research lists can be filtered by era. Search for a bloc by a member country.
+
+### Recovery
+
+Keep a copy of your campaign before upgrading and use Save As for the first updated save. If Steam has refreshed the game, close it and run the new installer again. If installation is interrupted, leave the backups in place and rerun the installer. If PPO reports an unknown build or changed files, stop and preserve those files. Restore the matching originals or verify the game through Steam before installing a compatible PPO version. Steam verification can replace other game-file changes. Keep your separate mod backups.
 
 ### Frontline orders
 

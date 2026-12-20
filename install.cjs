@@ -316,11 +316,13 @@ function verifyPatchedRuntime(files, state) {
   }
   const patch = buildPatch(files.backupArchive, files.backupWorker, files.backupExecutable);
   const current = Object.entries(patch).every(([key, bytes]) => state.hashes[key] === sha256(bytes));
-  if (!current && !previousPpo.some(profile => Object.entries(profile).every(([key, hash]) => state.hashes[key] === hash))) {
+  const missingRenderer = state.hashes.renderer === null &&
+    ["archive", "executable", "worker"].every(key => state.hashes[key] === sha256(patch[key]));
+  if (!current && !missingRenderer && !previousPpo.some(profile => Object.entries(profile).every(([key, hash]) => state.hashes[key] === hash))) {
     throw new Error("The active game files are mixed or differ from this PPO build. Run Steam Verify Integrity before retrying.");
   }
   verifyArchivePayload(files.archive, state.headers.archive);
-  return current ? null : patch;
+  return current ? null : missingRenderer ? { renderer: patch.renderer } : patch;
 }
 
 function preserveStockLeftovers(files, staged, backupState, detachedRenderer) {
@@ -385,8 +387,8 @@ function stagePatch(files, originalArchive, staged, patch) {
   return Object.entries(replacements).map(([key, stagedFile]) => [stagedFile, files[key]]);
 }
 
-function holdPatchedRuntime(files, staged) {
-  return ["renderer", "worker", "archive", "executable"].map(key =>
+function holdPatchedRuntime(files, staged, state) {
+  return ["renderer", "worker", "archive", "executable"].filter(key => state.hashes[key] !== null).map(key =>
     [files[key], path.join(staged, "previous-" + path.basename(files[key]))]);
 }
 
@@ -395,7 +397,14 @@ function installPatch(files, state, staged, commit) {
     const update = verifyPatchedRuntime(files, state);
     if (update) {
       fs.mkdirSync(staged);
-      commit([...holdPatchedRuntime(files, staged), ...stagePatch(files, files.backupArchive, staged, update)]);
+      if (!update.archive) {
+        const renderer = path.join(staged, "app.bundle.js");
+        fs.writeFileSync(renderer, update.renderer, { flag: "wx", flush: true });
+        if (sha256(fs.readFileSync(renderer)) !== sha256(update.renderer)) throw new Error("Renderer verification failed");
+        commit([[renderer, files.renderer]]);
+        return;
+      }
+      commit([...holdPatchedRuntime(files, staged, state), ...stagePatch(files, files.backupArchive, staged, update)]);
     }
     return;
   }
@@ -427,7 +436,7 @@ function restorePatch(files, state, staged, commit) {
 
   verifyPatchedRuntime(files, state);
   fs.mkdirSync(staged);
-  const moves = holdPatchedRuntime(files, staged);
+  const moves = holdPatchedRuntime(files, staged, state);
   for (const [key, backupKey] of Object.entries(backups)) moves.push([files[backupKey], files[key]]);
   commit(moves);
 }

@@ -1,12 +1,22 @@
 Politics and Party Overhaul (PPO)
 
-This Windows patch supports Geoplanetical 1.2.2, Windows Steam depot 940231, manifest 1283696448527726371 (app build 27160664). Install Node.js LTS from https://nodejs.org/en/download if needed. Allow about 4 GB of free space on the Steam library drive for backups and staging.
+This Windows patch supports Geoplanetical 1.2.8, Windows Steam depot 940231, manifest 6489347635860448868 (app build 27532959). Install Node.js LTS from https://nodejs.org/en/download if needed. Allow about 4 GB of free space on the Steam library drive for backups and staging.
 
 Close Geoplanetical and use Extract All on the PPO installer ZIP. Double-click Install Party Mod.cmd in the extracted folder. Run the new installer again to update a recognized PPO installation, including after Steam Verify Integrity restores the supported game files. Once the installer reports success, start the game through Steam. If Steam discovery fails, find the game folder with Steam's Browse Local Files and pass that folder as a quoted argument to Install Party Mod.cmd.
 
 Start a new campaign to apply the January 1, 2026 opening register. In Politics > Legislative agenda, hover over a partisan seat for its party name. Select the seat or open the party from the list below it to see its leadership and PPO ideology. Neutral dots denote seats without an assigned party and vacancies. Party ideology labels use the closest PPO equivalent supported by the register or a published estimate. Open Situation to see executive officeholders.
 
 If a campaign stopped during monthly finance with corporate-profit:working-capital:insufficient-balance, update PPO and load the last save from before the error. PPO reconciles identified working-capital assignments on load. Advance the campaign and save again to persist the repair.
+
+Party decisions in 1.2.8
+
+An agreement offer lasts up to 35 days. Confidence support lasts up to 120 days, subject to the remaining term. The lead party has at most 45 days to introduce the promised bill. The agreement screen shows the actual deadline and filing record. The opposition keeps its own votes on ordinary legislation. An unsigned agreement in an older save stays unsigned.
+
+Use Congress to check recognition, selection rules, eligible representatives and deadlines. A nomination follows the current charter. Check the current mandate again after a leadership change. Registering a branch, meeting residents and recruiting members use the existing regional project queue. A petition can point you to a bill, which still follows normal legislative procedure.
+
+Review the donor, amount and disclosure terms before accepting a grant. Private funding can be exposed. Spending reduces what you can return. An ongoing relationship lets you request another grant within its limits. A pending offer from a retired donor needs a new decision from its successor.
+
+When reviewing inherited wars after victory, read each settlement before signing. A bilateral offer can include a five-year non-aggression treaty. Choosing postwar bills leaves individual proposals for the ordinary legislature.
 
 New campaigns start with 12 playable wartime administrations across Sudan, Yemen, Somalia, Libya, Myanmar, the Democratic Republic of the Congo, and Syria. Each uses the game's country inspector, flag, leadership, governing institutions, military, and diplomacy. Libya keeps its opening ceasefire. Existing campaigns retain their saved territorial ownership.
 

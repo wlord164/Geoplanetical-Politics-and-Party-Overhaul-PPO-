@@ -50,9 +50,44 @@ function gpmDepositPoint(sim,request,country,site) {
   return verify(province.__centroid?.[1],province.__centroid?.[0]);
 }
 
+function gpmSaveRetiredBanks(sim,data) {
+  // Native restore drops accounts for dissolved countries. Omit only empty
+  // PPO records on the serialized copy and leave all asset recovery to stock.
+  for (const key of Object.keys(data.cb)) {
+    if (!key.startsWith("gpm-historical-") && !key.startsWith("ppo-uprising-")) continue;
+    if (sim.countries.has(key) || !sim.graveyard?.has(key)) continue;
+    const bank=data.cb[key], crypto=data.crypto;
+    const account=crypto?.hh?.[key], farm=crypto?.mining?.byCountry?.[key];
+    if (bank.orders || bank.fix || bank.forcedSale || bank.forcedSince!=null ||
+        ["goldT","goldBookBn","goldCostBn","pendingBn","frozenBn","saleT","sellToT"].some(k=>bank[k]!==0) ||
+        crypto?.cb?.[key] || (account && ["btc","eth","bookBn","stableBn"].some(k=>account[k]!==0)) ||
+        (farm && (farm.heldBtc!==0 || farm.twh!==0 || farm.twhJ0!==0 || farm.stateTWh || farm.stateCut || farm.stateMargins))) continue;
+    delete data.cb[key];
+    delete crypto?.adoption?.[key];
+    delete crypto?.hh?.[key];
+    delete crypto?.mining?.byCountry?.[key];
+  }
+  return data;
+}
+
 function patchReview(source,replace,renderer) {
   function change(a,b){source=replace(source,a,b);}
   if (!renderer) {
+    change('function HWr(e){',gpmSaveRetiredBanks+"\nfunction HWr(e){");
+    const capture="return{schema:bWr,gold:structuredClone(t.gold),cb:r,crypto:pWr(t.crypto)}";
+    change(capture,"return gpmSaveRetiredBanks(e,"+capture.slice(6)+")");
+    // Keep a receipt on the filing when the native decision leaves the active list.
+    const status='function $ye(e,t,r,a){';
+    change(status,status+`
+      const pact=e.gpmSupportAgreement?.current;
+      if (pact?.version===2 && pact.filing?.procedureId===t && t && pact.filing.resolvedDay==null) {
+        pact.filing.result=r;
+        pact.filing.resolvedDay=a;
+      }
+    `);
+    change('billStatus: agreement.procedureId ? country.procedures?.find',
+      'billStatus: agreement.procedureId ? agreement.filing?.result || country.procedures?.find');
+    change('gpmFactionObserveLaw(e,t,r,i,t.laws[r.lawId])','gpmFactionObserveLaw(e,t,r,A,t.laws[r.lawId])');
     const anchor="return f?.reserveQty>0?t.subjectKey?ZHo(e,Q,f):{lat:f.lat,lon:f.lon}:null";
     change(anchor,"return gpmDepositPoint(e,t,Q,f)");
     change("function aYo(",""+gpmDepositPoint+"\nfunction aYo(");
