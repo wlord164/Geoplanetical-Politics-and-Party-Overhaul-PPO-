@@ -500,7 +500,10 @@ function gpmHistoricalLabelPath(globe, state, item, id, text) {
       }
       return null;
     };
-    path = tH(localWorld, key, ownerAt, measure).map(fit).find(Boolean);
+    for (const candidate of tH(localWorld, key, ownerAt, measure)) {
+      path = fit(candidate);
+      if (path) break;
+    }
     if (!path || item.mask?.widthDegrees < .025) {
       const alternate = fallback();
       const score = value => value && Math.min(value.length / Math.max(1, measure), value.cap * iH / Hue);
@@ -1120,23 +1123,37 @@ async function gpmPrepareHistoricalMap(globe, session) {
   try {
     if (state.fillTexture) globe.renderer.initTexture(state.fillTexture);
     if (state.controlAtlas) globe.renderer.initTexture(state.controlAtlas.texture);
-    let frame = performance.now();
-    for (const label of state.labels) {
-      if (globe._gpmHistoricalMap !== state || He !== session) return;
-      const item = label.el._gpmHistoricalLocation;
-      for (const button of label.el.children) {
-        const id = button.dataset.actorId;
-        const text = button.textContent.toLocaleUpperCase(Q());
-        const compact = (item.mask?.widthDegrees < .25 || item.nativeKey && item.provinceKeys.length === 1) &&
-          gpmHistoricalCompactFactionNames[id];
-        gpmHistoricalLabelPath(globe, state, item, id, text);
-        if (compact && text !== compact) gpmHistoricalLabelPath(globe, state, item, id, compact);
-      }
-      if (performance.now() - frame >= 8) {
-        await Zc();
-        frame = performance.now();
+    // Match the political label visibility test. Warm the far side after
+    // the first frame, abandoning stale layouts when a new view arrives.
+    const layout = state.labels;
+    const hidden = [];
+    async function warm(labels, initial) {
+      let frame = performance.now();
+      for (const label of labels) {
+        if (state.labels !== layout) return;
+        if (initial && label.nrm.dot(globe.camera.position) <= pt && !label.el._gpmHistoricalLocation.mask) {
+          hidden.push(label);
+          continue;
+        }
+        if (globe._gpmHistoricalMap !== state || He !== session) return;
+        const item = label.el._gpmHistoricalLocation;
+        for (const button of label.el.children) {
+          const id = button.dataset.actorId;
+          const text = button.textContent.toLocaleUpperCase(Q());
+          const compact = (item.mask?.widthDegrees < .25 || item.nativeKey && item.provinceKeys.length === 1) &&
+            gpmHistoricalCompactFactionNames[id];
+          gpmHistoricalLabelPath(globe, state, item, id, text);
+          if (compact && text !== compact) gpmHistoricalLabelPath(globe, state, item, id, compact);
+        }
+        if (performance.now() - frame >= 8) {
+          await Zc();
+          frame = performance.now();
+        }
       }
     }
+    await warm(layout, true);
+    if (globe._gpmHistoricalMap !== state || He !== session) return;
+    if (hidden.length) void Zc().then(() => warm(hidden, false)).catch(error => console.warn("[PPO] Label preparation failed", error));
     if (globe._nlNodes) {
       for (const key of state.pendingNativeLabelRefits || []) {
         const feature = globe.world.byKey.get(key);
@@ -1183,7 +1200,7 @@ async function gpmRefreshHistoricalMap(globe, session, territoryChanged = false)
     const result = !territoryChanged && initial && initial.day === day && initial.revision === commitRevision
       ? initial.data : await Ye(session, "gpm.historicalMap");
     if (globe._gpmHistoricalMap === state && He === session && revision === state.territoryRevision &&
-        Array.isArray(result?.regions)) {
+        day === session.day && commitRevision === session.status?.commitRevision && Array.isArray(result?.regions)) {
       gpmPaintHistoricalMap(globe, state, result);
       state.lastDay = day;
       state.lastCommitRevision = commitRevision;

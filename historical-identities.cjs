@@ -3,7 +3,6 @@
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
-const assetTypes = { jpg: "jpeg", jpeg: "jpeg", png: "png", webp: "webp" };
 
 const historicalNamePools = {
   // Igbo personal names and surnames documented in https://philarchive.org/archive/IBETOA
@@ -61,9 +60,7 @@ function patchHistoricalNameWorker(source, replaceOnce) {
 
 function readAsset(file, extension, assets) {
   if (assets && !assets.has(file)) {
-    const bytes = readFileSync(join(__dirname, file));
-    if (!bytes.length) throw new Error("Empty historical identity image: " + file);
-    assets.set(file, `data:image/${assetTypes[extension]};base64,${bytes.toString("base64")}`);
+    assets.set(file, "./ppo-media/" + file);
   }
   return file;
 }

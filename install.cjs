@@ -5,7 +5,7 @@ const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const { version, patchRenderer, patchWorker, sha256 } = require("./patch.cjs");
-const { withInstallerTransaction } = require("./installer-transaction.cjs");
+const { withInstallerTransaction } = require("./installer/transaction.cjs");
 // Windows Steam depot 940231, manifest 6489347635860448868.
 const currentStock = {
   version,
@@ -100,7 +100,14 @@ const previousStock = [{
 }];
 
 // The first PPO package for this exact 1.2.8 depot has no same-build predecessor.
-const previousPpo = [];
+const media = require("./installer/media.cjs");
+const previousPpo = [{
+  // PPO d6da539, same Steam depot. Archive identity is the ASAR header digest.
+  archive: "b06780f50e6d3a4e16b9ca82d464b2bc6fa81ec057230b64804e5a46249ddeed",
+  renderer: "e0aba4b01b8d244d6a64770b178a1f06b07f976151fa902342f58372153f36c6",
+  worker: "ee55c1a438a1f27a4d18698e067ae768dc7501fd2bdaefb0593b14f1447a1968",
+  executable: "97bed30e28e778dc8134cc815a9709ed85dd883140381c61481eeaa89fb6ecf6",
+}];
 const backups = { archive: "backupArchive", worker: "backupWorker", executable: "backupExecutable" };
 
 function steamGamePath() {
@@ -182,20 +189,8 @@ function patchedArchiveHeader(header, renderer, worker) {
   return bytes;
 }
 
-function writePatchedArchive(original, target, headerBytes) {
+function writePatchedArchive(original, target, headerBytes, images) {
   const header = openArchive(original);
-  if (headerBytes.length === header.length) {
-    fs.copyFileSync(original, target, fs.constants.COPYFILE_EXCL);
-    const fd = fs.openSync(target, "r+");
-    try {
-      if (fs.writeSync(fd, headerBytes, 0, headerBytes.length, 16) !== headerBytes.length)
-        throw new Error("Could not finish the game archive");
-      fs.fsyncSync(fd);
-    } finally { fs.closeSync(fd); }
-    return;
-  }
-  // ASAR entry offsets are relative to the payload. Only the header pickle
-  // grows, so every packaged file can be copied at its existing offset.
   const aligned = Math.ceil(headerBytes.length / 4) * 4;
   const prefix = Buffer.alloc(16);
   prefix.writeUInt32LE(4, 0);
@@ -217,6 +212,7 @@ function writePatchedArchive(original, target, headerBytes) {
         fs.writeFileSync(output, chunk.subarray(0, count));
         offset += count;
       }
+      fs.writeFileSync(output, images);
       fs.fsyncSync(output);
     } finally { fs.closeSync(output); }
   } finally { fs.closeSync(input); }
@@ -234,14 +230,28 @@ function getFiles(game) {
     backupExecutable: executable + ".party-mod-original" };
 }
 
-function verifyArchivePayload(file, { offset }, expected = currentStock.payload) {
+function verifyArchivePayload(file, { offset, json }, expected = currentStock.payload) {
   const hash = createHash("sha256");
   const chunk = Buffer.allocUnsafe(16 * 1024 * 1024);
   const fd = fs.openSync(file, "r");
   try {
     let position = offset;
-    for (let count; (count = fs.readSync(fd, chunk, 0, chunk.length, position)); position += count) {
-      hash.update(chunk.subarray(0, count));
+    const packed = json.files.renderer.files["ppo-media"];
+    const end = fs.fstatSync(fd).size;
+    const stockEnd = packed ? end - media.size : end;
+    function consume(limit, target) {
+      while (position < limit) {
+        const count = fs.readSync(fd, chunk, 0, Math.min(chunk.length, limit - position), position);
+        if (!count) throw Error("Truncated archive");
+        target.update(chunk.subarray(0, count));
+        position += count;
+      }
+    }
+    consume(stockEnd, hash);
+    if (packed) {
+      const images = createHash("sha256");
+      consume(end, images);
+      if (images.digest("hex") !== media.digest) throw Error("PPO media verification failed");
     }
   } finally {
     fs.closeSync(fd);
@@ -266,9 +276,10 @@ function buildPatch(archive, worker, executable) {
   verifyArchivePayload(archive, header);
   const rendererBytes = buildRenderer(archive, header);
   const workerBytes = patchWorker(fs.readFileSync(worker));
+  const images = media.collectMedia(header.json.files.renderer.files, fs.statSync(archive).size - header.offset);
   const headerBytes = patchedArchiveHeader(header, rendererBytes, workerBytes);
   const executableBytes = updateArchiveDigest(fs.readFileSync(executable), header.hash, sha256(headerBytes));
-  return { archive: headerBytes, worker: workerBytes, renderer: rendererBytes, executable: executableBytes };
+  return { files: { archive: headerBytes, worker: workerBytes, renderer: rendererBytes, executable: executableBytes }, images };
 }
 
 function fileIdentity(file) {
@@ -296,6 +307,7 @@ function stockRuntime(hashes) {
 function verifyBackups(files, state) {
   // A Steam refresh can leave PPO's old unpacked renderer behind.
   if (state.hashes.renderer !== null &&
+      !previousPpo.some(prior => prior.renderer === state.hashes.renderer) &&
       state.hashes.renderer !== "154e00727e63fb8d938ccdaf2e83539d5ef29993e01f6f1dfba70e7e23229ba5" &&
       state.hashes.renderer !== sha256(buildRenderer(files.archive, state.headers.archive))) {
     throw new Error("Unknown detached renderer. Preserve it and resolve the conflict before installing PPO.");
@@ -314,7 +326,7 @@ function verifyPatchedRuntime(files, state) {
       state.hashes.backupWorker !== currentStock.worker || state.hashes.backupExecutable !== currentStock.executable) {
     throw new Error(`The active files are not verified Geoplanetical ${version}, Steam build ${currentStock.build}. Run Steam Verify Integrity before retrying.`);
   }
-  const patch = buildPatch(files.backupArchive, files.backupWorker, files.backupExecutable);
+  const { files: patch, images } = buildPatch(files.backupArchive, files.backupWorker, files.backupExecutable);
   const current = Object.entries(patch).every(([key, bytes]) => state.hashes[key] === sha256(bytes));
   const missingRenderer = state.hashes.renderer === null &&
     ["archive", "executable", "worker"].every(key => state.hashes[key] === sha256(patch[key]));
@@ -322,7 +334,7 @@ function verifyPatchedRuntime(files, state) {
     throw new Error("The active game files are mixed or differ from this PPO build. Run Steam Verify Integrity before retrying.");
   }
   verifyArchivePayload(files.archive, state.headers.archive);
-  return current ? null : missingRenderer ? { renderer: patch.renderer } : patch;
+  return current ? null : missingRenderer ? { renderer: patch.renderer } : { ...patch, images };
 }
 
 function preserveStockLeftovers(files, staged, backupState, detachedRenderer) {
@@ -377,7 +389,7 @@ function stagePatch(files, originalArchive, staged, patch) {
     archive: path.join(staged, "app.asar"),
     executable: path.join(staged, "Geoplanetical.exe"),
   };
-  writePatchedArchive(originalArchive, replacements.archive, patch.archive);
+  writePatchedArchive(originalArchive, replacements.archive, patch.archive, patch.images);
   const header = openArchive(replacements.archive);
   if (header.hash !== sha256(patch.archive)) throw new Error("The staged archive failed verification");
   verifyArchivePayload(replacements.archive, header);
@@ -410,9 +422,10 @@ function installPatch(files, state, staged, commit) {
   }
 
   const prior = verifyBackups(files, state);
-  const patch = buildPatch(files.archive, files.worker, files.executable);
+  const { files: payload, images } = buildPatch(files.archive, files.worker, files.executable);
 
   fs.mkdirSync(staged);
+  const patch = { ...payload, images };
   const { moves, legacy } = preserveStockLeftovers(files, staged, prior, state.hashes.renderer !== null);
   for (const [key, backupKey] of Object.entries(backups)) moves.push([files[key], files[backupKey]]);
   commit([...moves, ...stagePatch(files, files.archive, staged, patch)], legacy);

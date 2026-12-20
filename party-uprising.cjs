@@ -19,8 +19,6 @@ function patchUprisingWorker(source, replaceOnce) {
       "registerPartyCongressSize();\n" + workerCode + "\nconst gpmRegionalRules"],
     ["this.sim=g,r?retirePartyCongresses(g)",
       "this.sim=g,!r&&gpmUprising.captureStartingIdentities(g),r?retirePartyCongresses(g)"],
-    ['if (party.gpmForeignFunding) advancePartyForeignFunding(sim, country, party);',
-      'if (party.gpmForeignFunding) advancePartyForeignFunding(sim, country, party);\n      if (party.gpmUprisingPreparations) gpmUprising.advancePreparations(sim, country, party);'],
     ["t.parties.map(A=>({...A,view:{color:p9(A)",
       "t.parties.map(({gpmUprisingPreparations,gpmForeignFunding,...A})=>({...A,view:{color:p9(A)"],
     ['(A==="gpm.foreignFunding"?',

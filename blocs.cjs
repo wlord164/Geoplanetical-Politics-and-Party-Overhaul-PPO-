@@ -38,7 +38,11 @@ async function gpmShowBlocs(globe,session) {
     if(!current())return;
     const rows=(view.organizations||[]).filter(x=>x.status==="active"&&x.memberKeys?.length)
       .map(tFt).sort((a,b)=>a.label.localeCompare(b.label));
+    let drawn;
     const draw=()=>{
+      const revision=session.status?.commitRevision;
+      if(drawn && drawn.id===choice.value && drawn.revision===revision && drawn.borders===globe.world.borders)return;
+      drawn={id:choice.value,revision,borders:globe.world.borders};
       for(const {mesh} of state.nativeLabels?.values()||[])gpmDropHistoricalLabel(mesh);
       state.nativeLabels?.clear();
       state.labelPaths?.clear();

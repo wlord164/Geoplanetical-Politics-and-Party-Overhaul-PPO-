@@ -11,6 +11,10 @@ const hash = text => createHash("sha256").update(text).digest("hex");
 function createNativePatcher(kind, replaceUnique) {
   const hooks = targets[kind];
   let index = 0;
+  function apply(source, anchor, replacement, label) {
+    try { return replaceUnique(source, anchor, replacement); }
+    catch (error) { throw new Error("PPO " + kind + " " + label + " failed: " + error.message, { cause: error }); }
+  }
 
   function replace(source, before, after) {
     const hook = hooks[index++];
@@ -19,7 +23,7 @@ function createNativePatcher(kind, replaceUnique) {
     }
     const anchor = hook[1] ?? normalize(before);
     const authored = normalize(after);
-    if (!hook[2]) return replaceUnique(source, anchor, authored);
+    if (!hook[2]) return apply(source, anchor, authored, index);
     if (hash(authored) !== hook[2]) {
       throw new Error("Unexpected PPO " + kind + " replacement at " + index);
     }
@@ -30,10 +34,10 @@ function createNativePatcher(kind, replaceUnique) {
       replacement += authored.slice(offset, start) + text;
       offset = end;
     }
-    return replaceUnique(source, anchor, replacement + authored.slice(offset));
+    return apply(source, anchor, replacement + authored.slice(offset), index);
   }
 
-  replace.native = (source, before, after) => replaceUnique(source, normalize(before), normalize(after));
+  replace.native = (source, before, after) => apply(source, normalize(before), normalize(after), "direct edit after " + index);
   replace.finish = source => {
     if (index !== hooks.length) {
       throw new Error("Incomplete PPO " + kind + " patch");
