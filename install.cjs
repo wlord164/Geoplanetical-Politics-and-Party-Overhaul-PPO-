@@ -101,6 +101,12 @@ const previousStock = [{
 
 const media = require("./installer/media.cjs");
 const previousPpo = [{
+  // PPO 8235862, same Steam depot. Archive identity is the ASAR header digest.
+  archive: "468ba06e4ba8ec0668392a854ce75c70451244513878b5aff8d4aa2e2b846e92",
+  executable: "f7fde9d897d67d76f1632a17b5f6c6bba98c0dfa6d759a7cd1284b418cfe25cc",
+  renderer: "418c035fb9e871a015bcc07e5efb60d33c0dbce0c1dfad8bf6ab1fc3bfae7516",
+  worker: "1eb68ed2bc412a46dffad9ccdb585591a0adf70add2c1fc60fe6b3167bf855d8",
+}, {
   // PPO 12e42b5, same Steam depot. Archive identity is the ASAR header digest.
   archive: "f031cfb978092f2697b6834bee3acd5a84d593edeab1e88a74add754707ffac2",
   renderer: "418c035fb9e871a015bcc07e5efb60d33c0dbce0c1dfad8bf6ab1fc3bfae7516",
