@@ -2,6 +2,7 @@
 function gpmCloseBlocs(globe) {
   const state=globe?._gpmBlocs;
   if(!state)return;
+  document.getElementById("gpm-bloc-map")?.setAttribute("aria-pressed","false");
   state.box.remove();
   for(const {mesh} of state.nativeLabels?.values()||[])gpmDropHistoricalLabel(mesh);
   state.nativeLabelLayer?.removeFromParent();
@@ -13,7 +14,8 @@ async function gpmShowBlocs(globe,session) {
   gpmCloseBlocs(globe);
   const box=document.createElement("section");
   box.className="mcard";box.dataset.gpmBlocs="";
-  box.style.cssText="position:fixed;right:3vw;top:15vh;width:min(330px,80vw);max-height:68vh;overflow:auto;z-index:80;padding:14px;background:#14232ff5;color:#eee;display:grid;gap:8px";
+  box.setAttribute("aria-label","Bloc organizations");
+  document.getElementById("gpm-bloc-map")?.setAttribute("aria-pressed","true");
   const state=globe._gpmBlocs={box,session,day:session.day};
   document.body.appendChild(box);
   const current=()=>globe._gpmBlocs===state && session===Ze;

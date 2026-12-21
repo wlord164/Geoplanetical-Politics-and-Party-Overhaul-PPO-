@@ -526,31 +526,6 @@ function bindElectorateWidth(view) {
   const body = content.querySelector("#content-body");
   if (!body) return;
 
-  if (!document.getElementById("gpm-electorate-style")) {
-    const style = document.createElement("style");
-    style.id = "gpm-electorate-style";
-    style.textContent = `
-      #content .gpm-electorate-width { display: none; }
-      #workspace #content:has(#content-body[aria-labelledby="module-tab-politics-electorat"]) {
-        --gpm-rail-width: var(--rail-w);
-        --gpm-room: max(0px, calc(100cqw - var(--gpm-rail-width) - var(--ix-w) - 2 * var(--pad)));
-        --gpm-compact: min(440px, var(--gpm-room));
-        --gpm-wide: min(1320px, var(--gpm-room));
-        width: calc(var(--gpm-compact) + (var(--gpm-wide) - var(--gpm-compact)) * var(--gpm-width, .32));
-      }
-      #workspace.map-mode #content:has(#content-body[aria-labelledby="module-tab-politics-electorat"]),
-      #workspace:has(#nav-map:not(.hidden)) #content:has(#content-body[aria-labelledby="module-tab-politics-electorat"]) {
-        --gpm-rail-width: calc(var(--rail-w) + var(--rail-map-w));
-      }
-      #content:has(#content-body[aria-labelledby="module-tab-politics-electorat"]) .gpm-electorate-width {
-        display: flex; justify-content: flex-end; align-items: center; gap: var(--gap-2);
-        margin: var(--gap-1) var(--gap-4); color: var(--text-2); font-size: var(--fs-body);
-      }
-      .gpm-electorate-width input { width: min(180px, 45%); min-width: 0; accent-color: var(--text-2); }
-    `;
-    document.head.append(style);
-  }
-
   const key = "geoplanetical-party-mod:electorate-width";
   const label = document.createElement("label");
   label.className = "gpm-electorate-width";
@@ -560,6 +535,7 @@ function bindElectorateWidth(view) {
   input.min = "0";
   input.max = "100";
   input.value = "32";
+  input.setAttribute("aria-controls", body.id);
   try {
     const saved = localStorage.getItem(key);
     if (saved !== null && Number.isFinite(Number(saved))) input.value = saved;
@@ -767,6 +743,7 @@ function patchRenderer(bytes) {
   js = require("./programs.cjs").patchPrograms(js, replaceOnce.native, true);
   js = require("./blocs.cjs").patchBlocs(js, replaceOnce.native);
   js = require("./indicators.cjs").patchIndicators(js, replaceOnce.native);
+  js = require("./party/shared-screens.cjs").patchSharedScreens(js, replaceOnce.native);
   return replaceOnce.finish(js);
 }
 

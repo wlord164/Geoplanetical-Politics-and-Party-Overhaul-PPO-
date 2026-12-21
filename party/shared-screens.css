@@ -1,0 +1,262 @@
+/* Shared layouts adapted from The Rising Crescent 1.0.3 for PPO markup. */
+.gpm-party-profile { --gpm-yes:#67bc96; --gpm-no:#d98c76; --gpm-abstain:#8d949f; min-width:0 }
+.gpm-party-profile .gpm-party-profile-tabs {
+  display:flex; flex-wrap:wrap; gap:8px; margin-block:12px 14px; scroll-margin-block-start:14px;
+}
+.gpm-party-profile .gpm-party-profile-tabs [role=tab] {
+  display:grid; place-items:center; min-inline-size:0; max-inline-size:100%; flex:1 1 auto;
+  min-block-size:2.35rem; height:auto; padding:7px 10px; line-height:1.25; text-wrap:balance; overflow-wrap:anywhere;
+}
+.gpm-party-profile .gpm-party-profile-tabs [aria-selected=true] {
+  box-shadow:inset 0 -2px var(--accent, #c9ae79);
+}
+.gpm-party-profile .gpm-party-profile-tabs [role=tab]:focus-visible {
+  outline:2px solid var(--accent, #c9ae79); outline-offset:-3px;
+}
+.gpm-party-profile [role=tabpanel], .gpm-party-profile [role=tabpanel] > .mcard { min-inline-size:0 }
+.gpm-party-profile #gpm-panel-support > .mcard { margin-block-start:12px }
+.gpm-party-profile .gpm-support-blocs { margin-block-start:10px }
+.gpm-party-profile .gpm-congress-chart > .k { margin-block-start:var(--gap-2) }
+.gpm-party-profile .gpm-congress-chart .hc-legend {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:8px; margin-block:10px 12px;
+}
+.gpm-party-profile [data-gpm-congress-chart-ideology] {
+  background:color-mix(in srgb, var(--gpm-school-tone) 14%, var(--panel, #24272b));
+  border:1px solid color-mix(in srgb, var(--gpm-school-tone) 36%, var(--line, #474950));
+  border-radius:var(--radius-1, 6px);
+}
+.gpm-party-profile .hc-leg-item[data-gpm-congress-chart-ideology] {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:6px;
+  box-sizing:border-box; inline-size:100%; min-inline-size:0; justify-self:stretch;
+  text-align:start; padding:7px 8px; min-block-size:2.2rem; white-space:normal; line-height:1.2;
+}
+.gpm-party-profile .hc-leg-item[data-gpm-congress-chart-ideology] span { overflow-wrap:anywhere }
+.gpm-party-profile .hc-leg-item[data-gpm-congress-chart-ideology]:is(:hover, [aria-pressed=true]) {
+  background:color-mix(in srgb, var(--gpm-school-tone) 24%, var(--panel, #24272b));
+}
+.gpm-party-profile .hc-leg-item[data-gpm-congress-chart-ideology]:focus-visible {
+  outline:2px solid var(--gpm-school-tone); outline-offset:-2px;
+}
+.gpm-party-profile .gpm-congress-roster { gap:8px }
+.gpm-party-profile .gpm-domestic { display:grid; gap:var(--gap-2); min-inline-size:0 }
+.gpm-party-profile .gpm-domestic ul { display:grid; gap:var(--gap-1); padding:0; margin:0; list-style:none }
+.gpm-party-profile .gpm-domestic details ul { margin-block-start:var(--gap-1) }
+.gpm-party-profile .gpm-domestic .gpm-domestic-list li {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px;
+  align-items:start; padding:8px; border:1px solid var(--line, #474950); border-radius:var(--radius-1, 6px);
+}
+.gpm-party-profile .gpm-domestic .gpm-domestic-list li > :is(small,progress) { grid-column:1 / -1 }
+.gpm-party-profile .gpm-domestic progress { inline-size:100%; block-size:8px; accent-color:var(--accent, #c9ae79) }
+.gpm-domestic-list time { text-align:end; font-variant-numeric:tabular-nums }
+.gpm-domestic-actions { display:flex; flex-wrap:wrap; gap:8px }
+
+/* Rankings. Keep the full row selectable and preserve the comparison columns. */
+.world-registry {display:flex;flex-direction:column;min-height:0;gap:12px;container-type:inline-size}
+.world-registry .sr-only {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.reg-bar,.reg-sheet {min-width:0}
+.reg-bar-top,.reg-bar-top .k-search,.reg-metrics {display:flex;align-items:center;gap:8px}
+.reg-bar-top .k-search {background:#141618;border:1px solid #0c0d0f;border-radius:4px;flex:1;padding:6px 10px}
+.reg-bar-top .k-search input {width:100%;border:0;color:inherit;font:inherit;background:transparent;outline-offset:3px}
+.reg-bar-top .k-search svg,[data-registry-direction] svg {width:15px;height:15px;flex:none}
+.reg-tally,.reg-anchor,.reg-id small {color:#b4b0a7;font-size:.9em}
+.reg-metrics {flex-wrap:wrap;gap:4px;margin-top:10px}
+[data-registry-sort],[data-registry-direction],.reg-columns button {padding:5px 8px;color:#c6c3bb;background:#25272a;border:1px solid #111315;border-radius:4px;font:inherit}
+[data-registry-direction] {margin-left:auto}
+[data-registry-direction][data-dir=asc] svg {transform:rotate(180deg)}
+.reg-metrics .on,[data-registry-sort]:hover,[data-registry-direction]:hover,.reg-columns button:hover {background:#40382b;color:#f5dba8}
+.reg-sheet,.reg-scroll {min-height:0;flex:1}
+.reg-sheet {display:flex;flex-direction:column}
+.reg-scroll {overflow:auto;scrollbar-gutter:stable}
+.reg-columns {padding-right:10px}
+.world-registry :is(.reg-row,.reg-columns) {display:grid;grid-template-columns:7px 32px 28px minmax(0,1.6fr) minmax(0,.78fr) minmax(0,.94fr) minmax(0,1.55fr);align-items:center;gap:6px;width:100%;text-align:left;border:0;border-bottom:1px solid #101215;background:transparent;color:inherit;font:inherit;padding:9px 6px;line-height:1.25}
+.world-registry .reg-columns {font-size:.85em;color:#bcb8ad;padding:6px;background:#191b1d}
+.reg-columns button {padding:4px 2px;white-space:normal;line-height:1.14;overflow-wrap:anywhere;min-width:0;background:transparent;border-color:transparent}
+.reg-columns .on {color:#f4dba2}
+.reg-row .reg-rank,.reg-row .reg-anchor,.reg-row .reg-metric {text-align:right;font-variant-numeric:tabular-nums}
+.reg-row .reg-flag {width:26px;height:17px;display:block;background-size:contain;background-repeat:no-repeat;background-position:center}
+.reg-row .reg-id,.reg-row .reg-id small,.reg-metric b {display:block;overflow-wrap:anywhere;min-width:0}
+.reg-id small {margin-top:2px}
+.reg-row .reg-rail {height:7px;background:#121416;border-radius:2px;display:block;position:relative;overflow:hidden;margin-top:5px}
+.reg-rail s,.reg-rail u {display:block;height:100%;position:absolute;top:0}
+.reg-rail s {background:#c6ad7a;border-radius:2px}
+.reg-rail u {width:1px;background:#ebebe080}
+.reg-rail u[hidden] {display:none}
+.reg-row .reg-metric .neg+.reg-rail s {background:#d98476}
+.reg-row.you .reg-id b {color:#f6d597}
+.reg-row.you .reg-rail s {background:#90c8bf}
+.reg-row.picked {background:#393328}
+.reg-row.picked .reg-pick {background:#dbbb79;width:5px;height:20px;border-radius:3px}
+.world-registry button.reg-row:hover {background:#33363a;cursor:pointer}
+.reg-pinned:not(:empty) {border-bottom:2px solid #947849}
+@container (max-width:590px) {
+ .world-registry :is(.reg-row,.reg-columns) {grid-template-columns:5px 26px 24px minmax(0,1.35fr) minmax(0,1fr);gap:5px}
+ :is(.reg-row,.reg-columns) .reg-anchor {display:none}
+ .reg-row .reg-flag {width:22px}
+}
+.techlab-catalog .techlab-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.techlab-tools > .k-search { flex:1 1 12rem; min-width:0 }
+.techlab-tools [data-gpm-era-control] {
+  display:flex; align-items:center; flex:1 1 20rem; gap:10px; padding:0 10px;
+  min-width:min(100%,19rem); min-height:32px; align-self:stretch;
+}
+.techlab-tools [data-gpm-era-control] > span { color:#cab990; font-weight:600; flex:none }
+.techlab-tools [data-tech-era] {
+  flex:1; width:100%; height:100%; min-width:0; cursor:pointer;
+  color:#e4e1da; font:inherit; border:0; background:#16181a; color-scheme:dark;
+}
+.techlab-tools [data-gpm-era-control]:focus-within { outline:1px solid #e4bc74 }
+.techlab-tools [data-tech-era]:focus { outline:0 }
+.techlab-tools .techlab-filters { display:flex; flex-wrap:wrap; gap:4px; justify-content:flex-end }
+@media (max-width:1550px) {
+  .techlab-tools .techlab-filters { flex-basis:100%; justify-content:flex-start }
+}
+.org-directory-head p {margin:.4em 0 0;line-height:1.4;color:#c4bfb5}
+.world-registry .reg-row span.reg-metric {display:block;min-width:0;width:100%}
+.world-registry .reg-row .reg-rail {width:100%;text-decoration:none}
+.world-registry .reg-row .reg-id b {display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.world-registry .reg-row .reg-id small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.world-registry button.reg-row {height:auto;min-height:46px}
+.world-registry .reg-row .reg-anchor {white-space:normal;overflow-wrap:anywhere}
+
+/* Keep the modern map behind TRC’s loading status and country identity layout. */
+#game-loading .gl-rule,#game-loading .gl-title,#game-loading .gl-kicker {display:none!important}
+#game-loading .gl-copy {position:absolute;inset:auto 4vw 8.5vh;z-index:4;max-width:none;width:auto;text-align:center;padding:0}
+#game-loading .gl-status {margin:0 auto;max-width:90vw;color:#e9e4d8;font-size:clamp(12px,1.65vh,18px);line-height:1.3;text-align:center;min-height:0}
+#game-loading .gl-foot {position:absolute;inset:auto 11vw 3.8vh;z-index:5;color:#d7c7a8;font-size:clamp(11px,1.44vh,16px)}
+#game-loading .gl-foot>span:last-child {font-size:0}
+#game-loading .gl-foot>span:last-child::after {content:"POLITICS AND PARTY OVERHAUL";font-size:clamp(10px,1.26vh,14px);letter-spacing:.14em}
+#game-loading .gl-identity {position:absolute;inset:7vh auto auto 3.3vw;z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:1.5vh;max-width:18vw;padding:0;line-height:1.25;text-shadow:0 2px 6px #000}
+#game-loading .gl-country {font-size:clamp(14px,2vh,25px);line-height:1.25;overflow-wrap:anywhere;white-space:normal}
+#game-loading .gl-date,#game-loading .gl-leader-name {font-size:clamp(11px,1.45vh,16px)}
+#game-loading .gl-leader {margin:0;padding:0;border:none;max-width:100%}
+@media(max-aspect-ratio:3/2){
+ #game-loading .gl-identity {inset:2vh 2vw auto;max-width:96vw;flex-direction:row;align-items:center;background:#090a0bcc;padding:6px 12px}
+}
+
+/* Party business and votes share a layout across the Congress, regional and law panels. */
+.gpm-party-profile [role=tabpanel][hidden], .world-registry .reg-rail[hidden] { display:none }
+.gpm-party-profile :is(.gpm-congress-ballot,.gpm-uprising-prep-item,.gpm-congress-representative,
+  .gpm-funding-detail,.gpm-congress-faction,[data-gpm-agreement-contents] li) {
+  min-inline-size:0; border:0; border-block-start:1px solid #ffffff20; padding:12px 0;
+  display:grid; gap:8px; overflow-wrap:anywhere;
+}
+.gpm-party-profile :is(.gpm-congress-ballot,.gpm-uprising,.gpm-funding-detail) :is(h4,p) { margin:0 }
+.gpm-party-profile summary { width:fit-content; cursor:pointer; overflow-wrap:anywhere }
+.gpm-party-profile :is(.gpm-law-shortlist li,.gpm-uprising-charter li) {
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+  gap:6px 12px; padding:8px 0; border:0; border-block-end:1px solid #ffffff20;
+}
+.gpm-party-profile .gpm-law-shortlist li > div { flex:1 1 14rem; min-width:0 }
+.gpm-party-profile :is(.gpm-funding-actions,.gpm-uprising-actions,.gpm-congress-rep-controls) {
+  display:flex; flex-wrap:wrap; align-items:stretch; gap:8px;
+}
+.gpm-party-profile :is(.gpm-law-shortlist,.gpm-funding-actions,.gpm-uprising-actions,.gpm-regional-tools) .k {
+  max-width:100%; min-width:0; white-space:normal; overflow-wrap:anywhere; height:auto;
+  min-height:2.2rem; line-height:1.25; padding:6px 10px;
+}
+.gpm-party-profile .gpm-vote-meter {
+  display:block; position:relative; width:100%; height:8px; margin-block:8px 4px; border-radius:3px;
+  background:linear-gradient(to right,var(--gpm-yes) var(--yes),var(--gpm-no) var(--yes));
+}
+.gpm-vote-meter::after {
+  content:""; position:absolute; inset-block:-3px; inset-inline-start:var(--needed); border-inline-start:2px solid white;
+}
+.gpm-party-profile .gpm-regional-overview { display:grid; gap:var(--gap-3); min-inline-size:0 }
+.gpm-party-profile .gpm-regional-tools:not(:empty), .gpm-regional-map .gpm-region-detail:not(:empty) {
+  display:grid; gap:var(--gap-2); padding:var(--gap-2); min-inline-size:0;
+  border:1px solid var(--line,#474950); border-radius:var(--radius-1,6px);
+}
+.gpm-party-profile .gpm-support-map path:is(:hover,:focus-visible,[data-selected]) {
+  stroke:#fff2cb; stroke-width:2; vector-effect:non-scaling-stroke;
+}
+.gpm-party-profile [data-gpm-issue-form] .gpm-domestic-grid, .gpm-funding-card .gpm-funding-fields {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap:var(--gap-2);
+}
+[data-gpm-issue-form] :is(select,input),.gpm-party-profile .gpm-support-readout select { min-inline-size:0; max-width:100% }
+.gpm-party-profile .gpm-uprising-details,.gpm-party-profile .gpm-regional-national dl {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:6px 12px; margin:0;
+}
+.gpm-party-profile .gpm-uprising-details dd,.gpm-party-profile .gpm-regional-national dd {
+  margin:0; text-align:end; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+.gpm-party-profile :is([role=status]:empty,[data-gpm-agreement-feedback]:empty) { margin:0; min-height:0 }
+.gpm-party-profile .gpm-uprising-outcomes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:12px }
+
+/* Shared archive, globe legend and organization controls. */
+.gpm-history .gpm-history-tools :is(input,select) {
+  min-width:0; padding:.5em .6em; color:inherit; background:var(--bg,#1b1e22); border:1px solid #666; border-radius:4px;
+}
+.gpm-history .gpm-history-list {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.45rem;
+}
+.gpm-history .gpm-history-list button.k {
+  align-content:center; gap:.25rem; min-height:3.4em; padding:.6em .75em; line-height:1.3;
+}
+.gpm-history .gpm-history-list button[aria-pressed=true] { background:#40382b; color:#f5dba8 }
+body .gpm-history-map-legend,body .gpm-history-map-popup,body [data-gpm-blocs] {
+  background:#202329; color:#fff; border:1px solid #6b6559; border-radius:5px;
+  padding:.75rem; max-height:min(65vh,28em); overflow:auto;
+}
+body [data-gpm-blocs] {
+  display:grid; gap:.65rem; position:fixed; right:3vw; top:15vh; width:min(22rem,88vw); z-index:80;
+}
+[data-gpm-blocs] :is(input,select,button) { min-width:0; max-width:100%; width:100% }
+[data-gpm-blocs] small { line-height:1.45; overflow-wrap:anywhere; color:var(--text-2,#b7b4ae) }
+.hud-tray .gpm-bloc-hud {
+  inline-size:clamp(24px,3vw,30px); flex:none; padding:0; border:0; background:transparent;
+  font:700 10px/1 var(--font-ui,sans-serif);
+}
+.hud-tray #gpm-bloc-map { inline-size:auto; padding-inline:5px }
+.hud-tray .gpm-bloc-hud svg { width:15px; height:15px }
+.hud-tray .gpm-bloc-hud:is(:hover,[aria-pressed=true]) { color:var(--brass); background:var(--raised-2); box-shadow:var(--posed-hi) }
+.hud-tray .gpm-bloc-hud:focus-visible { outline:1px solid var(--brass-line); outline-offset:-2px }
+.world-registry .reg-rail s.negative { background:#d98476 }
+.world-registry .reg-columns > * { min-width:0; overflow-wrap:anywhere }
+.world-registry .reg-metrics .k-opt:is(:hover,.on) { background:#40382b; color:#f5dba8 }
+#game-loading .gl-map { filter:grayscale(.8); opacity:.68 }
+#game-loading .gl-map::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 40%,#050505de);
+}
+
+/* Electorate only. The institutions view also uses pol-community. */
+#content .gpm-electorate-width { display: none; }
+#workspace #content:has(#content-body .pol-community .pol-priorities) {
+  --gpm-rail-width: var(--rail-w);
+  --gpm-room: max(0px, calc(100cqw - var(--gpm-rail-width) - var(--ix-w) - 2 * var(--pad)));
+  --gpm-compact: min(440px, var(--gpm-room));
+  --gpm-wide: min(1320px, var(--gpm-room));
+  width: calc(var(--gpm-compact) + (var(--gpm-wide) - var(--gpm-compact)) * var(--gpm-width, .32));
+}
+#workspace.map-mode #content:has(#content-body .pol-community .pol-priorities),
+#workspace:has(#nav-map:not(.hidden)) #content:has(#content-body .pol-community .pol-priorities) {
+  --gpm-rail-width: calc(var(--rail-w) + var(--rail-map-w));
+}
+#content:has(#content-body .pol-community .pol-priorities) .gpm-electorate-width {
+  display: flex; justify-content: flex-end; align-items: center; gap: var(--gap-2);
+  margin: var(--gap-1) var(--gap-4); color: var(--text-2); font-size: var(--fs-body);
+}
+.gpm-electorate-width input { width: min(180px, 45%); min-width: 0; accent-color: var(--text-2); }
+
+/* Regional campaign overlay shares the TRC compact breakpoint and keeps
+   the modern province actions, estimates and return control. */
+body .gpm-regional-map {
+  inset:108px 16px auto auto; width:min(365px,calc(100% - 32px)); min-width:0;
+  max-height:calc(100% - 172px); display:flex; flex-direction:column; gap:10px;
+  overflow:auto; overscroll-behavior:contain; padding:12px; border-radius:7px;
+  background:var(--panel,#1c232a); color:var(--text,#dbe5ee); box-shadow:0 6px 28px #0008;
+}
+body .gpm-regional-map header { flex-wrap:wrap; gap:8px }
+body .gpm-regional-map h2 { font-size:1.15rem; line-height:1.25 }
+body .gpm-regional-map .gpm-region-detail { gap:9px; min-width:0 }
+body .gpm-regional-map .gpm-region-detail dl { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 8px }
+body .gpm-regional-map dd { overflow-wrap:anywhere }
+body .gpm-regional-map .gpm-region-action { gap:6px; padding:8px; border:1px solid var(--line,#434d59) }
+@media (max-width:900px), (max-height:650px) {
+  body .gpm-regional-map { inset:auto 8px 52px auto; max-height:min(46%,calc(100% - 160px)); width:min(350px,calc(100% - 16px)) }
+}
+.gpm-history .gpm-history-war-list { gap:.75rem }
+.gpm-history .gpm-war-card { padding:.75rem; background:#202329; color:#fff; border-color:#6b6559 }
+.gpm-history .gpm-war-card:is([data-involved],:hover,:focus-within) { border-color:var(--accent,#c9ae79) }
+.gpm-history .gpm-war-card .gpm-war-title { background:#292c32; border-color:#6b6559 }
+.gpm-party-profile [hidden], .gpm-regional-map[hidden] { display:none !important }
