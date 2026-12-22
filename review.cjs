@@ -96,7 +96,7 @@ function patchReview(source,replace,renderer) {
   for (const branch of ['n==="lawui.months"','e.id==="max_pretrial_detention"']) {
     change(branch+"?Yt(t):",branch+'?r("unit.months",{n:us(t,2)}):');
   }
-  const start=source.indexOf("function BK("), end=source.indexOf("function QK(",start);
+  const start=source.indexOf("function _L("), end=source.indexOf("function PL(",start);
   const editor=source.slice(start,end);
   const control='class="sh-idline lc-amount-control"><input class="k-input" type="number"';
   if (start<0 || end<=start || editor.split(control).length!==3) throw Error("Unexpected law controls");

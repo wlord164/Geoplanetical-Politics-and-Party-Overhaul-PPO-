@@ -34,8 +34,6 @@ function patchUprisingWorker(source, replaceOnce) {
       "t.support.e<=0&&(!e.playerControlsGovernment(A)||gpmUprising.matches(e,t))&&mFt"],
     ["function*s_o(e,t){", "function*s_o(e,t){gpmUprising.settle(e);"],
     ['id:`player:${t.key}`,mode:"operational"', 'id:a.id||`player:${t.key}`,mode:"operational"'],
-    ["function K9t(e,t,A=null){let a=[...e.formations?.values()||[]].filter(c=>t?",
-      "function K9t(e,t,A=null,gpmOwner=null){let a=[...e.formations?.values()||[]].filter(c=>!gpmOwner||c.owner===gpmOwner).filter(c=>t?"],
     ["function Nwt(e,t,A,a=\"ceasefire\"){", "function Nwt(e,t,A,a=\"ceasefire\",gpmCountry=null){"],
     ['!l||!r.has(s.owner)||!(l.warKey===t.id',
       '!l||!r.has(s.owner)||gpmCountry&&!gpmUprising.missionInvolves(e,l,s.owner,gpmCountry)||!(l.warKey===t.id'],

@@ -1,13 +1,13 @@
 "use strict";
 
 const { createHash } = require("node:crypto");
-const targets = require("./native-hooks-128.json");
+const targets = require("./native-hooks-129.json");
 
 const normalize = text => text.replaceAll("\r\n", "\n");
 const hash = text => createHash("sha256").update(text).digest("hex");
 
 // The source modules retain the authored PPO edits. This table retargets their
-// anchor strings and embedded engine bindings to the pinned 1.2.8 bundles.
+// anchor strings and embedded engine bindings to the pinned 1.2.9 bundles.
 function createNativePatcher(kind, replaceUnique) {
   const hooks = targets[kind];
   let index = 0;
@@ -37,12 +37,11 @@ function createNativePatcher(kind, replaceUnique) {
     return apply(source, anchor, replacement + authored.slice(offset), index);
   }
 
-  replace.native = (source, before, after) => apply(source, normalize(before), normalize(after), "direct edit after " + index);
   replace.finish = source => {
     if (index !== hooks.length) {
       throw new Error("Incomplete PPO " + kind + " patch");
     }
-    return Buffer.from(source);
+    return Buffer.from(kind === "worker" ? require("./public-reads.cjs").bindPublicReads(source) : source);
   };
   return replace;
 }

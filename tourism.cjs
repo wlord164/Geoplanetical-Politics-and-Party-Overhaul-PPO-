@@ -3,12 +3,12 @@
 // Keep each origin country's contributions together and in their original
 // order. Disjoint rows can be copied directly without parallel reductions.
 function gpmTourismMatrix(input) {
-  if (input.proximity !== EKt || input.from.length*input.to.length < 2000000 ||
-      typeof require !== "function" || typeof SharedArrayBuffer !== "function") return BKt(input);
+  if (input.proximity !== VLt || input.from.length*input.to.length < 2000000 ||
+      typeof require !== "function" || typeof SharedArrayBuffer !== "function") return JLt(input);
   const jobs = [];
   try {
     const count = Math.min(4, Math.floor(require("node:os").availableParallelism()/2));
-    if (count < 2) return BKt(input);
+    if (count < 2) return JLt(input);
     const { Worker } = require("node:worker_threads");
     const { n, to, from, breakEvenKm } = input;
     const rows = Array.from({length:n},()=>[]);
@@ -20,8 +20,8 @@ function gpmTourismMatrix(input) {
       group.origins.push(row[0].country);
       for (const point of row) group.points.push(point);
     }
-    const code = "const Q1n=6371,f1n=600,g1n=2.1,EKt="+EKt.toString()+";"+BKt.toString()+
-      ';const {workerData:d}=require("node:worker_threads");const r=BKt({...d.input,proximity:EKt});'+
+    const code = "const y6n=6371,b6n=600,v6n=2.1,VLt="+VLt.toString()+";"+JLt.toString()+
+      ';const {workerData:d}=require("node:worker_threads");const r=JLt({...d.input,proximity:VLt});'+
       '[r.proximity,r.airShare,r.airKm].forEach((v,i)=>d.values.set(v,i*v.length));'+
       'Atomics.store(d.done,0,1);Atomics.notify(d.done,0);';
     for (const {points,origins} of groups.slice(1)) {
@@ -32,7 +32,7 @@ function gpmTourismMatrix(input) {
       worker.on("error",()=>{Atomics.store(done,0,-1);Atomics.notify(done,0);});
       jobs.push({worker,done,values,origins});
     }
-    const result = BKt({...input,from:groups[0].points});
+    const result = JLt({...input,from:groups[0].points});
     const columns = [result.proximity,result.airShare,result.airKm];
     for (const {done,values,origins} of jobs) {
       Atomics.wait(done,0,0,700);
@@ -45,18 +45,18 @@ function gpmTourismMatrix(input) {
     return result;
   } catch (error) {
     console.warn("[PPO] Using serial tourism calculation",error.name);
-    return BKt(input);
+    return JLt(input);
   } finally {
     for (const {worker} of jobs) void worker.terminate();
   }
 }
 
 function patchTourism(source,replace) {
-  if (!source.includes("f1n=600,g1n=2.1,EKt=e=>1/(1+Math.pow(e/f1n,g1n))") || !source.includes("Q1n=6371,")) {
+  if (!source.includes("b6n=600,v6n=2.1,VLt=e=>1/(1+Math.pow(e/b6n,v6n))") || !source.includes("y6n=6371,")) {
     throw Error("Unexpected native tourism constants");
   }
-  source=replace(source,"function BKt(",gpmTourismMatrix+"\nfunction BKt(");
-  source=replace(source,"n_a(e,BKt(r))","n_a(e,gpmTourismMatrix(r))");
-  return replace(source,"a=BKt(r),n_a","a=gpmTourismMatrix(r),n_a");
+  source=replace(source,"function JLt(",gpmTourismMatrix+"\nfunction JLt(");
+  source=replace(source,"OLa(e,JLt(r))","OLa(e,gpmTourismMatrix(r))");
+  return replace(source,"a=JLt(r),OLa","a=gpmTourismMatrix(r),OLa");
 }
 module.exports={patchTourism};

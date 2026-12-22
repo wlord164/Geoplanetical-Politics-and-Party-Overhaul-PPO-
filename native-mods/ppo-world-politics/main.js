@@ -19,6 +19,12 @@ function partiesIn(payload) {
 }
 
 function eventDetails(type, payload) {
+  if (type === "world.civil_war") return countryName(payload.countryKey) + " → " + countryName(payload.newCountryKey);
+  if (type === "world.war_participant") {
+    return countryName(payload.countryKey) + " · " + (payload.toRole || "left") + " · " + payload.conflictId;
+  }
+  if (type === "world.movement") return countryName(payload.countryKey) + " · " +
+    String(payload.demandId || payload.movementId).replaceAll("_", " ") + " · " + payload.kind;
   if (type.startsWith("world.war_")) return partiesIn(payload);
   if (type === "world.sanction_changed") return countryName(payload.senderKey) + " → " + countryName(payload.targetKey);
   if (type === "world.provinces_transferred") {
@@ -42,6 +48,15 @@ function section(title, rows, empty) {
 if (geo.api?.level >= 2) {
   geo.on("start", () => { geo.state.events = []; });
   geo.on("load", () => { geo.state.events ||= []; });
+  // The 1.2.9 additions use the same API level as 1.2.8. Bind exact signals.
+  for (const [type, label] of [["world.civil_war", "Civil war"], ["world.war_participant", "War participation"],
+    ["world.movement", "Domestic movement"]]) {
+    if (geo.api.signals?.includes(type)) geo.on("fact", type, fact => {
+      if (type !== "world.movement" || fact.payload.countryKey === geo.player) {
+        remember(label, eventDetails(type, fact.payload));
+      }
+    });
+  }
   for (const [type, label] of Object.entries(eventLabels)) {
     geo.on("fact", type, fact => remember(label, eventDetails(type, fact.payload)));
   }

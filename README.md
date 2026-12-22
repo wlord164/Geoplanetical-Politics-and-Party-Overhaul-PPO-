@@ -1,16 +1,26 @@
 # Politics and Party Overhaul (PPO)
 
-A Geoplanetical mod that expands party politics, elections, uprisings, and historical conflicts.
+PPO expands party politics, elections, uprisings and historical conflicts in Geoplanetical.
+
+**PPO 1.2.9.1** runs on Windows x64 with Geoplanetical **1.2.9**. The supported Steam Windows files come from build 27575319, depot 940231, manifest 2280322723786490696. Allow 5 GB free on the Steam library drive.
+
+[Download PPO.exe](https://github.com/wlord164/Geoplanetical-Politics-and-Party-Overhaul-PPO-/releases/latest/download/PPO.exe) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3838163891)
 
 ## Install or update
 
-Requires **Geoplanetical 1.2.8 on Windows Steam (build 27532959, depot manifest 6489347635860448868)**, [Node.js LTS](https://nodejs.org/en/download), and about 4 GB free on the Steam library drive.
+1. Close Geoplanetical and let Steam finish updating. Back up your campaign and use **Save As** in a fresh slot the first time you play.
+2. Save **PPO.exe** in a writable folder outside Steam. Open it and confirm the game path. Use **Choose folder** if needed.
+3. Choose **Install** or **Update**, including after a previous CMD installation. Then choose **Play**. Steam can also launch the installed game.
 
-1. Close Geoplanetical and extract the PPO ZIP into a new folder.
-2. Run `Install Party Mod.cmd` from the newly extracted folder, even if PPO is already installed.
-3. Launch Geoplanetical through Steam.
+The launcher includes the patch. No ZIP extraction, Node.js or script approval is required for core PPO. It checks GitHub for releases. **Get update** saves a verified, numbered launcher beside the original. Open the new version and apply the update. Keep the old one for recovery. Offline, the embedded release still works with its matching game files.
 
-To remove PPO, close the game and run `Restore Original Game.cmd` from that folder. Keep PPO campaign saves for use with a compatible PPO installation.
+Workshop subscribers can copy **PPO.exe** from the Steam library under `steamapps/workshop/content/940230/3838163891/` and follow the same steps. Subscription retains the optional flag and does not run or install PPO. Never run setup inside the Workshop folder.
+
+## What’s new
+
+- Core PPO now reads political, economic, law, movement, province and war information through the game’s API where it provides the required data. Custom party commands, simulation rules and in-game screens still require PPO’s compatible game files.
+- The optional World Politics page now tracks additional movement, civil war and war participant events. Existing users can update it through **Options** and review the new version in **Manage Mods**.
+- This release includes the My Party interface and law display fixes, party AI improvements and the modern opening register.
 
 ## Where to start
 
@@ -22,13 +32,7 @@ To remove PPO, close the game and run `Restore Original Game.cmd` from that fold
 
 You can continue an existing campaign. Start a new game to load the January 1, 2026 opening register. PPO includes its opening names and portrait assets. The two Workshop party identity mods can be disabled.
 
-### Optimization update
-
-- Existing PPO 1.2.8 installations can update directly from the previous release. Keep the entire extracted folder together. The installer packs portraits and flags into the game archive for offline use.
-- The political map prepares visible labels first. Searching for a bloc reuses its labels while the selected bloc and map remain unchanged.
-- Frontline reuses army and formation lookups within each view. Orders, campaign rules and the save format are unchanged.
-
-### What changed
+### Campaign features
 
 - Found a party with a quick preset or choose how its members divide among currents. The opening seat and support previews show limits. Check the actual result after founding.
 - Register a branch under My Party, meet residents and invite contacts to join. Review your staff assignments and law forecasts before committing resources.
@@ -39,7 +43,9 @@ You can continue an existing campaign. Start a new game to load the January 1, 2
 
 ### Recovery
 
-Keep a copy of your campaign before upgrading and use Save As for the first updated save. If Steam has refreshed the game, close it and run the new installer again. If installation is interrupted, leave the backups in place and rerun the installer. If PPO reports an unknown build or changed files, stop and preserve those files. Restore the matching originals or verify the game through Steam before installing a compatible PPO version. Steam verification can replace other game-file changes. Keep your separate mod backups.
+Use **Options → Repair PPO** to rebuild known files, or **Options → Restore original game** to return to Steam files. If interrupted, reopen the same launcher and choose **Recover**. Saves, settings and optional modules stay in place. Disable optional modules separately in **Manage Mods**. Keep PPO campaigns for a compatible PPO version.
+
+If Steam refreshes the game, run the current launcher again. For an unknown build or a mixed installation, keep all original backups and other mods. Check for a compatible PPO release. Steam’s **Verify integrity** can replace other changes. Older backup files can remain in a separate folder under the game’s resources directory. Do not mix different versions of those files.
 
 ### Frontline orders
 
@@ -55,14 +61,12 @@ Armies can run orders in parallel. Queue a follow-on order to start after the cu
 
 ## Native modding modules
 
-The ZIP includes two Geoplanetical code mods. With the game closed, run
-`node install-native.cjs world` from the extracted PPO folder. Launch the game, authorize
-**PPO World Politics** in **Manage Mods**, and restart. Its Mods page lists relations,
+Both modules are optional. Close the game and choose **Options → World Politics**. In **Manage Mods**, review the code permission, enable **PPO World Politics** if you want it, and restart. Its Mods page lists relations,
 organizations, current wars, sanctions, territory, and recent world events.
 The module follows the game's own code approval and keeps the campaign eligible for
 Steam achievements.
 
-For a separate sandbox campaign, run `node install-native.cjs rules` to add
+For a separate sandbox campaign, choose **Options → Scenario Rules** to add
 **PPO Scenario Rules** and authorize it the same way. This module acts as your
 country's government, queues organization invitations and trade negotiations,
 imposes sanctions, and supports province transfers and single-province secession.
@@ -72,5 +76,4 @@ for the campaign. To set an optional restriction on applications to a particular
 organization, configure `organizationBarriers` in the installed `rules.json` as an
 array of objects containing `countryKey` and `organizationId`, then restart.
 
-Both install commands accept an optional second argument for a custom profile
-folder. Disable or remove each module through Manage Mods independently.
+The launcher never grants code permissions or changes your mod order. Review each module independently. You can disable it in Manage Mods. Keep your custom rules file before moving or removing a module.

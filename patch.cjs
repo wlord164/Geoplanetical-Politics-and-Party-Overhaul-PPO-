@@ -43,9 +43,9 @@ const { patchPartyDomesticRenderer } = require("./party-domestic-ui.cjs");
 
 const { createNativePatcher } = require("./integration/native-hooks.cjs");
 
-const version = "1.2.8";
-const rendererHash = "c8cf5ea6fa994b37b9739659ba797f26e93f0ecf1381035ca685172dd89eb91e";
-const workerHash = "8bf0e7fa365029b6397afc550296779d87eda99a2faa3f3292f31daf06419951";
+const version = "1.2.9";
+const rendererHash = "3b2189d4f80f758b2ac80f910e81df7765c806798c7f5903044f3b00b1d194f7";
+const workerHash = "0b0a8fb54fefd5e93ad741b1053d277c4a50c639af363ba196e9a5c8c252d1b5";
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const axes = [
   { id: "econ", title: "Economy", low: "Statist", high: "Market" },
@@ -711,8 +711,6 @@ function patchRenderer(bytes) {
     "${this._mpAdvRulerHtml(n)}<small data-gpm-spending-preview style=\"white-space:pre-line\">${y(gpmCampaignSpendingText(n,this))}</small>");
   js = replaceOnce(js, 'r("[data-mp-log]",this._mpLogHtml(n.campaign));let d=',
     'r("[data-mp-log]",this._mpLogHtml(n.campaign)),r("[data-gpm-spending-preview]",gpmCampaignSpendingText(u,this));let d=');
-  js = replaceOnce(js, 'p.contestId&&a.party?.campaignPreviews?.[p.contestId]||a.party?.actionPreviews?.campaign',
-    'p.contestId?a.party?.campaignPreviews?.[p.contestId]:a.party?.actionPreviews?.campaign');
   js = patchHistoricalConflictsRenderer(patchUprisingRenderer(js, replaceOnce), replaceOnce);
   js = patchHistoricalConflictMapRenderer(js, replaceOnce);
   const { patchHistoricalIdentityRenderer } = require("./historical-identities.cjs");
@@ -724,26 +722,26 @@ function patchRenderer(bytes) {
   js = patchRegisterPeopleRenderer(js, replaceOnce, openingRegister);
   js = patchPartyDomesticRenderer(js, replaceOnce);
   // Switching actor after closing Legislation can reset an already released stock lease.
-  js = replaceOnce.native(js, 'this._lawInertLease?.release?.(),this._lawInteractionLease?.dispose?.(),this._lawInteractionLease=null',
+  js = replaceOnce(js, 'this._lawInertLease?.release?.(),this._lawInteractionLease?.dispose?.(),this._lawInteractionLease=null',
     'this._lawInertLease?.active&&this._lawInertLease.release(),this._lawInteractionLease?.dispose?.(),this._lawInteractionLease=null');
-  js = require("./founding-slate.cjs").patchFounding(js, replaceOnce.native, true);
-  js = require("./party-branches.cjs").patchBranches(js, replaceOnce.native, true);
-  js = require("./party-representation.cjs").patchRepresentation(js, replaceOnce.native, true);
-  js = require("./party-campaign-bindings.cjs").patchCampaign(js, replaceOnce.native, true);
-  js = require("./party-funding-relationships.cjs").patchFunding(js, replaceOnce.native, true);
-  js = require("./uprising-aid.cjs").patchAid(js, replaceOnce.native, true);
-  js = require("./uprising-settlement.cjs").patchSettlement(js, replaceOnce.native, true);
-  js = replaceOnce.native(js, "state.draft = { id: plan?.id, afterId:",
+  js = require("./founding-slate.cjs").patchFounding(js, replaceOnce, true);
+  js = require("./party-branches.cjs").patchBranches(js, replaceOnce, true);
+  js = require("./party-representation.cjs").patchRepresentation(js, replaceOnce, true);
+  js = require("./party-campaign-bindings.cjs").patchCampaign(js, replaceOnce, true);
+  js = require("./party-funding-relationships.cjs").patchFunding(js, replaceOnce, true);
+  js = require("./uprising-aid.cjs").patchAid(js, replaceOnce, true);
+  js = require("./uprising-settlement.cjs").patchSettlement(js, replaceOnce, true);
+  js = replaceOnce(js, "state.draft = { id: plan?.id, afterId:",
     "state.draft = { expectedFront: state.data.orderToken, id: plan?.id, afterId:");
-  js = replaceOnce.native(js, "...params, ...gpmExpectedActor(state.playerKey) }]);",
+  js = replaceOnce(js, "...params, ...gpmExpectedActor(state.playerKey) }]);",
     "...params, expectedFront: ((action==='upsert'||action==='army') && state.draft?.expectedFront) || state.data.orderToken, ...gpmExpectedActor(state.playerKey) }]);");
-  js = replaceOnce.native(js, 'if (!result?.ok && reason === "front_changed" && action === "upsert" && state.draft) {',
+  js = replaceOnce(js, 'if (!result?.ok && reason === "front_changed" && action === "upsert" && state.draft) {',
     'if (!result?.ok && reason === "stale_order") { state.draft=null; await gpmLoadFrontline(state,true); state.feedback="Control or army orders changed. Review the current formation before issuing another order."; } else if (!result?.ok && reason === "front_changed" && action === "upsert" && state.draft) {');
-  js = require("./review.cjs").patchReview(js, replaceOnce.native, true);
-  js = require("./programs.cjs").patchPrograms(js, replaceOnce.native, true);
-  js = require("./blocs.cjs").patchBlocs(js, replaceOnce.native);
-  js = require("./indicators.cjs").patchIndicators(js, replaceOnce.native);
-  js = require("./party/shared-screens.cjs").patchSharedScreens(js, replaceOnce.native);
+  js = require("./review.cjs").patchReview(js, replaceOnce, true);
+  js = require("./programs.cjs").patchPrograms(js, replaceOnce, true);
+  js = require("./blocs.cjs").patchBlocs(js, replaceOnce);
+  js = require("./indicators.cjs").patchIndicators(js, replaceOnce);
+  js = require("./party/shared-screens.cjs").patchSharedScreens(js, replaceOnce);
   return replaceOnce.finish(js);
 }
 
@@ -810,7 +808,6 @@ function patchWorker(bytes) {
   // Preserve existing balances and exact refunds in base currency units.
   js = replaceOnce(js, "A.treasuryM=nj(QN(A.treasuryM||0,0,1e4))", "A.treasuryM=nj(QN(A.treasuryM||0,0,1e4),6)");
   js = replaceOnce(js, "md=1e3,M5e=1e4,p0a=10", "md=1e6,M5e=1e4,p0a=10");
-  js = replaceOnce(js, "var f0a=1e8/1e3,bZr=f0a/md", "var f0a=md,bZr=f0a/md");
   js = replaceOnce(js, "o.organization.treasuryM=Fj(o.organization.treasuryM-r.cost.budgetM)", 'o.organization.treasuryM=partyForeignFundingTreasury(o,wn(o.organization.treasuryM-r.cost.budgetM,6))');
   js = replaceOnce(js, "o.treasuryM=SV(le(X3(o.treasuryM),X3(n)))", "o.treasuryM=partyForeignFundingTreasury(o,SV(le(X3(o.treasuryM),X3(n))))");
   js = replaceOnce(js, "n.treasuryM=SV(le(X3(n.treasuryM),X3(i)))", "n.treasuryM=partyForeignFundingTreasury(J0(t,a),SV(le(X3(n.treasuryM),X3(i))))");
@@ -925,41 +922,41 @@ function QKt(e,t,A){`);
   // sale. Value that share on the ledger grid in both reconciliation paths.
   // Keep the stock floor for spending and settlement.
   const gold = 'function uXe(e){';
-  worker = replaceOnce.native(worker, gold,
+  worker = replaceOnce(worker, gold,
     'function gpmGoldInTransit(bank){' +
     'const tonnes=bank?.goldT,sale=Math.min(tonnes,Math.max(0,bank?.saleT||0));' +
     'return tonnes>0&&sale>0?te(Math.max(0,bank.goldBookBn||0)*sale/tonnes,"nearest"):0}' + gold);
-  worker = replaceOnce.native(worker, 'let o=uXe(a),n=Math.max(0,ls(e,r)-YZe(e,r)+o);',
+  worker = replaceOnce(worker, 'let o=uXe(a),n=Math.max(0,ls(e,r)-YZe(e,r)+o);',
     'let o=gpmGoldInTransit(a),n=Math.max(0,ca([ls(e,r),-te(YZe(e,r)),o]));');
-  worker = replaceOnce.native(worker, 'let i=a.cb[A],s=ls(e,A)+uXe(i);',
+  worker = replaceOnce(worker, 'let i=a.cb[A],s=ls(e,A)+uXe(i);',
     'let i=a.cb[A],s=ca([ls(e,A),gpmGoldInTransit(i)]);');
   // Stock consolidates all accounts of an empty social group into the surviving
   // household. Follow that transfer with the book owner, without another posting.
   const moved = 'd$(e.finance,B.householdTransfers,E,e.day||0,{membership:!0}),c=JSn(e,d.id,a.id,';
-  worker = replaceOnce.native(worker, moved,
+  worker = replaceOnce(worker, moved,
     'd$(e.finance,B.householdTransfers,E,e.day||0,{membership:!0});' +
     'const holding=hn(e)?.hh?.[String(t.key)];' +
     'if(holding?.bearer===d.groupId&&B.householdTransfers.length)holding.bearer=a.groupId;' +
     'c=JSn(e,d.id,a.id,');
-  worker = require("./founding-slate.cjs").patchFounding(worker, replaceOnce.native, false);
-  worker = require("./party-branches.cjs").patchBranches(worker, replaceOnce.native, false);
-  worker = require("./party-representation.cjs").patchRepresentation(worker, replaceOnce.native, false);
-  worker = require("./party-campaign-bindings.cjs").patchCampaign(worker, replaceOnce.native, false);
-  worker = require("./party-funding-relationships.cjs").patchFunding(worker, replaceOnce.native, false);
-  worker = require("./uprising-aid.cjs").patchAid(worker, replaceOnce.native, false);
-  worker = require("./uprising-settlement.cjs").patchSettlement(worker, replaceOnce.native, false);
-  worker = replaceOnce.native(worker, 'gpmDomesticReceipt(e,t,i,"recruit",', 'gpmDomesticReceipt(e,t,n,"recruit",');
-  worker = require("./review.cjs").patchReview(worker, replaceOnce.native, false);
-  worker = require("./programs.cjs").patchPrograms(worker, replaceOnce.native, false);
+  worker = require("./founding-slate.cjs").patchFounding(worker, replaceOnce, false);
+  worker = require("./party-branches.cjs").patchBranches(worker, replaceOnce, false);
+  worker = require("./party-representation.cjs").patchRepresentation(worker, replaceOnce, false);
+  worker = require("./party-campaign-bindings.cjs").patchCampaign(worker, replaceOnce, false);
+  worker = require("./party-funding-relationships.cjs").patchFunding(worker, replaceOnce, false);
+  worker = require("./uprising-aid.cjs").patchAid(worker, replaceOnce, false);
+  worker = require("./uprising-settlement.cjs").patchSettlement(worker, replaceOnce, false);
+  worker = replaceOnce(worker, 'gpmDomesticReceipt(e,t,i,"recruit",', 'gpmDomesticReceipt(e,t,n,"recruit",');
+  worker = require("./review.cjs").patchReview(worker, replaceOnce, false);
+  worker = require("./programs.cjs").patchPrograms(worker, replaceOnce, false);
   worker = require("./frontline-worker.cjs").patchFrontlineWorker(worker, replaceOnce);
   const front = "function gpmFrontlinePrepare(sim, country, input, operation) {";
-  worker = replaceOnce.native(worker,front,gpmFrontlineOrderToken+"\n"+front);
+  worker = replaceOnce(worker,front,gpmFrontlineOrderToken+"\n"+front);
   const plans = "const plans = war.gpmFrontline || [];\n  const record = plans.find(plan => plan.id === input.id";
-  worker = replaceOnce.native(worker,plans,
+  worker = replaceOnce(worker,plans,
     'if (input.expectedFront != null && input.expectedFront !== gpmFrontlineOrderToken(sim,war,owner)) return {ok:false,reason:"stale_order"};\n  '+plans);
-  worker = replaceOnce.native(worker,"return { wars, warId: war.id, side, status: war.status,",
+  worker = replaceOnce(worker,"return { wars, warId: war.id, side, status: war.status,",
     "return { wars, orderToken:gpmFrontlineOrderToken(sim,war,owner), warId: war.id, side, status: war.status,");
-  worker = require("./tourism.cjs").patchTourism(worker, replaceOnce.native);
+  worker = require("./tourism.cjs").patchTourism(worker, replaceOnce);
   return replaceOnce.finish(worker);
 }
 

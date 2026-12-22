@@ -30,8 +30,6 @@ function patchFrontlineWorker(source, replaceOnce) {
       "for(let _ of o)_._stance=gpmFrontlineCombatStance(e,t,_,m,g(_));for(let _ of n)_._stance=gpmFrontlineCombatStance(e,t,_,f,g(_));"],
     ["u.set(_.id,(u.get(_.id)||0)+F),c.add(_.id),_._stance",
       "u.set(_.id,(u.get(_.id)||0)+F),c.add(_.id),gpmFrontlineRecordCombat(e,t,_,F),_._stance"],
-    ["d.set(_.id,(d.get(_.id)||0)+F),c.add(_.id),_._stance",
-      "d.set(_.id,(d.get(_.id)||0)+F),c.add(_.id),gpmFrontlineRecordCombat(e,t,_,F),_._stance"],
     ["R=_=>_._stance===\"attack\"||_._stance===\"encircled\",P=(_,T,F,U)",
       "R=_=>gpmFrontlineProjectsPressure(e,t,_),P=(_,T,F,U)"],
     ["rA=K1a(t.field,Kt.pAttack,Kt.eHold,Kt.eAttack,Kt.pHold)", "rA=K1a(t.field,Kt.pAttack,Kt.eHold,Kt.eAttack,Kt.pHold,gpmFrontlinePressureFilter(e,t))"],
