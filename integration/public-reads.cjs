@@ -6,7 +6,7 @@
 function ppoGeo(sim) {
   let reads = ppoSessions.get(sim);
   if (!reads) {
-    const geo = iji({ sim, views: new WeakMap() }, Object.freeze({ phase: "read" }));
+    const geo = OZi({ sim, views: new WeakMap() }, Object.freeze({ phase: "read" }));
     reads = Object.freeze({
       get player() { return geo.player; },
       get day() { return geo.day; },
@@ -38,7 +38,7 @@ function ppoLaw(sim, country, id) {
 
 function ppoLawChoices(sim, country, law, current) {
   if (ppoCountry(sim, country)) return ppoGeo(sim).choices(country.key, law.id) || [];
-  return Q6(law, country, current);
+  return I6(law, country, current);
 }
 
 function ppoPopulation(sim, country) {
@@ -93,7 +93,7 @@ function bindPublicReads(source, geoCommand = false) {
   edit("gpmUprisingCharter(", "gpmUprisingCharter(sim, ", 3);
   edit("country.laws?.[law.id]", "ppoLaw(sim, country, law.id)");
   edit("country.laws?.[lawId]", "ppoLaw(querySim, country, lawId)");
-  edit("Q6(law, country, current).filter", "ppoLawChoices(querySim, country, law, current).filter");
+  edit("I6(law, country, current).filter", "ppoLawChoices(querySim, country, law, current).filter");
   for (const [name, count] of Object.entries({partyCongressStanding:3, partyMovementParticipation:3,
     partyOrganizingMovementRate:2, gpmPoliticalCrisisReach:2, gpmDomesticMemberEstimate:4})) {
     edit(name+"(country,", name+"(sim, country,", count);

@@ -8,8 +8,8 @@ using System.Text.RegularExpressions;
 using System.Reflection;
 [assembly:AssemblyTitle("Politics and Party Overhaul")]
 [assembly:AssemblyProduct("PPO")]
-[assembly:AssemblyVersion("1.2.9.2")]
-[assembly:AssemblyFileVersion("1.2.9.2")]
+[assembly:AssemblyVersion("1.3.0.1")]
+[assembly:AssemblyFileVersion("1.3.0.1")]
 
 namespace PPO {
 internal static class Program {

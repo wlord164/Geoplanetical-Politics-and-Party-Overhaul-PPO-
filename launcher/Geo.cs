@@ -22,10 +22,9 @@ internal sealed class Geo {
         public Edit[] moves;
     }
     internal sealed class Profile {
-        public string reader;
+        public string reader,steamRenderer;
         public string[] guard;
-        public Service service,windowService;
-        public long paintOffset;
+        public Service service;
         public string[] names,target;
         public string[][] previous;
         public string[][] sources;
@@ -38,6 +37,17 @@ internal sealed class Geo {
     }
     sealed class Bundle { public string prefix,suffix; public string[][] patches; }
     sealed class Spec { public Bundle app,sim; }
+    public Dictionary<string,Dictionary<string,Dictionary<string,Edit[]>>> updates;
+    static string Bind(string value,Edit[] changes) {
+        var text=new StringBuilder(value.Length);
+        int start=0;
+        foreach(var change in changes) {
+            text.Append(value,start,change.pos-start);
+            text.Append(change.text);
+            start=change.pos+change.len;
+        }
+        return text.Append(value,start,value.Length-start).ToString();
+    }
     public int exeOffset,headerSize;
     public Dictionary<string,Item> modules;
     public Profile[] profiles;
@@ -134,7 +144,12 @@ internal sealed class Geo {
             var spec=Json.Deserialize<Spec>(Encoding.UTF8.GetString(Read(Path.Combine(dir,src[1]),Data.modules[src[0]].files[src[1]])));
             var set=worker?spec.sim:spec.app;
             parts.Add(set.prefix);parts.Add(set.suffix);
-            foreach(var patch in set.patches)parts.Add(patch[1]);
+            string name=src[1]=="patches.json"?"geomods":Path.GetFileNameWithoutExtension(src[1]);
+            var changes=Data.updates[worker?"sim":"app"][name];
+            for(int i=0;i<set.patches.Length;i++) {
+                string input=set.patches[i][1];
+                parts.Add(changes.TryGetValue(i.ToString(System.Globalization.CultureInfo.InvariantCulture),out var edits)?Bind(input,edits):input);
+            }
         }
         if(worker)parts.AddRange(p.guard);
         using(var s=new StreamWriter(file,false,new UTF8Encoding(false,true),131072)){
@@ -144,12 +159,7 @@ internal sealed class Geo {
     // Extend the player's original save service locally. Existing file offsets
     // and all other archive content stay in place.
     public static void AppendService(Profile p, FileStream archive, int headerSize) {
-        archive.Position=headerSize+p.paintOffset;
-        if(archive.ReadByte()!='1')throw new IOException("Unrecognized game startup guard.");
-        archive.Position--;
-        archive.WriteByte((byte)'6');
         AppendLocal(p.service,archive,headerSize);
-        AppendLocal(p.windowService,archive,headerSize);
     }
     static void AppendLocal(Service svc,FileStream archive,int headerSize) {
         archive.Position=headerSize+svc.offset;

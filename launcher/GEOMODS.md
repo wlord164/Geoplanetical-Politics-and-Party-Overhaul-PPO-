@@ -1,4 +1,4 @@
-# GeoMods compatibility for PPO 1.2.9.2
+# GeoMods compatibility for PPO 1.3.0.1
 
 [Installation, Workshop items and save rules](../README.md#play-with-all-14)
 
@@ -8,7 +8,7 @@ PPO starts in standalone mode. The Windows launcher supports 20 verified combina
 
 The launcher checks the active selection, original files, backups and media when installing, repairing or switching. If an update stops partway through, reopen the same launcher and use recovery before switching. Keep the pending journal and backups intact. Missing files can be repaired when the remaining files identify one supported selection. Changed media blocks automatic replacement.
 
-Combined profiles allow 60 seconds after page load for a first frame under heavy load. The launcher integration reveals the loaded game menu if Electron misses its ready signal. It retains the game's monitor and fullscreen settings, five-minute menu deadline and single safe-mode retry.
+Standalone and combined profiles allow 60 seconds after page load for a first frame under heavy load. The launcher integration reveals the loaded game menu if Electron misses its ready signal. It retains the game's monitor and fullscreen settings, five-minute menu deadline and single safe-mode retry.
 
 ## Campaign changes
 
@@ -29,6 +29,8 @@ node --max-old-space-size=6000 launcher/geo-pack.cjs $game $workshop $out
 & ./launcher/compile.ps1 -Changes "$out/changes.gz" -OutputFile "$out/PPO.exe"
 ```
 
+The supported Workshop files predate the 1.3.0 game update. The launcher uses geo-bindings-130.json to adjust game references in the verified local inputs as it builds each profile. Keep the original Workshop files unchanged. geo-1292.json identifies existing profiles after Steam replaces the game files.
+
 The generator verifies baseline digests, inputs, replacement multiplicities and syntax. It derives two PPO deltas, coordinates into local Workshop strings, header metadata and exact per-profile targets. Test the compiler output against the pinned hashes before enabling anything. Refuse missing inputs or changed versions. Do not repin a changed module without reviewing overlaps and rerunning the affected controls.
 
 ## QA operations
@@ -39,6 +41,6 @@ GeoCommand selections omit PPO Frontline bindings and reject saved PPO orders. T
 
 ## Campaign boundaries
 
-Each selection has a reader ID derived from the pinned release, depot and all its selected inputs. The save service uses a separate local folder under `ppo-geomods/<reader>/` for manual and automatic saves and a distinct file signature. The worker checks the full ID in the campaign. Bump the reader schema in geo-pack.cjs if a future change needs an incompatible reader. Retain every version needed for existing campaigns. Never edit the signature or import unmarked campaigns, including Lab 6. Standalone PPO and stock keep their original slots. No conversion or Steam Cloud sync is offered for combined slots.
+Each selection has a reader ID derived from the original compatible reader version, reader depot and selected inputs. The 1.3.0 port preserves all 20 reader identities. The save service uses a separate local folder under `ppo-geomods/<reader>/` for manual and automatic saves and a distinct file signature. The worker checks the full ID in the campaign. Bump the reader schema in geo-pack.cjs if a future change needs an incompatible reader. Retain every version needed for existing campaigns. Never edit the signature or import unmarked campaigns, including Lab 6. Standalone PPO and stock keep their original slots. No conversion or Steam Cloud sync is offered for combined slots.
 
 Use a new 2026 campaign for modern play with GeoSaga. Starting in 1950 turns off the story and keeps modern political data. PPO reconciles empty country records and obsolete membership data at setup. Support-only participants stay eligible. Treat 1950 as an alternate start with modern political data. Country Creator actions can permanently disable achievements. Native code modules continue to require individual player consent.

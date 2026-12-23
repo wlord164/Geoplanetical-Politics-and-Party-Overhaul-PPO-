@@ -2,9 +2,9 @@
 // Insertions are PPO-owned. Matching fails at build time if the upstream code moves.
 function reconcileEra(e) {
   const removed = e.eu?.parliament?.delegations?.filter(d=>!e.eu.members.has(d.countryKey)) || [];
-  for (const d of removed) bxo(e,d.countryKey);
+  for (const d of removed) ioo(e,d.countryKey);
   for (const org of e.organizations?.values() || []) {
-    if (zgt(e,org)) tL(e,org);
+    if (P3t(e,org)) hL(e,org);
   }
   // The transfer has already moved the assets. Only retire empty records.
   const h=e.safeHavens, crypto=h?.crypto;
@@ -119,11 +119,11 @@ function migrateCounterinsurgency(world,actors,project) {
 }
 function rules(names,reader) {
   const checks=[
-    ["e.countries.delete(t);let m=l.map(f=>f.actorKey)","e.countries.delete(t);",
+    ["e.countries.delete(t),cVe(e,t);let m=l.map(f=>f.actorKey)","e.countries.delete(t),cVe(e,t);",
       "("+retireAllocation.toString()+")(e.safeHavens?.gold,t);"],
     ["function gpmSaveRetiredBanks(sim,data) {","function gpmSaveRetiredBanks(sim,data) {",
       "for(const id of Object.keys(data.gold?.plan?.buyers||{}))if(!sim.countries.has(id)&&sim.graveyard?.has(id))("+retireAllocation.toString()+")(data.gold,id);"],
-    ["saveVersion:H8e,gameVersion:ESr,seed0:", "saveVersion:H8e,", 'ppoGeoReader:'+JSON.stringify(reader)+','],
+    ["saveVersion:h7e,gameVersion:Cwr,seed0:", "saveVersion:h7e,", 'ppoGeoReader:'+JSON.stringify(reader)+','],
     ["this.applyInto(g,o)}catch", "", 'if((o.manifest||o).ppoGeoReader!=='+JSON.stringify(reader)+')throw Error("Use the matching PPO and GeoMods selection for this campaign.");']
   ];
   if(names.includes("geoeconomy")){
@@ -133,7 +133,7 @@ function rules(names,reader) {
     checks.push(["let w=ports(e);if(G.__gcmPortPool!==w){","let w=ports(e);",
       "if(G.__gcmPortPool===undefined&&w===0)G.__gcmPortPool=0;"]);
     const regular="x=Math.floor(Math.min(due,bal)*1e6)/1e6;";
-    checks.push([regular+'if(x>0){Ne(e.finance,{day:e.day||0,kind:"geo_sector_investment_built"',regular,
+    checks.push([regular+'if(x>0){Oe(e.finance,{day:e.day||0,kind:"geo_sector_investment_built"',regular,
       "x=("+finalInstallment.toString()+")(p,bal,x);"]);
     // The host already aggregated company assets earlier this month.
     const booked="co.productiveCapitalBn=(co.productiveCapitalBn||0)+x;";
@@ -153,20 +153,20 @@ function rules(names,reader) {
   }
   if(names.includes("geoleaders")){
     const effect="x.strength=x.strength*(1-v)";
-    checks.push([effect+")}",effect,",("+applyLeaderEffect.toString()+")(e,x,v,Pv)"]);
-    const strength="t.strength=Ji(ea(a.strength)*c,0,100)";
+    checks.push([effect+")}",effect,",("+applyLeaderEffect.toString()+")(e,x,v,q4)"]);
+    const strength="t.strength=$i(ea(a.strength)*c,0,100)";
     checks.push([strength+",t.armament=",strength,
       "*(Number.isFinite(t.ppoLeaderScale)&&t.ppoLeaderScale>=0&&t.ppoLeaderScale<=1?t.ppoLeaderScale:1)"]);
-    checks.push(["w5t(E,t),N6t(E,r),C5t(E)","","("+migrateCounterinsurgency.toString()+")(E,t.actors,Pv);"]);
+    checks.push(["O8t(E,t),k7t(E,r),N8t(E)","","("+migrateCounterinsurgency.toString()+")(E,t.actors,q4);"]);
   }
   if(names.includes("geounrest")){
     // Strength and presence are derived from personnel and equipment.
     // Keep the event's political effects and project the surviving cells
     // with the same host function used during load.
     const crackdown="x.strength=Math.max(1,Number(x.strength)-6*f);";
-    checks.push([crackdown+"x.cohesion=",crackdown,"Pv(e,x);"]);
+    checks.push([crackdown+"x.cohesion=",crackdown,"q4(e,x);"]);
     const separation="x&&(x.strength=Math.max(1,Number(x.strength)*.5),";
-    checks.push([separation+"x.grievance=",separation,"Pv(e,x),"]);
+    checks.push([separation+"x.grievance=",separation,"q4(e,x),"]);
     checks.push(["function __gunrBirth(e,S,R,o,mode,fw){","function __gunrBirth(e,S,R,o,mode,fw){",
       "if(("+contested.toString()+")(e,o.hk))return null;"]);
     checks.push(["function __gunrAllowed(e,S,hk,day){","function __gunrAllowed(e,S,hk,day){",
@@ -175,8 +175,8 @@ function rules(names,reader) {
       "if(("+contested.toString()+")(e,hk))return false;"]);
   }
   if(names.some(x=>!["geolanguages","geomusic","geointerface"].includes(x))){
-    checks.push(["A=enn.has(a);if(n?.devOnly","A=enn.has(a);",
-      'if(!('+permittedGeoRead.toString()+')(a,o)&&!e.playerControlSnapshot?.()?.controlsExecutive)return Fe(a,!1,"player_authority");']);
+    checks.push(["A=cln.has(a);if(n?.devOnly","A=cln.has(a);",
+      'if(!('+permittedGeoRead.toString()+')(a,o)&&!e.playerControlSnapshot?.()?.controlsExecutive)return Ne(a,!1,"player_authority");']);
   }
   return checks;
 }

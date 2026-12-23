@@ -2,7 +2,7 @@
 
 PPO expands party politics, elections, uprisings and historical conflicts in Geoplanetical.
 
-**PPO 1.2.9.2** runs on Windows x64 with Geoplanetical **1.2.9**. The supported Steam Windows files come from build 27575319, depot 940231, manifest 2280322723786490696. Allow 5 GB free for standalone PPO or 6 GB for compatibility mode, plus space for Workshop items, on the Steam library drive.
+**PPO 1.3.0.1** runs on Windows x64 with Geoplanetical **1.3.0**. Update to Steam build 27629646, Windows depot 940231, manifest 1527616888553207334. The launcher verifies the game files before installing. Allow 5 GB free for standalone PPO or 6 GB for compatibility mode, plus space for Workshop items, on the Steam library drive.
 
 [Download PPO.exe](https://github.com/wlord164/Geoplanetical-Politics-and-Party-Overhaul-PPO-/releases/latest/download/PPO.exe) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3838163891)
 
@@ -12,13 +12,18 @@ PPO expands party politics, elections, uprisings and historical conflicts in Geo
 2. Save **PPO.exe** in a writable folder outside Steam. Open it and confirm the game path. Use **Choose folder** if needed.
 3. Choose **Install** or **Update**, including after a previous CMD installation. Then choose **Play**. Steam can also launch the installed game.
 
+When you first load an older campaign, 1.3.0 can update anti-air equipment prices, rebuild base siege status from territory and add historical event records. Keep the original save and use the same PPO configuration that created it.
+
 The launcher includes the patch. No ZIP extraction, Node.js or script approval is required for core PPO. It checks GitHub for releases. **Get update** saves a verified, numbered launcher beside the original. Open the new version and apply the update. Keep the old one for recovery. Offline, the embedded release still works with its matching game files.
 
-Use the GitHub download for this version. A Workshop copy may be older. Keep the launcher outside the Workshop folder.
+If you use Steam Workshop, copy PPO.exe to a writable folder outside Workshop before opening it. Check the version in the launcher. The GitHub link above always points to the latest release.
 
-## What’s new in 1.2.9.2
+## What’s new in 1.3.0.1
 
-The launcher now supports **All 14** GeoMods together and smaller compatible selections. Standalone PPO remains the default. This update also fixes the timing of party outreach projects and preserves GeoLeaders strength effects across saves.
+- Continue playing PPO with Geoplanetical 1.3.0. Party politics, historical conflicts, control borders and army orders use the updated game systems.
+- Steam may replace the game files and leave an older PPO installation behind. If the launcher recognizes your previous GeoMods selection, **Update** reapplies it using your matching local Workshop files.
+- Standalone PPO now gives the game more time to draw the menu on slower starts. If the game is still loading, let it finish before trying again.
+- Standalone PPO remains the default. Optional compatibility covers 14 individual modules and six combinations. Your existing PPO-managed selections keep their own save folders.
 
 ### Play with All 14
 
@@ -35,7 +40,7 @@ The launcher now supports **All 14** GeoMods together and smaller compatible sel
 3. Open **Options → GeoMods Compatibility**, enable it, select **All 14** and apply. The launcher checks the files before changing the game. If Steam supplies different files, use another verified selection or continue with standalone PPO.
 4. Start a new campaign. Choose **Play 2026** for GeoSaga. A 1950 start disables the modern story and retains modern political data.
 
-**Save compatibility** — Each selection has its own local saves and autosaves outside Steam Cloud. Back up the `ppo-geomods` folder in your Geoplanetical profile. Keep the matching launcher and Workshop files. Reapply the same selection to resume a campaign. Disable compatibility to return to standalone saves. Existing saves stay in place.
+**Save compatibility** — Each selection has its own local saves and autosaves outside Steam Cloud. Back up the `ppo-geomods` folder in your Geoplanetical profile. Keep the matching launcher and Workshop files. GeoMods code and media come from your own local items. PPO adapts these pinned versions to the Windows hotfix. Reapply the same selection to resume a campaign. Disable compatibility to return to standalone saves. Existing saves stay in place.
 
 **Command and achievements** — GeoCommand takes over from PPO Frontline in All 14. Orders and automation require executive control. Wait for deployed units before drawing orders. Selections without GeoCommand keep PPO Frontline. The GeoMods Cheats, Politics and Country Creator features disable achievements. Review native module permissions separately.
 

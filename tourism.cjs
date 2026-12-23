@@ -52,7 +52,7 @@ function gpmTourismMatrix(input) {
 }
 
 function patchTourism(source,replace) {
-  if (!source.includes("b6n=600,v6n=2.1,VLt=e=>1/(1+Math.pow(e/b6n,v6n))") || !source.includes("y6n=6371,")) {
+  if (!source.includes("l7n=600,c7n=2.1,nUt=e=>1/(1+Math.pow(e/l7n,c7n))") || !source.includes("s7n=6371,")) {
     throw Error("Unexpected native tourism constants");
   }
   source=replace(source,"function JLt(",gpmTourismMatrix+"\nfunction JLt(");

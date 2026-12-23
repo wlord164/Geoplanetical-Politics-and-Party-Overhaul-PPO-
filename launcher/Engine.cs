@@ -13,7 +13,7 @@ namespace PPO {
 internal sealed class Release {
     public string version, game, depot;
     public int build;
-    public string[] original, target, legacyOriginal, legacyRenderers, worldV1;
+    public string[] refreshOriginal, original, target, legacyOriginal, legacyRenderers, worldV1;
     public Dictionary<string,string> data;
     public string[][] previous, older;
     public static Stream Asset(string key) {
@@ -141,7 +141,10 @@ internal sealed class Engine {
         if(!allKnown&&!OlderOriginals(b))throw new IOException("Unrecognized original backups. Keep them and check the game folder before installing.");
         if(original && (v[3]==null||v[3]==R.target[3]||R.legacyRenderers.Contains(v[3])))
             return v[3]!=null||b.Any(x=>x!=null)?"Update":"Install";
-        Active=backups?Geo.Known(v):null;
+        // Steam may have replaced all three depot files while leaving the
+        // detached renderer, matching originals and media from PPO 1.2.9.2.
+        bool refreshed=original&&v[3]!=null&&b.SequenceEqual(R.refreshOriginal);
+        Active=refreshed?Geo.Data.profiles.SingleOrDefault(x=>x.steamRenderer==v[3]):backups?Geo.Known(v):null;
         if(Active!=null){
             foreach(var item in Geo.Media(Active)){
                 string path=Path.Combine(resources,item.Key);Guard(path);

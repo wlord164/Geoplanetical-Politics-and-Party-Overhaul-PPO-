@@ -5,27 +5,36 @@ const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const { version, patchRenderer, patchWorker, sha256 } = require("./patch.cjs");
+const startup = require("./installer/startup.cjs");
 const { withInstallerTransaction } = require("./installer/transaction.cjs");
-// Windows Steam depot 940231, manifest 2280322723786490696.
+// Windows Steam depot 940231, manifest 1527616888553207334.
 const currentStock = {
   version,
+  build: 27629646,
+  archive: "5b597df6b90e383503995d1ace9df08749f221e3cf4002c69b993daf9d7d30c8",
+  payload: "bbc8d2c1ad82cccb1717cebdb06bbca19ea852fe657667b68a63a55c34ea7032",
+  executable: "92d84ca45a7850c5f28473270cb527f0d9a1e51377a0fd8747d53e07c32772b1",
+  renderer: "5a2cbbed4cfabb51d99cc1f3ccad946f2f4a7da3d354108dd959d1871d376d8f",
+  worker: "aff9b1c1399accc5d69e3d9eacbc6cbbc4290469de52f6f82a0c987b3e48d22a",
+};
+
+const stockDataHashes = {
+  "app.asar.unpacked/renderer/runtime-data/mod-api.json": "2d226df6bebb09f5450dc7f46d17c9289cda8bddf0f93c58e72a1bbfa21d71f2",
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "a495054853c9a3c111a8e04e6432ec4c91b809e449c7aa5379b54f8e28b3b28b",
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "c6b461f88a05a5d72e973ac879524e3507a8c0c636affcf6db2d67034a44f213",
+  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "c674bc8d2224ac23026dae0495f56f32a28d5c91a1dbc9f463a80df437551963",
+  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "15084a54ac69ea317f8f174afd2f9bf1a3c1e5f696ca7df3b1adeb1ef0b09a1d"
+};
+
+const previousStock = [{
+  version: "1.2.9",
   build: 27575319,
   archive: "6f47498a3052451f2e53b44932fcd0d7c619ea18bd47b1be839dde8037e00429",
   payload: "86d687aabb18785373b548b781c4e4e8a5f64311cf318296cf5d83844f5ce962",
   executable: "b134c040234f2d498966937972f2e4323c8f79f9acecd3cf32bf5675def648e7",
   renderer: "3b2189d4f80f758b2ac80f910e81df7765c806798c7f5903044f3b00b1d194f7",
   worker: "0b0a8fb54fefd5e93ad741b1053d277c4a50c639af363ba196e9a5c8c252d1b5",
-};
-
-const stockDataHashes = {
-  "app.asar.unpacked/renderer/runtime-data/mod-api.json": "2d226df6bebb09f5450dc7f46d17c9289cda8bddf0f93c58e72a1bbfa21d71f2",
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "851d691dc301f7fc9a2ccb325e16a5813556c853b0168bf71baacab3b479ee9a",
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "01a014dc8a55eb74226a7310088760697a257ae21551dc1334d4cf55a9fcf577",
-  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "c674bc8d2224ac23026dae0495f56f32a28d5c91a1dbc9f463a80df437551963",
-  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "4b9f708eb58f349c6a3f80979c99a25e506eab3f895c40c206d844a8069883f1"
-};
-
-const previousStock = [{
+}, {
   version: "1.2.8",
   build: 27532959,
   archive: "963ffbb2f07ae8860bd0f10c53576026cceb72acde049c7d711a10899c53e48f",
@@ -108,7 +117,31 @@ const previousStock = [{
 }];
 
 const media = require("./installer/media.cjs");
-const previousPpo = [{
+const previousPpo = [
+  // Detached renderers after Steam replaces the 1.2.9 depot.
+  ...[
+  "004d71d27613317c6803fa841375fe5ceb212dca4a872d96a9b267849cce3001",
+  "b6e4a6cccf941432d16fb1efeec9101734b619181ad213f4325bb2629a6134c9",
+  "29460f6a6a3e3ea1190902706b10cf76a27f1d2efbd60b62707cd2a21f859441",
+  "58b05a6b2eca2eeab752419aa24988d5f0d143cd8aa6291caa0b77de8c4075de",
+  "32d26b3b937f64e4ba2bd2045446e0dae0052e9036e8c3549dc3465ddea7612a",
+  "5ba6a65da5e6bd6892b64a7fed65ccaad8d515656d15042396ff073c7fa28da8",
+  "89744bc6563faffd00e3e16fed8e2976e3276cec680384297215132de130f5ad",
+  "4d4e2e695675706a644c71957f03b5e56ca7d6bc18ff6e96da6dfd831731c2f8",
+  "fdf4093abfabc1a05024276f03972f7a62f26271e828036e0a2da3cdc8701e66",
+  "0b7c30120a1333d165968989e3c8eaf76de982155ae62d4b7bddcf8dacd64568",
+  "964d949f20c6f0292aa675f0fb32d102083850a721d3955ebe18e3b0388ad9e2",
+  "1672f8bb9c692e543fcfdb9384fda199d29001e72da4157f7cb8074fbeafb1f2",
+  "55c975c87abbf33cfd7e4e313b43deceb64b8b228a71dc00ede33473808f9441",
+  "368957cfb030c0cddda31e925c5716128d208c490ff8835d7f32e1ed0104b621",
+  "137c6e017f367bdc58551e509913fae8b50193c455f1546adb6ea320f3f51f23",
+  "7ebc78c7281e9491cc2f6dcd226c7a7db1d27da670c7696ba75d0e5bfe28ba19",
+  "46f69dfe971b7056ce96dd966a746a51127437a7b94a44102db1d4460a8f924c",
+  "edfe9a15da93581088ff757db9702b856d39dfffc7ff6989fc1e7f09ba2e45e2",
+  "a1332b20579e9ed2b885acc67d9ca4801e379b1f604a8ed2324bd35f4f2de041",
+  "8b8b6c616173298a1367bb978615e227a39277c9fbf3aa26c5064ff8cc09f087",
+  "a8f6f6e64661e640b8042282a4efaf53af9282fa6ce0337bd840bf771a65974b"
+] .map(renderer => ({ renderer, archive: "legacy-1.2.9" })), {
   // PPO 8235862, same Steam depot. Archive identity is the ASAR header digest.
   archive: "468ba06e4ba8ec0668392a854ce75c70451244513878b5aff8d4aa2e2b846e92",
   executable: "f7fde9d897d67d76f1632a17b5f6c6bba98c0dfa6d759a7cd1284b418cfe25cc",
@@ -257,7 +290,8 @@ function verifyArchivePayload(file, { offset, json }, expected = currentStock.pa
     let position = offset;
     const packed = json.files.renderer.files["ppo-media"];
     const end = fs.fstatSync(fd).size;
-    const stockEnd = packed ? end - media.size : end;
+    const services = packed ? startup.names.map(name => json.files.electron.files[name]) : [];
+    const stockEnd = end - services.reduce((size, entry) => size + entry.size, packed ? media.size : 0);
     function consume(limit, target) {
       while (position < limit) {
         const count = fs.readSync(fd, chunk, 0, Math.min(chunk.length, limit - position), position);
@@ -269,8 +303,14 @@ function verifyArchivePayload(file, { offset, json }, expected = currentStock.pa
     consume(stockEnd, hash);
     if (packed) {
       const images = createHash("sha256");
-      consume(end, images);
+      consume(stockEnd + media.size, images);
       if (images.digest("hex") !== media.digest) throw Error("PPO media verification failed");
+      for (const entry of services) {
+        if (position !== offset + Number(entry.offset)) throw Error("Unexpected startup service offset");
+        const service = createHash("sha256");
+        consume(position + entry.size, service);
+        if (service.digest("hex") !== entry.integrity.hash) throw Error("Startup service verification failed");
+      }
     }
   } finally {
     fs.closeSync(fd);
@@ -295,7 +335,23 @@ function buildPatch(archive, worker, executable) {
   verifyArchivePayload(archive, header);
   const rendererBytes = buildRenderer(archive, header);
   const workerBytes = patchWorker(fs.readFileSync(worker));
-  const images = media.collectMedia(header.json.files.renderer.files, fs.statSync(archive).size - header.offset);
+  let offset = fs.statSync(archive).size - header.offset;
+  const assets = media.collectMedia(header.json.files.renderer.files, offset);
+  offset += assets.length;
+  const services = startup.names.map(name => {
+    const entry = header.json.files.electron.files[name];
+    const source = readEntry(archive, header, entry);
+    if (sha256(source) !== entry.integrity.hash) throw Error("Unexpected " + name);
+    const bytes = Buffer.from(startup.launchService(name, source.toString("utf8")));
+    new (require("node:vm").Script)(require("node:module").wrap(bytes.toString("utf8")));
+    entry.offset = String(offset);
+    entry.size = bytes.length;
+    entry.integrity.hash = sha256(bytes);
+    entry.integrity.blocks = [entry.integrity.hash];
+    offset += entry.size;
+    return bytes;
+  });
+  const images = Buffer.concat([assets, ...services]);
   const headerBytes = patchedArchiveHeader(header, rendererBytes, workerBytes);
   const executableBytes = updateArchiveDigest(fs.readFileSync(executable), header.hash, sha256(headerBytes));
   return { files: { archive: headerBytes, worker: workerBytes, renderer: rendererBytes, executable: executableBytes }, images };

@@ -238,9 +238,9 @@ function patchFactionPeopleWorker(source, replaceOnce) {
   patched = replaceOnce(patched, "return eje(i),CQ(e,i),A.nextSocialMind&&_f",
     "return eje(i),CQ(e,i),gpmPublicOfficeTransition(e,r,i),A.nextSocialMind&&_f");
   patched = replaceOnce(patched, 'A==="gpm.historicalMap"?', 'A==="gpm.partyRolePolicy"?gpmRolePolicySnapshot(a):A==="gpm.historicalMap"?');
-  const mortalityStart = "function WFa(e,t,r,a=1/12){";
-  const mortalityEnd = "function HFa(e,t){";
-  const nativeRandom = "aM(e)";
+  const mortalityStart = "function eWa(e,t,r,a=1/12){";
+  const mortalityEnd = "function tWa(e,t){";
+  const nativeRandom = "gM(e)";
   const replaceMortality = replaceOnce;
   const start = patched.indexOf(mortalityStart);
   const end = patched.indexOf(mortalityEnd, start + mortalityStart.length);

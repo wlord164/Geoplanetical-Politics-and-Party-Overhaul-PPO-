@@ -26,7 +26,13 @@ const a=header(f.backupArchive), b=header(f.archive), size=fs.statSync(f.backupA
 const end=()=>parts.push(Buffer.alloc(4));
 changes(a,b);
 copy(a.length,size);
-literal(range(f.archive,b.length+size,fs.statSync(f.archive).size-b.length-size));end();
+literal(range(f.archive,b.length+size,require("../installer/media.cjs").size));
+const entriesOf=h=>JSON.parse(h.subarray(16,16+h.readUInt32LE(12))).files.electron.files;
+for(const name of require("../installer/startup.cjs").names) {
+  const old=entriesOf(a)[name], next=entriesOf(b)[name], start=a.length+Number(old.offset);
+  changes(range(f.backupArchive,start,old.size),range(f.archive,b.length+Number(next.offset),next.size),start);
+}
+end();
 changes(fs.readFileSync(f.backupWorker),fs.readFileSync(f.worker));end();
 const ex=fs.readFileSync(f.backupExecutable), patched=fs.readFileSync(f.executable);
 const at=ex.indexOf(sha(a.subarray(16,16+a.readUInt32LE(12))));
