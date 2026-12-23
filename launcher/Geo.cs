@@ -85,19 +85,46 @@ internal sealed class Geo {
             throw new IOException("GeoMods changed. Keep the matching reader and check for a tested PPO update. File "+Path.GetFileName(file));
         return b;
     }
+    // Cache only hash-pinned patch specifications on the player's own computer.
+    // A missing Workshop item or a media mismatch is never bypassed.
+    static byte[] Input(string game,string dir,string key,string pin,bool keep,out bool saved){
+        string src=Path.Combine(dir,key),cache=Path.Combine(game,"resources",".ppo-verified",pin+".json");
+        Engine.Guard(src);Engine.Guard(cache);saved=false;
+        if(!File.Exists(src))throw new IOException("Wait for Steam to finish downloading "+key);
+        byte[] data;
+        try{data=Read(src,pin);}
+        catch(IOException)when(File.Exists(cache)){saved=true;return Read(cache,pin);}
+        if(keep&&!File.Exists(cache)){
+            Directory.CreateDirectory(Path.GetDirectoryName(cache));
+            string tmp=cache+"."+Guid.NewGuid().ToString("N");
+            try{
+                File.WriteAllBytes(tmp,data);
+                if(Engine.Hash(tmp)!=pin)throw new IOException("Could not verify the saved Workshop copy.");
+                File.Move(tmp,cache);
+            }finally{if(File.Exists(tmp))File.Delete(tmp);}
+        }
+        return data;
+    }
+    public static string Label(string name)=>Data.modules[name].title.Split(':')[0]+" "+Data.modules[name].version;
+    public static bool Ready(string status)=>status=="Verified"||status=="Verified copy";
     public static string Check(string game,string name){
         try{
             var m=Data.modules[name];var dir=Source(game,name);
             if(!Directory.Exists(dir))return "Missing";
-            foreach(var pair in m.files)Read(Path.Combine(dir,pair.Key),pair.Value);
+            bool saved=false;
+            foreach(var pair in m.files){
+                Engine.Guard(Path.Combine(dir,pair.Key));
+                if(!File.Exists(Path.Combine(dir,pair.Key)))return "Downloading or missing";
+                Input(game,dir,pair.Key,pair.Value,false,out bool fallback);saved|=fallback;
+            }
             foreach(var pair in m.media){
                 var path=MediaSource(dir,pair.Key);
                 Engine.Guard(path);
                 if(!File.Exists(path))return "Missing media";
                 if(Engine.Hash(path)!=pair.Value)return "Changed media";
             }
-            return "Verified";
-        }catch(IOException){return "Changed";}
+            return saved?"Verified copy":"Verified";
+        }catch(UnauthorizedAccessException){return "Access denied";}catch(IOException){return "Changed";}
     }
     static string MediaSource(string dir,string rel){
         var folder=rel.StartsWith("geolang/")?"lang":rel.StartsWith("geomusic/")?"music":"media";
@@ -141,7 +168,7 @@ internal sealed class Geo {
         var parts=new List<string>{Encoding.UTF8.GetString(bytes)};
         foreach(var src in p.sources){
             string dir=Source(game,src[0]);
-            var spec=Json.Deserialize<Spec>(Encoding.UTF8.GetString(Read(Path.Combine(dir,src[1]),Data.modules[src[0]].files[src[1]])));
+            var spec=Json.Deserialize<Spec>(Encoding.UTF8.GetString(Input(game,dir,src[1],Data.modules[src[0]].files[src[1]],true,out _)));
             var set=worker?spec.sim:spec.app;
             parts.Add(set.prefix);parts.Add(set.suffix);
             string name=src[1]=="patches.json"?"geomods":Path.GetFileNameWithoutExtension(src[1]);

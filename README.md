@@ -2,7 +2,9 @@
 
 PPO expands party politics, elections, uprisings and historical conflicts in Geoplanetical.
 
-**PPO 1.3.0.1** runs on Windows x64 with Geoplanetical **1.3.0**. Update to Steam build 27629646, Windows depot 940231, manifest 1527616888553207334. The launcher verifies the game files before installing. Allow 5 GB free for standalone PPO or 6 GB for compatibility mode, plus space for Workshop items, on the Steam library drive.
+PPO and launcher by **Wlord**. Optional [GeoMods](https://steamcommunity.com/sharedfiles/filedetails/?id=3842291085) by **OmagaGod**.
+
+**PPO 1.3.0.2** runs on Windows x64 with Geoplanetical **1.3.0**. Update to Steam build 27629646, Windows depot 940231, manifest 1527616888553207334. The launcher verifies the game files before installing. Allow 5 GB free for standalone PPO or 6 GB for compatibility mode, plus space for Workshop items, on the Steam library drive.
 
 [Download PPO.exe](https://github.com/wlord164/Geoplanetical-Politics-and-Party-Overhaul-PPO-/releases/latest/download/PPO.exe) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3838163891)
 
@@ -10,7 +12,7 @@ PPO expands party politics, elections, uprisings and historical conflicts in Geo
 
 1. Close Geoplanetical and let Steam finish updating. Back up your campaign and use **Save As** in a fresh slot the first time you play.
 2. Save **PPO.exe** in a writable folder outside Steam. Open it and confirm the game path. Use **Choose folder** if needed.
-3. Choose **Install** or **Update**, including after a previous CMD installation. Then choose **Play**. Steam can also launch the installed game.
+3. Choose **Install** for standalone PPO, **All 14 GeoMods** or **Custom GeoMods**. You can choose a setup before installing. For an existing setup, choose **Update** if offered. Then choose **Play**. Steam can also launch the installed game.
 
 When you first load an older campaign, 1.3.0 can update anti-air equipment prices, rebuild base siege status from territory and add historical event records. Keep the original save and use the same PPO configuration that created it.
 
@@ -18,7 +20,28 @@ The launcher includes the patch. No ZIP extraction, Node.js or script approval i
 
 If you use Steam Workshop, copy PPO.exe to a writable folder outside Workshop before opening it. Check the version in the launcher. The GitHub link above always points to the latest release.
 
-## What’s new in 1.3.0.1
+## What’s new in 1.3.0.2
+
+The updated launcher uses the amber PPO Workshop cover for its icon and a black interface with a check mark beside the active setup.
+
+- Pick standalone PPO, All 14 or another supported combination on the main screen. Open missing Workshop items from the checklist and confirm subscriptions in Steam. Keep the checklist open while Steam downloads them.
+- Already using the previous PPO release on the same build? Open the new launcher. If you see **Play**, your game files are already current.
+- **Campaigns** lists local saves and autosaves. Choose a compatible slot and **Switch and play**, then use **Load Game**. PPO checks the combined folder and file signature. Standard saves can belong to other mods. Keep them with their original setup.
+- **Copy diagnostic report** copies the launcher version, target game build, setup status and package checks. Review and share it if you want support. It omits folder paths, account names and save names.
+
+### Switching from a separate GeoMods installation
+
+Close the game and keep your backups. In Steam, open Geoplanetical → Properties → General → Launch Options. Remove only the GeoMods auto-install command. Leave unrelated options alone. PPO can detect common GeoMods launch commands and never edits Steam settings.
+
+Choose **Review switch** if offered. Check the proposed selection, confirm the backup and choose **Switch to PPO**. Allow 11 GB plus the size of your saves and settings. PPO stores the backup under a folder beginning with `.ppo-migration-` inside the game's resources folder. Existing external campaigns stay in place. Start a new PPO campaign. The switch does not convert saves or run external installers.
+
+If PPO shows **Recovery steps**, keep the original backups. Restore using the GeoMods installer that applied the changes, then reopen PPO. Do not delete the backup folder or stack two installers.
+
+### If one project updates first
+
+Keep the supported Workshop items installed. PPO checks the actual local files. A different version number on the game's page alone does not decide compatibility. When applying a selection, PPO keeps small verified patch files locally. **Verified copy** means PPO can use those files while the matching Workshop items and required media remain available. It never installs an unverified replacement. If a package says **Changed**, keep your current setup and check for a PPO update. If the game itself has changed, use a launcher that supports that build.
+
+## Changes carried over from 1.3.0.1
 
 - Continue playing PPO with Geoplanetical 1.3.0. Party politics, historical conflicts, control borders and army orders use the updated game systems.
 - Steam may replace the game files and leave an older PPO installation behind. If the launcher recognizes your previous GeoMods selection, **Update** reapplies it using your matching local Workshop files.
@@ -27,7 +50,7 @@ If you use Steam Workshop, copy PPO.exe to a writable folder outside Workshop be
 
 ### Play with All 14
 
-1. Close the game and turn off any separate GeoMods auto-installer. If you previously installed GeoMods directly, back up its campaigns and use its own restore option. Then install or update PPO.
+1. Close the game and turn off any separate GeoMods auto-installer. If you already installed GeoMods directly, follow the switching instructions above.
 2. Let Steam download these four Workshop items into the same Steam library as Geoplanetical. The launcher reads them locally. Keep the matching versions available.
 
 | Workshop item | Required version |
@@ -37,10 +60,10 @@ If you use Steam Workshop, copy PPO.exe to a writable folder outside Workshop be
 | [GeoSaga](https://steamcommunity.com/sharedfiles/filedetails/?id=3845452168) | 1.1.3 |
 | [GeoEra](https://steamcommunity.com/sharedfiles/filedetails/?id=3855765829) | 2.3.1 |
 
-3. Open **Options → GeoMods Compatibility**, enable it, select **All 14** and apply. The launcher checks the files before changing the game. If Steam supplies different files, use another verified selection or continue with standalone PPO.
+3. Choose **All 14 GeoMods** on the main screen and apply the selection. The launcher checks the files before changing the game. If Steam supplies different files, use another verified selection or continue with standalone PPO.
 4. Start a new campaign. Choose **Play 2026** for GeoSaga. A 1950 start disables the modern story and retains modern political data.
 
-**Save compatibility** — Each selection has its own local saves and autosaves outside Steam Cloud. Back up the `ppo-geomods` folder in your Geoplanetical profile. Keep the matching launcher and Workshop files. GeoMods code and media come from your own local items. PPO adapts these pinned versions to the Windows hotfix. Reapply the same selection to resume a campaign. Disable compatibility to return to standalone saves. Existing saves stay in place.
+**Save compatibility** — Each selection has its own local saves and autosaves outside Steam Cloud. Back up the `ppo-geomods` folder in your Geoplanetical profile. Keep the matching launcher and Workshop files. GeoMods code and media come from your own local items. PPO adapts these pinned versions to the Windows hotfix. Reapply the same selection to resume a campaign. Choose **Standalone PPO** to return to standard saves. Existing saves stay in place.
 
 **Command and achievements** — GeoCommand takes over from PPO Frontline in All 14. Orders and automation require executive control. Wait for deployed units before drawing orders. Selections without GeoCommand keep PPO Frontline. The GeoMods Cheats, Politics and Country Creator features disable achievements. Review native module permissions separately.
 

@@ -7,9 +7,11 @@ using Microsoft.Win32;
 using System.Text.RegularExpressions;
 using System.Reflection;
 [assembly:AssemblyTitle("Politics and Party Overhaul")]
+[assembly:AssemblyCompany("Wlord")]
+[assembly:AssemblyDescription("PPO and launcher by Wlord. GeoMods by OmagaGod.")]
 [assembly:AssemblyProduct("PPO")]
-[assembly:AssemblyVersion("1.3.0.1")]
-[assembly:AssemblyFileVersion("1.3.0.1")]
+[assembly:AssemblyVersion("1.3.0.2")]
+[assembly:AssemblyFileVersion("1.3.0.2")]
 
 namespace PPO {
 internal static class Program {

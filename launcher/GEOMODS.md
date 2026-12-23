@@ -1,10 +1,10 @@
-# GeoMods compatibility for PPO 1.3.0.1
+# GeoMods compatibility for PPO 1.3.0.2
 
 [Installation, Workshop items and save rules](../README.md#play-with-all-14)
 
 ## How the launcher applies a selection
 
-PPO starts in standalone mode. The Windows launcher supports 20 verified combinations, including All 14. It assembles the chosen game files from verified originals, PPO changes and the player's own Workshop files. Running a separate GeoMods installer on top can leave an unrecognized mix of files.
+PPO defaults to standalone mode. You can select any supported setup directly on a clean install. The Windows launcher supports 20 verified combinations, including All 14. It assembles the chosen game files from verified originals, PPO changes and the player's own Workshop files. Running a separate GeoMods installer on top can leave an unrecognized mix of files.
 
 The launcher checks the active selection, original files, backups and media when installing, repairing or switching. If an update stops partway through, reopen the same launcher and use recovery before switching. Keep the pending journal and backups intact. Missing files can be repaired when the remaining files identify one supported selection. Changed media blocks automatic replacement.
 
@@ -33,9 +33,19 @@ The supported Workshop files predate the 1.3.0 game update. The launcher uses ge
 
 The generator verifies baseline digests, inputs, replacement multiplicities and syntax. It derives two PPO deltas, coordinates into local Workshop strings, header metadata and exact per-profile targets. Test the compiler output against the pinned hashes before enabling anything. Refuse missing inputs or changed versions. Do not repin a changed module without reviewing overlaps and rerunning the affected controls.
 
+## Setup and recovery
+
+The launcher reads GeoMods_backup/state.json as data. It maps recognized module sets to one of the 20 supported profiles. Unknown sets, mixed files, active launch overrides and unverified originals require player action. An uninstalled record alone does not block a clean game. A recognized external setup requires an explicit switch in the launcher. The command line cannot grant migration consent.
+
+For an active external installation the launcher reconstructs the archive, executable and worker in staging from fixed paths. All three must match the supported originals. If Steam has already replaced the game, its verified files take precedence. The transaction retains the earlier state and matching media alongside a backup of campaign and settings files. Recovery reverses pending moves. Keep this launcher for recovery.
+
+The last selection is only a hint. Installed hashes determine the active setup. Patch specifications are cached by hash under resources/.ppo-verified on the player's computer. A cache hit requires the local Workshop file to exist and the saved bytes to match the supported release. Media must still match. Never ship this directory.
+
 ## QA operations
 
-Start at standalone PPO. Use --geo-list, then --geo=geointerface for a pilot or --geo=geomods-complete+geomusic+geosaga+geoera for all 14. Use --status, --repair, --geo=off and --restore with the same explicit game path. Only switch when the game has exited. A pending journal must recover first. Keep the journal intact on any error. Verify the active and original hashes and all media after transitions. No separate patch executables.
+Use Windows PowerShell to run launcher/setup.test.ps1 against the portable executable for launch-option detection and profile mapping.
+
+On a disposable clean installation, use --geo-list, then --geo=geointerface for a pilot or --geo=geomods-complete+geomusic+geosaga+geoera for all 14. Use --status, --repair, --geo=off and --restore with the same explicit game path. Only switch when the game has exited. A pending journal must recover first. Keep the journal intact on any error. Verify the active and original hashes and all media after transitions. No separate patch executables.
 
 GeoCommand selections omit PPO Frontline bindings and reject saved PPO orders. The worker checks executive authority, masks orders outside office and suspends automation. GeoUnrest checks for an active uprising or direct historical-war participation before opening a parallel breakaway. Run `node --test launcher/geo-rules.test.cjs` for focused regression checks.
 

@@ -2,18 +2,17 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Drawing;
-using System.Drawing.Drawing2D;
+
 using System.Diagnostics;
 using System.Windows.Forms;
 using System.Threading.Tasks;
 
 namespace PPO {
-internal sealed class Window:Form {
-    static readonly Color ink=Color.FromArgb(23,42,51),green=Color.FromArgb(12,100,92),
-        muted=Color.FromArgb(80,100,104),paper=Color.FromArgb(246,247,244),amber=Color.FromArgb(246,190,91);
+internal sealed partial class Window:Form {
+    readonly Bitmap cover;
     readonly Release r=Release.Current;
     readonly Label heading=new Label(), detail=new Label(), path=new Label(), online=new Label();
-    readonly Button main=new Button(), browse=new Button(), tools=new Button(), update=new Button();
+    readonly Button main=new Tile(), browse=new Tile(), tools=new Tile(), update=new Tile();
     readonly ContextMenuStrip menu=new ContextMenuStrip();
     readonly ProgressBar pulse=new ProgressBar();
     readonly ToolTip tip=new ToolTip();
@@ -33,16 +32,18 @@ internal sealed class Window:Form {
         Controls.Add(c);return c;
     }
     void ButtonAt(Button b,int x,int y,int w,int h,string text,bool primary=false) {
-        Put(b,x,y,w,h,text,primary?17:14,primary?Color.White:green,true);
-        b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderSize=primary?0:1;
-        b.FlatAppearance.BorderColor=Color.FromArgb(201,212,208);b.BackColor=primary?green:Color.White;
-        b.Cursor=Cursors.Hand;
+        Put(b,x,y,w,h,text,primary?18:14,ink,true);
+        ((Tile)b).primary=primary;
     }
     public Window(string selected){
+        DarkTitle(this);menu.Renderer=new MenuTheme();menu.ShowImageMargin=false;menu.BackColor=card;
         Text="PPO  ·  Politics and Party Overhaul";
-        Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Icon=Icon.ExtractAssociatedIcon(typeof(Window).Assembly.Location);
+        using(var stream=Release.Asset("ppo.png"))
+        using(var art=Image.FromStream(stream))
+            cover=new Bitmap(art,76,76);
         DoubleBuffered=true;AutoScaleMode=AutoScaleMode.None;
-        ClientSize=new Size(616,442);BackColor=paper;FormBorderStyle=FormBorderStyle.FixedSingle;
+        ClientSize=new Size(616,575);BackColor=paper;FormBorderStyle=FormBorderStyle.FixedSingle;
         MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
         var display=Screen.AllScreens.FirstOrDefault(x=>x.DeviceName==Environment.GetEnvironmentVariable("PPO_DISPLAY"));
         if(display!=null){
@@ -52,18 +53,29 @@ internal sealed class Window:Form {
         workshop=Application.StartupPath.IndexOf(@"\workshop\content\",StringComparison.OrdinalIgnoreCase)>=0;
         game=selected;
         Put(new Label(),125,17,455,38,"Politics and Party Overhaul",26,Color.White,true);
-        Put(new Label(),126,56,455,25,"PPO  "+r.version+"     /     Geoplanetical  "+r.game+"     /     Windows",14,Color.FromArgb(192,218,215));
+        Put(new Label(),126,56,455,25,"PPO  "+r.version+"     /     Geoplanetical  "+r.game+"     /     Windows",14,amber);
         Put(heading,32,115,554,36,"Finding your game…",24,ink,true);
         Put(detail,33,155,550,59,"",15,muted);
         Put(path,34,219,423,34,"",14,muted);
         ButtonAt(browse,458,219,123,35,"Choose folder");
-        Put(pulse,35,267,546,4,"",12,green);
+        ButtonAt(stand,35,269,161,39,"Standalone PPO");
+        ButtonAt(all,205,269,161,39,"All 14 GeoMods");
+        ButtonAt(custom,375,269,206,39,"Custom GeoMods");
+        stand.Click+=(o,e)=>Setup(null);
+        all.Click+=(o,e)=>Setup(Full);
+        custom.Click+=(o,e)=>Setup(activeGeo??Preferences.Last(game)??Full);
+        ButtonAt(campaigns,35,318,261,37,"Campaigns");
+        ButtonAt(report,306,318,275,37,"Copy diagnostic report");
+        report.Click+=(o,e)=>Diagnostics();
+        campaigns.Click+=(o,e)=>Campaigns();
+        Put(pulse,35,369,546,4,"",12,green);
         pulse.Style=ProgressBarStyle.Marquee;pulse.MarqueeAnimationSpeed=25;
-        ButtonAt(main,35,286,376,52,"Install",true);
-        ButtonAt(tools,423,286,158,52,"Options   ▾");
-        Put(online,34,369,340,49,"",13,muted);
-        ButtonAt(update,388,375,193,38,"Check for updates");
+        ButtonAt(main,35,384,376,52,"Install",true);
+        ButtonAt(tools,423,384,158,52,"Options   ▾");
+        Put(online,34,466,341,48,"",13,muted);
+        ButtonAt(update,388,473,193,38,"Check for updates");
 
+        Put(new Label{Name="credits"},34,529,550,30,"PPO and launcher by Wlord     •     GeoMods by OmagaGod",14,amber,true);
         browse.Click+=(o,e)=>Choose();
         main.Click+=(o,e)=>Run();
         tools.Click+=(o,e)=>Options();
@@ -74,23 +86,21 @@ internal sealed class Window:Form {
             try{game=game??locate();}catch{game=null;}
             RefreshGame();Check();
         };
-        FormClosed+=(o,e)=>{tip.Dispose();menu.Dispose();};
+        FormClosed+=(o,e)=>{tip.Dispose();menu.Dispose();cover.Dispose();};
     }
     protected override void OnPaintBackground(PaintEventArgs e){
-        base.OnPaintBackground(e);var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
-        using(var b=new SolidBrush(ink))g.FillRectangle(b,0,0,Width,96);
-        using(var pen=new Pen(Color.FromArgb(213,221,216)))g.DrawLine(pen,35,358,581,358);
-        using(var gold=new SolidBrush(amber))using(var jade=new SolidBrush(Color.FromArgb(93,191,171)))
-        for(int row=0;row<4;row++){
-            int count=5+row*3,rad=13+row*8;
-            for(int i=0;i<count;i++){
-                var angle=Math.PI*i/(count-1);
-                g.FillEllipse(i*5<count*2?gold:jade,(float)(68-rad*Math.Cos(angle))-3,(float)(66-rad*Math.Sin(angle))-3,6,6);
-            }
-        }
+        base.OnPaintBackground(e);var g=e.Graphics;
+        using(var b=new SolidBrush(Color.Black))g.FillRectangle(b,0,0,Width,96);
+        using(var accent=new Pen(amber,2))g.DrawLine(accent,0,96,Width,96);
+        using(var pen=new Pen(line))g.DrawLine(pen,35,458,581,458);
+        using(var divider=new Pen(line))g.DrawLine(divider,35,521,581,521);
+        g.DrawImageUnscaled(cover,31,10);
     }
     void Lock(bool value){
-        busy=value;main.Enabled=tools.Enabled=browse.Enabled=!value;
+        busy=value;
+        report.Enabled=!value&&!workshop;
+        stand.Enabled=all.Enabled=custom.Enabled=campaigns.Enabled=!value&&!workshop&&game!=null&&state!="Choose"&&state!="Recover";
+        main.Enabled=tools.Enabled=browse.Enabled=!value;
         update.Enabled=!value&&!checking&&!workshop;pulse.Visible=value;
     }
     void Progress(string text){BeginInvoke((Action)(()=>detail.Text=text));}
@@ -99,22 +109,36 @@ internal sealed class Window:Form {
         path.Text=game??"No game folder selected";tip.SetToolTip(path,game??"");
         string title="",desc="",button=value;
         switch(state){
+            case "External":title="Switch from GeoMods to PPO";desc="Detected "+Title(activeGeo)+". Review backups and turn off GeoMods auto-install before switching.";button="Review switch";break;
+            case "ExternalHelp":title="Review your GeoMods installation";desc="The files do not match a supported installation. Keep your saves and backups. Open recovery steps or check Workshop requirements.";button="Recovery steps";break;
             case "Install":title="Ready to install";desc="Steam files verified. PPO keeps a copy of the original files for Restore. Allow 5 GB of free space.";break;
             case "Update":title="Update PPO";desc=activeGeo!=null?"Update the selected GeoMods profile and keep its local campaigns. Keep the matching Workshop files.":"Steam has refreshed the game or a previous version is installed. Your older files will be kept.";break;
             case "Repair":title="Repair PPO";desc="The original files are safe. Rebuild the missing or replaced PPO files.";break;
             case "Recover":title="Finish recovery";desc="Setup was interrupted. Recover the last installation before continuing.";break;
-            case "Play":if(activeGeo!=null){title="PPO + GeoMods is ready";desc=activeGeo+"\nLocal saves only."+(activeGeo.command?" GeoCommand replaces Frontline.":"");break;}title="PPO is ready";desc="Standalone PPO is active. Open Options for GeoMods Compatibility and optional modules.";break;
+            case "Play":if(activeGeo!=null){title="PPO + GeoMods is ready";desc=Title(activeGeo)+"\nLocal saves only."+(activeGeo.command?" GeoCommand replaces Frontline.":"");break;}title="PPO is ready";desc="Standalone PPO is active. Choose All 14 or Custom GeoMods below to switch.";break;
             case "Copy":title="Copy PPO.exe out of Steam";desc="Put a copy in a writable folder such as Documents, then open that copy. Steam manages the subscription folder.";button="Show launcher";tools.Enabled=browse.Enabled=false;break;
             case "Restored":title="Original game restored";desc="Your saves and optional modules are untouched. Disable optional modules in Manage Mods if you want the original experience.";button="Install";break;
             default:title="Check your installation";desc=reason??"Select the Geoplanetical folder that contains Geoplanetical.exe.";button="Choose game folder";break;
         }
+        if((state=="Install"||state=="Update")&&activeGeo==null&&Preferences.Last(game)!=null){
+            desc="Last selection: "+Preferences.Last(game)+". Review the matching Workshop files before reapplying.";button="Review last selection";
+        }
+        if(hook==true&&state!="Recover"&&state!="Copy"&&state!="Choose"){
+            title="Turn off GeoMods auto-install";desc=HookAdvice;button="Check again";
+        }
+        heading.ForeColor=state=="ExternalHelp"||state=="Choose"?red:ink;
+        bool installed=state=="Play"||state=="Repair";
+        ((Tile)stand).current=installed&&activeGeo==null;
+        ((Tile)all).current=installed&&activeGeo==Full;
+        ((Tile)custom).current=installed&&activeGeo!=null&&activeGeo!=Full;
+        foreach(var tile in new[]{stand,all,custom})tile.Invalidate();
         heading.Text=title;detail.Text=desc;tip.SetToolTip(detail,desc);main.Text=button;
     }
     async void RefreshGame(){
         activeGeo=null;
         if(game==null){ShowState("Choose");return;}
         Lock(true);heading.Text="Checking your installation…";path.Text=game;
-        try{var engine=new Engine(game,Progress);var value=await Task.Run(()=>engine.Execute("status"));activeGeo=engine.Active;ShowState(value);}
+        try{var engine=new Engine(game,Progress);var value=await Task.Run(()=>{hook=checkHook();return engine.Execute("status");});activeGeo=engine.Active;ShowState(value);}
         catch(Exception e){ShowState("Choose",Program.Explain(e));}
     }
     void Choose(){
@@ -125,10 +149,17 @@ internal sealed class Window:Form {
     }
     bool Confirm(string text)=>MessageBox.Show(this,text,"Politics and Party Overhaul",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)==DialogResult.OK;
     void Error(Exception e)=>MessageBox.Show(this,Program.Explain(e),"PPO",MessageBoxButtons.OK,MessageBoxIcon.Warning);
-    async void Run(string action=null){
+    async void Run(string action=null,bool launch=false,string consentKey=null){
         if(busy)return;
         if(state=="Choose"){Choose();return;}
         if(workshop){Process.Start("explorer.exe","/select,\""+Application.ExecutablePath+"\"");return;}
+        if(state!="Recover"){
+            if(hook==true){RefreshGame();return;}
+            if(state=="ExternalHelp"){HelpExternal();return;}
+            if(state=="External"&&consentKey==null){Setup(activeGeo);return;}
+            if(action==null&&(state=="Update"||state=="Install")&&activeGeo==null&&Preferences.Last(game)!=null){Setup(Preferences.Last(game));return;}
+            if(action==null&&(state=="Update"||state=="Repair")&&activeGeo!=null){Setup(activeGeo);return;}
+        }
         if(action=="restore"&&activeGeo!=null&&!Confirm("GeoMods will be removed too. Keep your original saves and the matching versions of PPO and GeoMods. Do not open combined campaigns in stock."))return;
         if(action=="restore"&&!Confirm("Restore the original game files? Saves and optional modules will stay where they are."))return;
         bool play=action==null&&state=="Play";
@@ -136,17 +167,24 @@ internal sealed class Window:Form {
         try{
             var result=await Task.Run(()=>{
                 var engine=new Engine(game,Progress);
-                if(play){start(engine.Play(locate));return "Play";}
-                var status=engine.Execute(action??(state=="Repair"?"repair":"install"));activeGeo=engine.Active;return status;
+                if(play){if(checkHook()==true)throw new IOException(HookAdvice);start(engine.Play(locate));return "Play";}
+                if(state!="Recover"&&checkHook()==true)throw new IOException(HookAdvice);
+                var status=engine.Apply(action??(state=="Repair"?"repair":"install"),consentKey==null?null:profileRoot(),consentKey);
+                activeGeo=engine.Active;
+                if(launch&&status=="Play"){
+                    if(checkHook()==true)throw new IOException(HookAdvice);
+                    start(engine.Play(locate));
+                }
+                return status;
             });
-            if(play){Lock(false);Close();}
+            if(play||(launch&&result=="Play")){Lock(false);Close();}
             else if(result=="Recovered")RefreshGame();else ShowState(result);
         }catch(Exception e){Lock(false);Error(e);RefreshGame();}
     }
     void Options(){
         menu.Items.Clear();menu.Font=Face(14);
+        if(custom.Enabled)menu.Items.Add("GeoMods Compatibility"+(activeGeo==null?"":" · On"),null,(o,e)=>custom.PerformClick());
         if(state=="Play"||state=="Repair"||state=="Update"){
-            if(state!="Update"||activeGeo!=null)menu.Items.Add("GeoMods Compatibility"+(activeGeo==null?"":" · On"),null,(o,e)=>Compatibility());
             menu.Items.Add("Repair PPO",null,(o,e)=>Run("repair"));
             menu.Items.Add("Restore original game",null,(o,e)=>Run("restore"));
             menu.Items.Add(new ToolStripSeparator());
@@ -159,47 +197,6 @@ internal sealed class Window:Form {
         if(Directory.Exists(game))menu.Items.Add("Open game folder",null,(o,e)=>Process.Start("explorer.exe","\""+game+"\""));
         menu.Items.Add("Guide and release notes",null,(o,e)=>Process.Start(Channel.Home));
         menu.Show(tools,new Point(0,tools.Height));
-    }
-    async void Compatibility(){
-        if(busy)return;
-        Lock(true);bool applying=false;
-        try{
-            var found=await Task.Run(()=>Geo.Data.modules.ToDictionary(m=>m.Key,m=>Geo.Check(game,m.Key)));
-            using(var dialog=new Form{Text="GeoMods Compatibility",StartPosition=FormStartPosition.CenterParent,
-                ClientSize=new Size(590,666),Font=Face(14),BackColor=paper,FormBorderStyle=FormBorderStyle.FixedDialog,MinimizeBox=false,MaximizeBox=false}){
-                var enable=new CheckBox{Text="Enable GeoMods compatibility",Checked=activeGeo!=null,Bounds=new Rectangle(20,12,540,35),Font=Face(16,true)};
-                var choice=new ComboBox{Bounds=new Rectangle(20,55,550,32),DropDownStyle=ComboBoxStyle.DropDownList};
-                var list=new ListBox{Bounds=new Rectangle(20,98,550,209),HorizontalScrollbar=true};
-                var all=Geo.Data.profiles.Single(p=>p.names.Length==4);
-                foreach(var entry in found.OrderByDescending(pair=>all.names.Contains(pair.Key))){
-                    var m=Geo.Data.modules[entry.Key];
-                    list.Items.Add(m.title.Split(':')[0]+"   "+m.version+"   ·   "+entry.Value+(all.names.Contains(entry.Key)?"   ·   All 14":""));
-                }
-                foreach(var x in Geo.Data.profiles.OrderByDescending(p=>p.names.Length==4))if(x.names.All(n=>found[n]=="Verified")||x==activeGeo)choice.Items.Add(x);
-                choice.SelectedItem=activeGeo??(choice.Items.Contains(all)?all:null);
-                var info=new Label{Bounds=new Rectangle(20,317,550,275),ForeColor=ink};
-                var apply=new Button{Text="Apply",Bounds=new Rectangle(322,606,118,40),DialogResult=DialogResult.OK};
-                var cancel=new Button{Text="Cancel",Bounds=new Rectangle(452,606,118,40),DialogResult=DialogResult.Cancel};
-                Action refresh=()=>{
-                    choice.Enabled=enable.Checked;
-                    var selected=enable.Checked?choice.SelectedItem as Geo.Profile:null;
-                    apply.Enabled=selected!=activeGeo&&(!enable.Checked||selected!=null);
-                    info.Text=(enable.Checked&&selected==null?"All 14 needs the four marked Workshop items at the listed versions. Check missing or changed files, or choose a verified selection.":
-                        selected==null?"Standalone PPO uses its original saves and Frontline. Combined campaigns stay in their own folders. All 14 requires the four marked Workshop items.":
-                        selected.command?"GeoCommand replaces Frontline. Orders and automation require executive control. Start a separate campaign.":
-                        "PPO keeps Frontline. Only the selected local components will load.")+
-                        (selected!=null&&selected.names.Length==4?"\n\nChoose 2026 to keep GeoSaga. Starting in 1950 turns its story off and keeps modern PPO politics.":"")+
-                        (selected!=null&&(selected.names.Contains("geomods-complete")||selected.names.Contains("geomods"))?"\n\nCheats, Politics and Country Creator disable achievements.":"")+
-                        "\n\nGeoMods saves and autosaves are local to each selection, outside Steam Cloud. Keep the matching launcher and Workshop versions. Turn off GeoMods auto-install before applying.";
-                };
-                choice.SelectedIndexChanged+=(o,e)=>refresh();enable.CheckedChanged+=(o,e)=>refresh();
-                dialog.Controls.AddRange(new Control[]{enable,choice,list,info,apply,cancel});dialog.CancelButton=cancel;refresh();
-                if(dialog.ShowDialog(this)!=DialogResult.OK)return;
-                var key=enable.Checked?((Geo.Profile)choice.SelectedItem).Key:"off";
-                applying=true;Lock(false);Run("geo="+key);
-            }
-        }catch(Exception e){Error(e);}
-        finally{if(!applying)Lock(false);}
     }
     void Module(bool rules){
         var name=rules?"Scenario Rules":"World Politics";

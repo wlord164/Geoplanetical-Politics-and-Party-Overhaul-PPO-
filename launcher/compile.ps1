@@ -9,7 +9,7 @@ $trees=[Microsoft.CodeAnalysis.SyntaxTree[]]@(foreach($file in Get-ChildItem $PS
 })
 $opts=[Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions]::new([Microsoft.CodeAnalysis.OutputKind]::WindowsApplication).WithOptimizationLevel([Microsoft.CodeAnalysis.OptimizationLevel]::Release).WithPlatform([Microsoft.CodeAnalysis.Platform]::X64).WithDeterministic($true)
 $assembly=[Microsoft.CodeAnalysis.CSharp.CSharpCompilation]::Create('PPO',$trees,$refs,$opts)
-$assets=@{'geo.gz'=(Resolve-Path (Join-Path (Split-Path $Changes) 'geo.gz')).Path; 'changes.gz'=(Resolve-Path $Changes).Path; 'release.json'="$PSScriptRoot/release.json"}
+$assets=@{'ppo.png'="$PSScriptRoot/ppo.png";'geo.gz'=(Resolve-Path (Join-Path (Split-Path $Changes) 'geo.gz')).Path; 'changes.gz'=(Resolve-Path $Changes).Path; 'release.json'="$PSScriptRoot/release.json"}
 foreach($module in 'ppo-world-politics','ppo-scenario-rules'){
     foreach($f in Get-ChildItem "$PSScriptRoot/../native-mods/$module" -File){
         $assets["$module/$($f.Name)"]=$f.FullName
@@ -18,40 +18,47 @@ foreach($module in 'ppo-world-politics','ppo-scenario-rules'){
 $resources=[Microsoft.CodeAnalysis.ResourceDescription[]]@(foreach($name in $assets.Keys|Sort-Object){
     $path=$assets[$name]
     $factory={
-        if($path.EndsWith('.gz')){return [IO.File]::OpenRead($path)}
+        if($path.EndsWith('.gz') -or $path.EndsWith('.png')){return [IO.File]::OpenRead($path)}
         return [IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes([IO.File]::ReadAllText($path).Replace([string][char]13,'')))
     }.GetNewClosure()
     [Microsoft.CodeAnalysis.ResourceDescription]::new($name,[Func[IO.Stream]]$factory,$true)
 })
-# Draw the same parliament mark at icon size.
+# Derive all Windows icon sizes from the unmodified Workshop cover.
 Add-Type -AssemblyName System.Drawing
-$tile=[Drawing.Bitmap]::new(64,64)
-$canvas=[Drawing.Graphics]::FromImage($tile)
-$canvas.SmoothingMode='AntiAlias'
-$navy=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(23,42,51))
-$gold=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(246,190,91))
-$jade=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(93,191,171))
-$canvas.FillEllipse($navy,0,0,64,64)
-foreach($row in 0..2){
-    $count=4+$row*3
-    $radius=8+$row*8
-    foreach($i in 0..($count-1)){
-        $a=[Math]::PI*$i/($count-1)
-        $brush=if($i*5 -lt $count*2){$gold}else{$jade}
-        $canvas.FillEllipse($brush,[float](29-$radius*[Math]::Cos($a)),[float](39-$radius*[Math]::Sin($a)),6,6)
-    }
-}
+$cover=[Drawing.Bitmap]::new("$PSScriptRoot/ppo.png")
+$sizes=@(16,20,24,32,40,48,64,96,128,256)
 $icon=[IO.MemoryStream]::new()
-$handle=[Drawing.Icon]::FromHandle($tile.GetHicon())
-$handle.Save($icon)
+$w=[IO.BinaryWriter]::new($icon,[Text.Encoding]::UTF8,$true)
+$w.Write([uint16]0)
+$w.Write([uint16]1)
+$w.Write([uint16]$sizes.Count)
+$offset=6+16*$sizes.Count
+$frames=foreach($n in $sizes){
+    $tile=[Drawing.Bitmap]::new($n,$n)
+    $canvas=[Drawing.Graphics]::FromImage($tile)
+    $canvas.InterpolationMode='HighQualityBicubic'
+    $canvas.PixelOffsetMode='HighQuality'
+    $canvas.DrawImage($cover,0,0,$n,$n)
+    $frame=[IO.MemoryStream]::new()
+    $tile.Save($frame,[Drawing.Imaging.ImageFormat]::Png)
+    $canvas.Dispose()
+    $tile.Dispose()
+    $w.Write([byte]($n%256))
+    $w.Write([byte]($n%256))
+    $w.Write([uint16]0)
+    $w.Write([uint16]1)
+    $w.Write([uint16]32)
+    $w.Write([uint32]$frame.Length)
+    $w.Write([uint32]$offset)
+    $offset+=$frame.Length
+    $frame
+}
+foreach($frame in $frames){$frame.WriteTo($icon);$frame.Dispose()}
+$w.Dispose()
+$cover.Dispose()
 $icon.Position=0
 $native=$assembly.CreateDefaultWin32Resources($true,$false,$null,$icon)
-$handle.Dispose()
-$canvas.Dispose()
-$tile.Dispose()
-$navy.Dispose()
-$gold.Dispose()
-$jade.Dispose()
+$icon.Dispose()
 $out=[IO.File]::Open($OutputFile,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write)
 try{
     $result=$assembly.Emit($out,$null,$null,$native,$resources)

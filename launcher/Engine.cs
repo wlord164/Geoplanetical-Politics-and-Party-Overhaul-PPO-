@@ -26,7 +26,7 @@ internal sealed class Release {
     }
 }
 
-internal sealed class Engine {
+internal sealed partial class Engine {
     static readonly Release R=Release.Current;
     public readonly string Root;
     public Geo.Profile Active {get;private set;}
@@ -80,7 +80,7 @@ internal sealed class Engine {
         if(!Directory.Exists(resources))throw new IOException("Select the Geoplanetical folder in your Steam library.");
         foreach(var f in live.Concat(backup).Concat(new[]{stage})) Guard(f);
         if(Directory.Exists(stage)){
-            var known=new HashSet<string>(new[]{"pending","prepared","done","owner","new0","new1","new2","new3","old0","old1","old2","old3","old4","old5","old6"});
+            var known=new HashSet<string>(new[]{"pending","prepared","done","owner","new0","new1","new2","new3","old0","old1","old2","old3","old4","old5","old6","stock0","stock1","stock2"});
             foreach(var f in Directory.GetFileSystemEntries(stage)){
                 Guard(f);
                 if(Directory.Exists(f)&&(Path.GetFileName(f)=="media"||Path.GetFileName(f)=="held")){
@@ -126,7 +126,7 @@ internal sealed class Engine {
         }
     }
     public string Inspect(out string[] values) {
-        Active=null;missingMedia.Clear();
+        Active=null;external=null;missingMedia.Clear();
         values=null;
         CheckPaths();
         if(Directory.Exists(stage))return "Recover";
@@ -139,12 +139,21 @@ internal sealed class Engine {
         bool allKnown=b.Select((h,i)=>h==null||h==R.original[i]).All(x=>x)||
                       b.Select((h,i)=>h==null||h==R.legacyOriginal[i]).All(x=>x);
         if(!allKnown&&!OlderOriginals(b))throw new IOException("Unrecognized original backups. Keep them and check the game folder before installing.");
+        if(original&&v[3]==null){
+            var state=InspectExternal(true,v,b);
+            if(state!=null)return state;
+        }
         if(original && (v[3]==null||v[3]==R.target[3]||R.legacyRenderers.Contains(v[3])))
             return v[3]!=null||b.Any(x=>x!=null)?"Update":"Install";
         // Steam may have replaced all three depot files while leaving the
         // detached renderer, matching originals and media from PPO 1.2.9.2.
         bool refreshed=original&&v[3]!=null&&b.SequenceEqual(R.refreshOriginal);
-        Active=refreshed?Geo.Data.profiles.SingleOrDefault(x=>x.steamRenderer==v[3]):backups?Geo.Known(v):null;
+        Active=backups?Geo.Known(v):null;
+        if(original&&v[3]!=null&&(refreshed||backups)){
+            var matches=Geo.Data.profiles.Where(x=>refreshed?x.steamRenderer==v[3]:x.target[3]==v[3]).ToArray();
+            var last=Preferences.Last(Root);
+            Active=matches.Length==1?matches[0]:matches.Contains(last)?last:null;
+        }
         if(Active!=null){
             foreach(var item in Geo.Media(Active)){
                 string path=Path.Combine(resources,item.Key);Guard(path);
@@ -157,8 +166,8 @@ internal sealed class Engine {
         if(backups&&v.SequenceEqual(R.target))return "Play";
         if(backups&&R.previous.Any(old=>v.SequenceEqual(old)))return "Update";
         if(backups&&v.Select((h,i)=>h==null||h==R.target[i]||(i<3&&h==R.original[i])).All(x=>x))return "Repair";
-        if(File.Exists(Path.Combine(Root,"GeoMods_backup","state.json")))
-            throw new IOException("External GeoMods install detected. Preserve its saves and backups. Remove any auto-reapply option and restore with its own installer first.");
+        var externalStatus=InspectExternal(false,v,b);
+        if(externalStatus!=null)return externalStatus;
         throw new IOException("Unsupported game build or mixed files. No changes made. Check for a PPO update. Keep your backups before verifying the game in Steam.");
     }
     void Build(string[] originals,Geo.Profile next) {
@@ -205,7 +214,7 @@ internal sealed class Engine {
     sealed class Journal {
         public string[] before;
         public string[] missing;
-        public string from,to;
+        public string from,to,externalState;
         public bool restore;
         public Guid id;
     }
@@ -215,25 +224,32 @@ internal sealed class Engine {
             s.Write(bytes,0,bytes.Length);s.Flush(true);
         }
     }
-    string Shelf(Journal j)=>Path.Combine(resources,".party-mod-previous-renderer-"+j.id.ToString("N"));
+    string Shelf(Journal j)=>Path.Combine(resources,(j.externalState==null?".party-mod-previous-renderer-":".ppo-migration-")+j.id.ToString("N"));
     List<Tuple<string,string,string>> Plan(Journal j) {
         var result=new List<Tuple<string,string,string>>();
         Action<string,string,string> move=(a,b,h)=>result.Add(Tuple.Create(a,b,h));
         bool steam=j.before.Take(3).SequenceEqual(R.original);
+        if(j.externalState!=null){
+            move(ExternalFile("state.json"),Path.Combine(Shelf(j),"GeoMods_backup","state.json"),j.externalState);
+            if(!steam)for(int i=0;i<3;i++){
+                move(live[i],Path.Combine(Shelf(j),"runtime",names[i]),j.before[i]);
+                move(Raw(i),backup[i],R.original[i]);
+            }
+        }
         if(steam){
             for(int i=3;i<7;i++)if(j.before[i]!=null){
                 var file=i==3?live[3]:backup[i-4];
                 move(file,Path.Combine(Shelf(j),Path.GetFileName(file)),j.before[i]);
             }
             if(!j.restore)for(int i=0;i<3;i++)move(live[i],backup[i],R.original[i]);
-        }else{
+        }else if(j.externalState==null){
             for(int i=0;i<4;i++)if(j.before[i]!=null)move(live[i],Hold(i),j.before[i]);
             if(j.restore)for(int i=0;i<3;i++)move(backup[i],live[i],R.original[i]);
         }
         var next=Geo.Find(j.to);
         var old=Geo.Media(Geo.Find(j.from));
         foreach(var pair in old)if(j.missing==null||!j.missing.Contains(pair.Key))
-            move(Path.Combine(resources,pair.Key),Path.Combine(stage,"held",pair.Key),pair.Value);
+            move(Path.Combine(resources,pair.Key),Path.Combine(j.externalState==null?stage:Shelf(j),"held",pair.Key),pair.Value);
         foreach(var pair in Geo.Media(next))move(Path.Combine(stage,"media",pair.Key),Path.Combine(resources,pair.Key),pair.Value);
         if(!j.restore)for(int i=0;i<4;i++)move(New(i),live[i],(next?.target??R.target)[i]);
         return result;
@@ -258,7 +274,8 @@ internal sealed class Engine {
         foreach(var f in Directory.GetFiles(stage))if(Path.GetFileName(f)!="owner")File.Delete(f);
         File.Delete(Path.Combine(stage,"owner"));Directory.Delete(stage);
     }
-    public string Execute(string command) {
+    public string Execute(string command) => Apply(command,null,null);
+    internal string Apply(string command,string migrationProfile,string consentKey) {
         var state=Inspect(out var before);
         if(command=="status")return state;
         if(command=="geo-list")return "Current "+(Active?.Key??"off")+Environment.NewLine+
@@ -268,23 +285,33 @@ internal sealed class Engine {
             Recover();
             return "Recovered";
         }
+        bool migrate=state=="External";
+        if(state=="ExternalHelp"||migrate&&(migrationProfile==null||Active.Key!=consentKey||!command.StartsWith("geo=")))
+            throw new IOException("Review the external GeoMods installation in PPO first. Keep your original installer and saves.");
+        if(!migrate&&migrationProfile!=null)throw new IOException("The installation changed. Check it again.");
         bool restore=command=="restore";
         bool select=command.StartsWith("geo=");
-        if(select&&state!="Play"&&state!="Repair"&&!(state=="Update"&&Active!=null))throw new IOException("Install standalone PPO first.");
+        if(select&&!migrate&&state!="Install"&&state!="Play"&&state!="Repair"&&state!="Update")throw new IOException("Review the game files first.");
         var next=restore?null:select?Geo.Find(command.Substring(4)):Active;
         if(select&&state=="Play"&&next==Active)return state;
         if(next!=null)foreach(string name in next.names)
-            if(Geo.Check(Root,name)!="Verified")throw new IOException("Missing or changed GeoMods files for "+name+". Keep the matching local copy.");
+            if(!Geo.Ready(Geo.Check(Root,name)))throw new IOException("Check "+Geo.Label(name)+" in GeoMods setup. Let Steam finish downloading or check for a PPO update.");
         if(!select&&!restore&&command!="install"&&command!="repair")throw new IOException("Choose Install, Repair or Restore.");
         if((restore&&state=="Install")||(!restore&&command=="install"&&state=="Play"))return state;
         bool steam=before.Take(3).SequenceEqual(R.original);
         var j=new Journal{before=before,missing=missingMedia.ToArray(),from=Active?.Key,to=next?.Key,id=Guid.NewGuid(),restore=restore};
+        if(migrate){
+            j.externalState=Hash(ExternalFile("state.json"))??throw new IOException("GeoMods state changed. Check the installation again.");
+            Space(Root,steam?6000000000L:10500000000L);
+            SaveProfile(migrationProfile,j);
+        }
         Directory.CreateDirectory(stage);
         Write(Path.Combine(stage,"owner"),"PPO setup 1");
         try{
-            if(!restore)Build(steam?live:backup,next);
+            if(!restore)Build(steam?live:migrate?Reconstruct():backup,next);
             tell("Confirming the game has not changed…");
             CheckPaths();CheckData();
+            if(migrate&&Hash(ExternalFile("state.json"))!=j.externalState)throw new IOException("GeoMods was changed during setup. Check the installation again.");
             if(!before.SequenceEqual(live.Concat(backup).Select(Hash)))throw new IOException("Steam changed a file. Let the update finish and try again.");
             Closed();
             var plan=Plan(j);
@@ -315,7 +342,9 @@ internal sealed class Engine {
                 if(Hash(Path.Combine(resources,m.Key))!=m.Value)throw new IOException("Final media verification failed. Rolling back.");
             File.Move(marker,Path.Combine(stage,"done"));
         }finally{Recover();}
-        Active=next;return restore?"Restored":"Play";
+        Active=next;
+        Preferences.Remember(Root,next?.Key??"off");
+        return restore?"Restored":"Play";
     }
     internal ProcessStartInfo LaunchTarget(string steam) {
         if(steam!=null&&String.Equals(Path.GetFullPath(steam).TrimEnd('\\'),Root.TrimEnd('\\'),StringComparison.OrdinalIgnoreCase))
