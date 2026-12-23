@@ -1,0 +1,250 @@
+[
+  {
+    "reader": "e363abcc13fda6bcff004642",
+    "names": [
+      "geolanguages"
+    ],
+    "target": [
+      "3a3153f0db312f893421278a8718ea8c0716a6412e2c6723f698309b6f064cd0",
+      "0fe777480659604601eb26691dd0e3106fb2399eef90b38ddfd88a41cf19b60b",
+      "b94cbfc643f0e0d2fa2e068a4cdbc4f9984a0ac84978da4b4f407565585f1b4a",
+      "b6e4a6cccf941432d16fb1efeec9101734b619181ad213f4325bb2629a6134c9"
+    ]
+  },
+  {
+    "reader": "16d6b811f8625b0dc8b75f76",
+    "names": [
+      "geomods"
+    ],
+    "target": [
+      "1330db6de871d98d22a1234e5cf375f69ca5a2028c85aa6cf85943b5dfc38497",
+      "777c5b1b6d6ab4ca86adafaddeccd5ed22556e03cb97927e777f94c3308c80c7",
+      "42fcf0c3f11a5df5cd6497bfdbcec3a89c8761c176bf6bc6500787c0aff35da3",
+      "29460f6a6a3e3ea1190902706b10cf76a27f1d2efbd60b62707cd2a21f859441"
+    ]
+  },
+  {
+    "reader": "027776c58eb196d5c6549ef6",
+    "names": [
+      "geocore"
+    ],
+    "target": [
+      "d590d2b56040d1600fb81e0da0a386b3124e5ed8a6e987adbf11a612b1b191f8",
+      "b199ae79483608f09c0835ee225bd711ad490109ba190a42415fa76f4f35014c",
+      "25b45c7115ba7f60670c471dce083ad90fb04a059595ef57d6d048ed5fcf827d",
+      "58b05a6b2eca2eeab752419aa24988d5f0d143cd8aa6291caa0b77de8c4075de"
+    ]
+  },
+  {
+    "reader": "3a385fd6b631ea59b77ef0d9",
+    "names": [
+      "geocommand"
+    ],
+    "target": [
+      "783a0fbd2ff0f61c9f8ae3f61986668742c92ece21accdd10fd506d6f4799200",
+      "223d1944c3f44227242a1efd2db8538b28d45d327bb81c81ed987e02d5020cfa",
+      "77f49ff03a0088879210dc08cad27bf4d45ded0cc0d2a96d82921c1662dcf452",
+      "32d26b3b937f64e4ba2bd2045446e0dae0052e9036e8c3549dc3465ddea7612a"
+    ]
+  },
+  {
+    "reader": "59f54bff2f98c88dc371e0da",
+    "names": [
+      "geoeconomy"
+    ],
+    "target": [
+      "9f418a2b642d999f66e0fbe55ccdba198e42ed714d9c7a72ce2b6b84997f1aff",
+      "d0735f919b71a48affdcdb88c1ff88cab986819f509f633ed829e3ed7a026e23",
+      "64479fbcef53e0f2bdb3ff6baaeabcd2cc2e4631735c1707ea4b6af42e2406da",
+      "5ba6a65da5e6bd6892b64a7fed65ccaad8d515656d15042396ff073c7fa28da8"
+    ]
+  },
+  {
+    "reader": "588b5a12b8ab55ffb3de23a9",
+    "names": [
+      "geointerface"
+    ],
+    "target": [
+      "634c59a2715a87e3dda2106fc7b18c416b75e66dd3caeecad38a87b206ec00ee",
+      "e921debb81237d1fbb9f4c46514641047e7763a832659ef14394d6024a1debb3",
+      "3bce67f889e5593fcbe4fbe44748c51ddbedc0ee1bbad1e8b0d92002b89b9449",
+      "89744bc6563faffd00e3e16fed8e2976e3276cec680384297215132de130f5ad"
+    ]
+  },
+  {
+    "reader": "57f4c9529736e3ff3116c359",
+    "names": [
+      "georesearch"
+    ],
+    "target": [
+      "18c572dbf898eeeee22513a700287180a9b17cc1036a9fb0f85862f7c86183d0",
+      "00e80142c96fc26bf2ac26e15042e70f440900e714e2273838ab969619d577c1",
+      "f29c64fd70a1d82146332b63994a9324b1ad1a048961fd4701221fab7ba29477",
+      "4d4e2e695675706a644c71957f03b5e56ca7d6bc18ff6e96da6dfd831731c2f8"
+    ]
+  },
+  {
+    "reader": "3a3ed07f269229e9dfa756b5",
+    "names": [
+      "geodiplomacy"
+    ],
+    "target": [
+      "a4256bf55ec5b90ea1cecdc0f6221a8195475c63ddbb18e3fd1b6a8b2e0d5bb8",
+      "dd62f21a8367cf14c3230adb97739a8c15df8926d8077a4f8779b72b05182337",
+      "1048af0c4420f7dccfaee980c2d05415486343d1ac8218abb08c9985594ef0a2",
+      "fdf4093abfabc1a05024276f03972f7a62f26271e828036e0a2da3cdc8701e66"
+    ]
+  },
+  {
+    "reader": "50ab97513550074b09365b5a",
+    "names": [
+      "geounrest"
+    ],
+    "target": [
+      "1306f96942ad83ca9fbc29f2c217650dd22cc31d57d248c4b93da8995d6b66e8",
+      "57f448e65591b1e36fe1a9ba1bf124cb01b8b63c5f89abc0eaee4b1f05ac09a0",
+      "1fee2c5c29efc7621106427cd4f46a1c4c0588a259c69e8967c30259cd12a303",
+      "0b7c30120a1333d165968989e3c8eaf76de982155ae62d4b7bddcf8dacd64568"
+    ]
+  },
+  {
+    "reader": "5ffa6d008eed0264f2c03849",
+    "names": [
+      "geoleaders"
+    ],
+    "target": [
+      "769e09adb7964ddd8cea2c2b4bae5cfd4f7ea77b13206a9e83f9b171b6492d2b",
+      "8d2fd82c9593573c014d42781c49fc6c69a1018acf600e2190e39c7a2de056a2",
+      "daa83e4184ce45fd7537b7c7e33b40483fe5ac399f2d3e636cb0709882bec065",
+      "964d949f20c6f0292aa675f0fb32d102083850a721d3955ebe18e3b0388ad9e2"
+    ]
+  },
+  {
+    "reader": "42a69fcd60e7a8fdd3e50d6d",
+    "names": [
+      "geoblocs"
+    ],
+    "target": [
+      "88bc4a27720b0975b0a419b7e8aae8428bc63cd88220ad16eb6f3055fadf6afa",
+      "8c97c5bce1e115dda3e2dcff672f4c6ab7a8b3c62e1f31c7a2dcce10497e2273",
+      "54c22815970a35e59f4b32be1b7812efe611fa327d7464281cb5f9c2d59a2bf4",
+      "1672f8bb9c692e543fcfdb9384fda199d29001e72da4157f7cb8074fbeafb1f2"
+    ]
+  },
+  {
+    "reader": "f8894fba15d00728ad45d017",
+    "names": [
+      "geomusic"
+    ],
+    "target": [
+      "4ab207436a9878ca28f7c6137edb5027c522e5811be336a441761e4e3f36ac1b",
+      "022ee8b0b8039bb567bdb07c90ee4a793dbac130ad307d79015d2db1a19a718e",
+      "6be4845305b8d6c17c954b934ef7974614d501217fdb2338af63d6da0ab48aed",
+      "55c975c87abbf33cfd7e4e313b43deceb64b8b228a71dc00ede33473808f9441"
+    ]
+  },
+  {
+    "reader": "7b0c48d064fe6506553c1859",
+    "names": [
+      "geosaga"
+    ],
+    "target": [
+      "ed9cad5d5b9d60506c82308b6a0fff3c6fb806cbacd78af095e03455c86d0e27",
+      "19888e5a7c03394fac95e5058b4d0088b99571443ce1d819394e6884aa6417b9",
+      "0387e9de29d1a91e402157d401252dc1b0e7bb46d352fc52f4ff65fc22da0f80",
+      "368957cfb030c0cddda31e925c5716128d208c490ff8835d7f32e1ed0104b621"
+    ]
+  },
+  {
+    "reader": "f6256e44903659c088d7fe7e",
+    "names": [
+      "geoera"
+    ],
+    "target": [
+      "01ffc385de8bc1f118eabca2377c471cc011f001c2ecc767599147b1f67ac33a",
+      "d89d37391600b9b35086c461658988cd98007e35029b882e2b1ea729d19899f6",
+      "02fea694b95b51269b6d94919b3bdca987ebb1d2e0dd523d883dda47664826be",
+      "137c6e017f367bdc58551e509913fae8b50193c455f1546adb6ea320f3f51f23"
+    ]
+  },
+  {
+    "reader": "92179b3c208ecd87612a2489",
+    "names": [
+      "geointerface",
+      "georesearch"
+    ],
+    "target": [
+      "487d245031d3b7a3231cefeeb29879f414fb40be73fa38793b3ee78aaa7a18ed",
+      "bcd6e38c4c1b5b81931b175c99058f264335e169051b1b3c0f680a0a66531564",
+      "2ed30027e44a38103d26a137b15b50d5eba944ad7120fb795c756cd6441f0804",
+      "7ebc78c7281e9491cc2f6dcd226c7a7db1d27da670c7696ba75d0e5bfe28ba19"
+    ]
+  },
+  {
+    "reader": "5b8e7bff71d1a6c8dfb355a5",
+    "names": [
+      "geointerface",
+      "geolanguages",
+      "geomusic"
+    ],
+    "target": [
+      "1d4b8ee933674cced3cc04fb8c4349cb4f4b8dc190e81b1238334534c2e7e7cb",
+      "0449c26f291dc8e88c66039ec40bf5d9f7bd6ec578f7c5e42c366d944d51bfd7",
+      "aba9e54dab963d56257b14f298bbb72bce00ff906831fa9e03e441c9988f0d24",
+      "46f69dfe971b7056ce96dd966a746a51127437a7b94a44102db1d4460a8f924c"
+    ]
+  },
+  {
+    "reader": "37d45f0317c6f872c2772400",
+    "names": [
+      "geocommand",
+      "geointerface"
+    ],
+    "target": [
+      "fc339981836900f88c6b62e5793ee9e41104f9aa1879f867fae49c85248ba388",
+      "553dffe4850f6135f36df2ca1eef73330f1d864800059f73f14f918d3969fd19",
+      "7cae3ab3af16a8b97f9d7e8c1937221d8ae7ea0e0f71c27ca0eb2277d4f32fae",
+      "edfe9a15da93581088ff757db9702b856d39dfffc7ff6989fc1e7f09ba2e45e2"
+    ]
+  },
+  {
+    "reader": "23381bb4260f400faf244eab",
+    "names": [
+      "geomods-complete"
+    ],
+    "target": [
+      "6c1ba539af6a95bce42bddb7f37585dd80657ded0b5925e6b827e06c796d1726",
+      "15bb0fd2a603b43a73b97b0e2dc7ed630bf711167f045c8f28c6b083167441f5",
+      "9e56136c33c050aa80f0fd9c4f09a723aa040e88c755e1ee44432595e8ae9606",
+      "a1332b20579e9ed2b885acc67d9ca4801e379b1f604a8ed2324bd35f4f2de041"
+    ]
+  },
+  {
+    "reader": "3c33af441fccece5b16a92f3",
+    "names": [
+      "geomods-complete",
+      "geomusic"
+    ],
+    "target": [
+      "26312830cd8da8d84c647a65869ab2dce985fb81f4327a18e737a00f2eb11dad",
+      "f2f0884376638842aba7cf649575c316ec5132efdd11f9ca54680c541aa419d0",
+      "ada4adbbb4dd5aa28f47e6a0001a048b56bb4b1fb55658e70adcacca9af0075c",
+      "8b8b6c616173298a1367bb978615e227a39277c9fbf3aa26c5064ff8cc09f087"
+    ]
+  },
+  {
+    "reader": "45608e76095dfb62e2635c06",
+    "names": [
+      "geomods-complete",
+      "geomusic",
+      "geosaga",
+      "geoera"
+    ],
+    "target": [
+      "7684c9973f84a925fd2ebadd81cd3f1db2a212bf6db56d84b33d0b7ceb68d59e",
+      "a8f5a7286b0f718929b61a93f236aba1ab3759c994610ce23931949f477a45fe",
+      "9a4590a2fa1a84a4dbe07aeeb67f9202e9d1d1878d07552f05817eb719beaa94",
+      "a8f6f6e64661e640b8042282a4efaf53af9282fa6ce0337bd840bf771a65974b"
+    ]
+  }
+]

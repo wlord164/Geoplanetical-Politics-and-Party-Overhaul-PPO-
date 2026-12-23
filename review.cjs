@@ -58,7 +58,17 @@ function gpmSaveRetiredBanks(sim,data) {
     if (sim.countries.has(key) || !sim.graveyard?.has(key)) continue;
     const bank=data.cb[key], crypto=data.crypto;
     const account=crypto?.hh?.[key], farm=crypto?.mining?.byCountry?.[key];
-    if (bank.orders || bank.fix || bank.forcedSale || bank.forcedSince!=null ||
+    const retiredDay=sim.graveyard.get(key)?.deadDay;
+    // Fixes and forced sales are dated receipts for completed transactions.
+    // A receipt may outlive the country. Pending orders and claims must stay.
+    const past=day=>Number.isInteger(day)&&day>=0&&day<=retiredDay&&retiredDay<=sim.day;
+    const receipt=(row,fields)=>row==null || (past(row.day) &&
+      Object.keys(row).every(k=>k==="day" || fields.includes(k)) &&
+      fields.every(k=>Number.isFinite(row[k])&&row[k]>=0));
+    if (!bank || bank.orders || bank.sellActive || data.gold?.debts?.[key] || data.gold?.credits?.[key] ||
+        !receipt(bank.fix,["boughtT","boughtBn","soldT","soldBn"]) ||
+        !receipt(bank.forcedSale,["goldT","goldBookBn","bitcoinCoins","bitcoinBookBn"]) ||
+        (bank.forcedSince!=null&&(!bank.forcedSale||!past(bank.forcedSince)||bank.forcedSince>bank.forcedSale.day)) ||
         ["goldT","goldBookBn","goldCostBn","pendingBn","frozenBn","saleT","sellToT"].some(k=>bank[k]!==0) ||
         crypto?.cb?.[key] || (account && ["btc","eth","bookBn","stableBn"].some(k=>account[k]!==0)) ||
         (farm && (farm.heldBtc!==0 || farm.twh!==0 || farm.twhJ0!==0 || farm.stateTWh || farm.stateCut || farm.stateMargins))) continue;

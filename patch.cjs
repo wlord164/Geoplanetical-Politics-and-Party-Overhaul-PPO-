@@ -609,8 +609,8 @@ function bindPartyProfile(host, view, party, ui) {
   });
 }
 
-function patchRenderer(bytes) {
-  const replaceOnce = createNativePatcher("renderer", replaceUnique);
+function patchRenderer(bytes, { geoCommand = false } = {}) {
+  const replaceOnce = createNativePatcher("renderer", replaceUnique, geoCommand);
   if (sha256(bytes) !== rendererHash) throw new Error(`Unsupported Geoplanetical renderer. This mod targets ${version}.`);
   let js = bytes.toString("utf8");
   js = patchHistoricalOpeningTopology(js, replaceOnce, "renderer");
@@ -717,7 +717,9 @@ function patchRenderer(bytes) {
   js = patchSudanReunificationRenderer(js, replaceOnce);
   js = patchHistoricalIdentityRenderer(js, replaceOnce);
   js = patchFactionPeopleRenderer(js, replaceOnce);
+  replaceOnce.frontline = true;
   js = require("./frontline-ui.cjs").patchFrontlineRenderer(js, replaceOnce);
+  replaceOnce.frontline = false;
   js = patchOpeningRegisterRenderer(js, replaceOnce);
   js = patchRegisterPeopleRenderer(js, replaceOnce, openingRegister);
   js = patchPartyDomesticRenderer(js, replaceOnce);
@@ -731,12 +733,14 @@ function patchRenderer(bytes) {
   js = require("./party-funding-relationships.cjs").patchFunding(js, replaceOnce, true);
   js = require("./uprising-aid.cjs").patchAid(js, replaceOnce, true);
   js = require("./uprising-settlement.cjs").patchSettlement(js, replaceOnce, true);
+  replaceOnce.frontline = true;
   js = replaceOnce(js, "state.draft = { id: plan?.id, afterId:",
     "state.draft = { expectedFront: state.data.orderToken, id: plan?.id, afterId:");
   js = replaceOnce(js, "...params, ...gpmExpectedActor(state.playerKey) }]);",
     "...params, expectedFront: ((action==='upsert'||action==='army') && state.draft?.expectedFront) || state.data.orderToken, ...gpmExpectedActor(state.playerKey) }]);");
   js = replaceOnce(js, 'if (!result?.ok && reason === "front_changed" && action === "upsert" && state.draft) {',
     'if (!result?.ok && reason === "stale_order") { state.draft=null; await gpmLoadFrontline(state,true); state.feedback="Control or army orders changed. Review the current formation before issuing another order."; } else if (!result?.ok && reason === "front_changed" && action === "upsert" && state.draft) {');
+  replaceOnce.frontline = false;
   js = require("./review.cjs").patchReview(js, replaceOnce, true);
   js = require("./programs.cjs").patchPrograms(js, replaceOnce, true);
   js = require("./blocs.cjs").patchBlocs(js, replaceOnce);
@@ -753,8 +757,8 @@ function gpmFrontlineOrderToken(sim, war, owner) {
     control.partyId, control.campaignId, control.controlRevision, orders]);
 }
 
-function patchWorker(bytes) {
-  const replaceOnce = createNativePatcher("worker", replaceUnique);
+function patchWorker(bytes, { geoCommand = false } = {}) {
+  const replaceOnce = createNativePatcher("worker", replaceUnique, geoCommand);
   if (sha256(bytes) !== workerHash) throw new Error(`Unsupported Geoplanetical simulation. This mod targets ${version}.`);
   let js = bytes.toString("utf8");
   // The native editor and PPO Rename Party share the visible identity for mod-named parties.
@@ -948,6 +952,7 @@ function QKt(e,t,A){`);
   worker = replaceOnce(worker, 'gpmDomesticReceipt(e,t,i,"recruit",', 'gpmDomesticReceipt(e,t,n,"recruit",');
   worker = require("./review.cjs").patchReview(worker, replaceOnce, false);
   worker = require("./programs.cjs").patchPrograms(worker, replaceOnce, false);
+  replaceOnce.frontline = true;
   worker = require("./frontline-worker.cjs").patchFrontlineWorker(worker, replaceOnce);
   const front = "function gpmFrontlinePrepare(sim, country, input, operation) {";
   worker = replaceOnce(worker,front,gpmFrontlineOrderToken+"\n"+front);
@@ -956,8 +961,46 @@ function QKt(e,t,A){`);
     'if (input.expectedFront != null && input.expectedFront !== gpmFrontlineOrderToken(sim,war,owner)) return {ok:false,reason:"stale_order"};\n  '+plans);
   worker = replaceOnce(worker,"return { wars, warId: war.id, side, status: war.status,",
     "return { wars, orderToken:gpmFrontlineOrderToken(sim,war,owner), warId: war.id, side, status: war.status,");
+  replaceOnce.frontline = false;
   worker = require("./tourism.cjs").patchTourism(worker, replaceOnce);
-  return replaceOnce.finish(worker);
+  if (geoCommand) {
+    // A different military owner must never consume an existing order book.
+    worker = replaceUnique(worker, "gpmFrontlineClose(sim, war, countryKey);", "");
+    worker = replaceUnique(worker, "this.applyInto(g,o)}catch", 'if((o.manifest||o).sat?.wars?.wars?.some(w=>w?.gpmFrontline?.length))throw Error("This campaign has PPO Frontline orders. Return to standalone PPO to continue.");this.applyInto(g,o)}catch');
+  }
+  // Bind after translation to 1.2.9. Advance existing networks once, without
+  // running monthly charges or crediting the new project before it starts.
+  worker = replaceOnce.finish(worker).toString("utf8");
+  // Territory splits and transfers scale three migration counts separately.
+  // Community is derived from the other two, so compute it last on both sides.
+  const split = "A[s]=l*a,i[s]=l-A[s]}return r}var _uo=";
+  worker = replaceUnique(worker, split,
+    "A[s]=l*a,i[s]=l-A[s]}ppoMigrationTotal(e.migration);ppoMigrationTotal(r.migration);return r}var _uo=");
+  const transfer = "A.node[A.key]=$0(A.node[A.key])+s)}}function Tuo(";
+  worker = replaceUnique(worker, transfer,
+    "A.node[A.key]=$0(A.node[A.key])+s)}if(e&&t&&o>0){ppoMigrationTotal(e.migration);ppoMigrationTotal(t.migration)}}function Tuo(");
+  // Older saves may have only a rounding residual. Leave invalid inputs and
+  // larger discrepancies to the native repair and reporting path.
+  const migration = "function cJr(e,t=1/0){";
+  worker = replaceUnique(worker, migration,
+    "function ppoMigrationTotal(m,legacy=false){if(!m)return;const p=m.asylumPendingM,d=m.asylumDetainedM,c=m.asylumCommunityM;" +
+    "if(![p,d,c].every(Number.isFinite)||p<d||d<0||c<0)return;" +
+    "if(!legacy||Math.abs(c-(p-d))<=Number.EPSILON*p*4)m.asylumCommunityM=p-d}" +
+    migration+"ppoMigrationTotal(e,true);");
+  // Apply the same empty-account rule to older snapshots before native
+  // restoration. The graveyard is loaded before the safe-haven accounts.
+  const restoreBanks = "a.gold=Ohn(t.gold);let o=k3(t.cb)?t.cb:{};";
+  worker = replaceUnique(worker, restoreBanks,
+    "if(k3(t.cb))gpmSaveRetiredBanks(e,t);" + restoreBanks);
+  const start = "state.project = { groupId, startDay: day, endDay, activistsK, domesticMembership: true };";
+  worker = replaceUnique(worker, start,
+    "if (state.lastDay < day) lLt(state, day, new Set(Rq(country).map(group => group.id)));\n  " + start);
+  // Older PPO saves can stop between the AI order and the daily update.
+  // Finish only that transition on an otherwise valid domestic project.
+  const stale = "d&&E.lastDay<u.startDay&&(E.lastDay=u.startDay)";
+  return Buffer.from(replaceUnique(worker, stale,
+    "d&&u.domesticMembership===true&&u.startDay===t&&l.lastStartedDay===t&&l.lastDay===t-1&&_X(l.offices)&&" +
+    "JSON.stringify(l)===JSON.stringify(E)&&(lLt(l,t,n),E.networks=l.networks,E.lastDay=l.lastDay)," + stale));
 }
 
 module.exports = { version, patchRenderer, patchWorker, sha256 };

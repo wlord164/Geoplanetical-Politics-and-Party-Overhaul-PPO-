@@ -64,7 +64,7 @@ function ppoWarSide(sim, war, owner) {
 
 // Work on the assembled worker only. These are PPO identifiers, not the game's
 // minified code. Pin counts so new or missing sites require explicit review.
-function bindPublicReads(source) {
+function bindPublicReads(source, geoCommand = false) {
   function edit(pattern, value, expected = 1) {
     let count = 0;
     source = source.replaceAll(pattern, (...args) => {
@@ -73,8 +73,8 @@ function bindPublicReads(source) {
     });
     if (count !== expected) throw Error("Unexpected PPO API sites for " + pattern + ": " + count);
   }
-  edit(/(?<![.\w$"])sim\.day\b/g, "ppoGeo(sim).day", 270);
-  edit("sim.playerKey", "ppoGeo(sim).player", 70);
+  edit(/(?<![.\w$"])sim\.day\b/g, "ppoGeo(sim).day", geoCommand ? 262 : 271);
+  edit("sim.playerKey", "ppoGeo(sim).player", geoCommand ? 53 : 70);
   edit("sim.date?.toISOString?.().slice(0, 10)", "ppoGeo(sim).date", 3);
   edit("sim.date?.getUTCFullYear?.()", "(Number(ppoGeo(sim).date?.slice(0,4)) || undefined)", 3);
   edit("sim.date?.getUTCMonth?.()", "(ppoGeo(sim).date ? Number(ppoGeo(sim).date.slice(5,7)) - 1 : undefined)");
@@ -111,10 +111,12 @@ function bindPublicReads(source) {
   edit("sim.world.provByKey.get(region.key)?.__name", "ppoGeo(sim).province(region.key)?.name");
   edit("sim.world.provByKey.get(region.key)?.__countryKey", "ppoGeo(sim).province(region.key)?.sovereignKey");
   edit("name: region.name || province.__name", "name: region.name || ppoGeo(sim).province(region.key)?.name || province.__name", 2);
-  edit("const eligibleWars = [...sim.conflicts?.values?.() || []].filter",
-    "const eligibleWars = ppoGeo(sim).wars().map(row => sim.conflicts.get(row.id)).filter");
-  edit("side: war.participants[owner].side, status: war.status", "side: ppoWarSide(sim, war, owner), status: war.status");
-  edit("war.startDay, war.status, war.participants[owner]?.side, owner,", "war.startDay, war.status, ppoWarSide(sim, war, owner), owner,");
+  if (!geoCommand) {
+    edit("const eligibleWars = [...sim.conflicts?.values?.() || []].filter",
+      "const eligibleWars = ppoGeo(sim).wars().map(row => sim.conflicts.get(row.id)).filter");
+    edit("side: war.participants[owner].side, status: war.status", "side: ppoWarSide(sim, war, owner), status: war.status");
+    edit("war.startDay, war.status, war.participants[owner]?.side, owner,", "war.startDay, war.status, ppoWarSide(sim, war, owner), owner,");
+  }
   edit(/\bVt\((country|parent)\)/g, (_, key) => "ppoGovernment(sim, "+key+")", 8);
   edit("vt(foreign)?.government?.leadPartyId!==donor.id", "ppoGovernment(sim, foreign)!==donor.id");
   edit("!country?.pop || !region.disruption", "!country || !ppoPopulation(sim, country) || !region.disruption");
@@ -135,8 +137,10 @@ function bindPublicReads(source) {
   edit("name: province.__name, foothold", "name: ppoGeo(sim).province(province.__provId)?.name ?? province.__name, foothold");
   edit("name: headquarters?.province.__name", "name: ppoGeo(sim).province(headquarters?.province.__provId)?.name || headquarters?.province.__name");
   edit("regionName: province?.__name", "regionName: ppoGeo(sim).province(province?.__provId)?.name ?? province?.__name");
-  edit(/const provinceSide = war\.participants\[province\.__countryKey\]\?\.side;(?=\s+const occupierSide)/g, "const view = ppoGeo(sim).province(province.__provId);\n  const provinceSide = war.participants[view?.sovereignKey ?? province.__countryKey]?.side;");
-  edit("const occupierSide = war.participants[province.__occupier]?.side;", "const occupierSide = war.participants[view?.occupierKey ?? province.__occupier]?.side;");
+  if (!geoCommand) {
+    edit(/const provinceSide = war\.participants\[province\.__countryKey\]\?\.side;(?=\s+const occupierSide)/g, "const view = ppoGeo(sim).province(province.__provId);\n  const provinceSide = war.participants[view?.sovereignKey ?? province.__countryKey]?.side;");
+    edit("const occupierSide = war.participants[province.__occupier]?.side;", "const occupierSide = war.participants[view?.occupierKey ?? province.__occupier]?.side;");
+  }
   edit("if (province.__countryKey !== country.key || province.__isCapital || province.__occupier ||",
     "const view = ppoGeo(sim).province(province.__provId);\n  if ((view?.sovereignKey ?? province.__countryKey) !== country.key || province.__isCapital || (view?.occupierKey ?? province.__occupier) ||");
   edit("return province.__pop <= population * .80", "return (view?.populationM ?? province.__pop) <= population * .80");

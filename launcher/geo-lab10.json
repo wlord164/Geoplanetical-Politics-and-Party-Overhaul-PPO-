@@ -1,0 +1,54 @@
+[
+  {
+    "reader": "50ab97513550074b09365b5a",
+    "names": [
+      "geounrest"
+    ],
+    "target": [
+      "487a76ca3f84b4f58685c5deeb6f2f627679f5d330cf8874960390d020b0576d",
+      "457d247908e31284795c967930b824949b51ab371bc756770dcf7af8a3a01536",
+      "2ddbebeac539632194d3978066244d4b6ffb2dd2712da4d47744bf104473fc68",
+      "0b7c30120a1333d165968989e3c8eaf76de982155ae62d4b7bddcf8dacd64568"
+    ]
+  },
+  {
+    "reader": "23381bb4260f400faf244eab",
+    "names": [
+      "geomods-complete"
+    ],
+    "target": [
+      "9bc3d26e4db9a4c1a9ed2a8477b8a6216f99ae6ab316c305d2c29afbc9aaa24c",
+      "26b616f912211e6d0b818f47bf6f02431f1128648d1a4b79b3f46875701d703b",
+      "a85fa9d600b5d4d8ec65303deb783001480b436ced56e2e5a7d3be169ef02651",
+      "a1332b20579e9ed2b885acc67d9ca4801e379b1f604a8ed2324bd35f4f2de041"
+    ]
+  },
+  {
+    "reader": "3c33af441fccece5b16a92f3",
+    "names": [
+      "geomods-complete",
+      "geomusic"
+    ],
+    "target": [
+      "8f418b7a84cafe5f902b1180728eee57426dad5bd60c56ec58a73bdf89dc5382",
+      "a7de1d2671549a0dc24d0dbb134eae890bd2ec04b6ebfedd5a99ad0e3b9ba59f",
+      "af0171593c024d72e883ec3c13e054a76d82b08d0ee9b32dd7926a45e953ae92",
+      "8b8b6c616173298a1367bb978615e227a39277c9fbf3aa26c5064ff8cc09f087"
+    ]
+  },
+  {
+    "reader": "45608e76095dfb62e2635c06",
+    "names": [
+      "geomods-complete",
+      "geomusic",
+      "geosaga",
+      "geoera"
+    ],
+    "target": [
+      "42c731f48bf0d7e9fcb5060e5e0588c62a6d031099a1919263ab1630a3e772e3",
+      "6d4976004357799b3c41024ee716b8847827d7c6ed55abf98c143dc349a400d7",
+      "1a9a01f6453a27931e3a2d7791d092bd864af78992e1c91d882f3e09a97f5671",
+      "a8f6f6e64661e640b8042282a4efaf53af9282fa6ce0337bd840bf771a65974b"
+    ]
+  }
+]

@@ -8,10 +8,12 @@ const hash = text => createHash("sha256").update(text).digest("hex");
 
 // The source modules retain the authored PPO edits. This table retargets their
 // anchor strings and embedded engine bindings to the pinned 1.2.9 bundles.
-function createNativePatcher(kind, replaceUnique) {
+function createNativePatcher(kind, replaceUnique, geoCommand = false) {
   const hooks = targets[kind];
   let index = 0;
   function apply(source, anchor, replacement, label) {
+    // Consume the same verified positions, omitting the entire Frontline group.
+    if (geoCommand && replace.frontline) return source;
     try { return replaceUnique(source, anchor, replacement); }
     catch (error) { throw new Error("PPO " + kind + " " + label + " failed: " + error.message, { cause: error }); }
   }
@@ -41,7 +43,7 @@ function createNativePatcher(kind, replaceUnique) {
     if (index !== hooks.length) {
       throw new Error("Incomplete PPO " + kind + " patch");
     }
-    return Buffer.from(kind === "worker" ? require("./public-reads.cjs").bindPublicReads(source) : source);
+    return Buffer.from(kind === "worker" ? require("./public-reads.cjs").bindPublicReads(source, geoCommand) : source);
   };
   return replace;
 }

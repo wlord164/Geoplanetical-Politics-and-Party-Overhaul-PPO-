@@ -9,7 +9,7 @@ $trees=[Microsoft.CodeAnalysis.SyntaxTree[]]@(foreach($file in Get-ChildItem $PS
 })
 $opts=[Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions]::new([Microsoft.CodeAnalysis.OutputKind]::WindowsApplication).WithOptimizationLevel([Microsoft.CodeAnalysis.OptimizationLevel]::Release).WithPlatform([Microsoft.CodeAnalysis.Platform]::X64).WithDeterministic($true)
 $assembly=[Microsoft.CodeAnalysis.CSharp.CSharpCompilation]::Create('PPO',$trees,$refs,$opts)
-$assets=@{'changes.gz'=(Resolve-Path $Changes).Path; 'release.json'="$PSScriptRoot/release.json"}
+$assets=@{'geo.gz'=(Resolve-Path (Join-Path (Split-Path $Changes) 'geo.gz')).Path; 'changes.gz'=(Resolve-Path $Changes).Path; 'release.json'="$PSScriptRoot/release.json"}
 foreach($module in 'ppo-world-politics','ppo-scenario-rules'){
     foreach($f in Get-ChildItem "$PSScriptRoot/../native-mods/$module" -File){
         $assets["$module/$($f.Name)"]=$f.FullName

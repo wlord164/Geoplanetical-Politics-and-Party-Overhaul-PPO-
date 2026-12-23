@@ -19,6 +19,12 @@ internal sealed class Window:Form {
     readonly ToolTip tip=new ToolTip();
     bool busy, checking, workshop;
     string game, state, next;
+    Geo.Profile activeGeo;
+    // Keep process and profile selection at the desktop boundary. Engine checks
+    // the game and backups again before handing off to Steam or the local game.
+    internal Func<string> locate=Program.Discover;
+    internal Action<ProcessStartInfo> start=info=>Process.Start(info);
+    internal Func<string> profileRoot=()=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"Geoplanetical");
     Channel.Listing offer;
     static Font Face(float size,bool bold=false)=>new Font("Segoe UI",size,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel);
     T Put<T>(T c,int x,int y,int w,int h,string text,float size,Color color,bool bold=false) where T:Control {
@@ -57,6 +63,7 @@ internal sealed class Window:Form {
         ButtonAt(tools,423,286,158,52,"Options   ▾");
         Put(online,34,369,340,49,"",13,muted);
         ButtonAt(update,388,375,193,38,"Check for updates");
+
         browse.Click+=(o,e)=>Choose();
         main.Click+=(o,e)=>Run();
         tools.Click+=(o,e)=>Options();
@@ -64,7 +71,7 @@ internal sealed class Window:Form {
         FormClosing+=(o,e)=>{if(busy)e.Cancel=true;};
         Shown+=(o,e)=>{
             if(workshop){ShowState("Copy");return;}
-            try{game=game??Program.Discover();}catch{game=null;}
+            try{game=game??locate();}catch{game=null;}
             RefreshGame();Check();
         };
         FormClosed+=(o,e)=>{tip.Dispose();menu.Dispose();};
@@ -93,10 +100,10 @@ internal sealed class Window:Form {
         string title="",desc="",button=value;
         switch(state){
             case "Install":title="Ready to install";desc="Steam files verified. PPO keeps a copy of the original files for Restore. Allow 5 GB of free space.";break;
-            case "Update":title="Update PPO";desc="Steam has refreshed the game or a previous version is installed. Your older files will be kept.";break;
+            case "Update":title="Update PPO";desc=activeGeo!=null?"Update the selected GeoMods profile and keep its local campaigns. Keep the matching Workshop files.":"Steam has refreshed the game or a previous version is installed. Your older files will be kept.";break;
             case "Repair":title="Repair PPO";desc="The original files are safe. Rebuild the missing or replaced PPO files.";break;
             case "Recover":title="Finish recovery";desc="Setup was interrupted. Recover the last installation before continuing.";break;
-            case "Play":title="PPO is ready";desc="Your game files match PPO "+r.version+". Optional modules are available in Options.";break;
+            case "Play":if(activeGeo!=null){title="PPO + GeoMods is ready";desc=activeGeo+"\nLocal saves only."+(activeGeo.command?" GeoCommand replaces Frontline.":"");break;}title="PPO is ready";desc="Standalone PPO is active. Open Options for GeoMods Compatibility and optional modules.";break;
             case "Copy":title="Copy PPO.exe out of Steam";desc="Put a copy in a writable folder such as Documents, then open that copy. Steam manages the subscription folder.";button="Show launcher";tools.Enabled=browse.Enabled=false;break;
             case "Restored":title="Original game restored";desc="Your saves and optional modules are untouched. Disable optional modules in Manage Mods if you want the original experience.";button="Install";break;
             default:title="Check your installation";desc=reason??"Select the Geoplanetical folder that contains Geoplanetical.exe.";button="Choose game folder";break;
@@ -104,12 +111,14 @@ internal sealed class Window:Form {
         heading.Text=title;detail.Text=desc;tip.SetToolTip(detail,desc);main.Text=button;
     }
     async void RefreshGame(){
+        activeGeo=null;
         if(game==null){ShowState("Choose");return;}
         Lock(true);heading.Text="Checking your installation…";path.Text=game;
-        try{ShowState(await Task.Run(()=>new Engine(game,Progress).Execute("status")));}
+        try{var engine=new Engine(game,Progress);var value=await Task.Run(()=>engine.Execute("status"));activeGeo=engine.Active;ShowState(value);}
         catch(Exception e){ShowState("Choose",Program.Explain(e));}
     }
     void Choose(){
+        if(busy)return;
         using(var d=new FolderBrowserDialog{Description="Select the Geoplanetical folder in steamapps\\common",ShowNewFolderButton=false,SelectedPath=game??""}){
             if(d.ShowDialog(this)==DialogResult.OK){game=d.SelectedPath;RefreshGame();}
         }
@@ -120,14 +129,15 @@ internal sealed class Window:Form {
         if(busy)return;
         if(state=="Choose"){Choose();return;}
         if(workshop){Process.Start("explorer.exe","/select,\""+Application.ExecutablePath+"\"");return;}
+        if(action=="restore"&&activeGeo!=null&&!Confirm("GeoMods will be removed too. Keep your original saves and the matching versions of PPO and GeoMods. Do not open combined campaigns in stock."))return;
         if(action=="restore"&&!Confirm("Restore the original game files? Saves and optional modules will stay where they are."))return;
         bool play=action==null&&state=="Play";
         Lock(true);heading.Text=play?"Starting Geoplanetical…":action=="restore"?"Restoring your game…":"Preparing PPO…";
         try{
             var result=await Task.Run(()=>{
                 var engine=new Engine(game,Progress);
-                if(play){engine.Play();return "Play";}
-                return engine.Execute(action??(state=="Repair"?"repair":"install"));
+                if(play){start(engine.Play(locate));return "Play";}
+                var status=engine.Execute(action??(state=="Repair"?"repair":"install"));activeGeo=engine.Active;return status;
             });
             if(play){Lock(false);Close();}
             else if(result=="Recovered")RefreshGame();else ShowState(result);
@@ -136,6 +146,7 @@ internal sealed class Window:Form {
     void Options(){
         menu.Items.Clear();menu.Font=Face(14);
         if(state=="Play"||state=="Repair"||state=="Update"){
+            if(state!="Update"||activeGeo!=null)menu.Items.Add("GeoMods Compatibility"+(activeGeo==null?"":" · On"),null,(o,e)=>Compatibility());
             menu.Items.Add("Repair PPO",null,(o,e)=>Run("repair"));
             menu.Items.Add("Restore original game",null,(o,e)=>Run("restore"));
             menu.Items.Add(new ToolStripSeparator());
@@ -149,6 +160,47 @@ internal sealed class Window:Form {
         menu.Items.Add("Guide and release notes",null,(o,e)=>Process.Start(Channel.Home));
         menu.Show(tools,new Point(0,tools.Height));
     }
+    async void Compatibility(){
+        if(busy)return;
+        Lock(true);bool applying=false;
+        try{
+            var found=await Task.Run(()=>Geo.Data.modules.ToDictionary(m=>m.Key,m=>Geo.Check(game,m.Key)));
+            using(var dialog=new Form{Text="GeoMods Compatibility",StartPosition=FormStartPosition.CenterParent,
+                ClientSize=new Size(590,666),Font=Face(14),BackColor=paper,FormBorderStyle=FormBorderStyle.FixedDialog,MinimizeBox=false,MaximizeBox=false}){
+                var enable=new CheckBox{Text="Enable GeoMods compatibility",Checked=activeGeo!=null,Bounds=new Rectangle(20,12,540,35),Font=Face(16,true)};
+                var choice=new ComboBox{Bounds=new Rectangle(20,55,550,32),DropDownStyle=ComboBoxStyle.DropDownList};
+                var list=new ListBox{Bounds=new Rectangle(20,98,550,209),HorizontalScrollbar=true};
+                var all=Geo.Data.profiles.Single(p=>p.names.Length==4);
+                foreach(var entry in found.OrderByDescending(pair=>all.names.Contains(pair.Key))){
+                    var m=Geo.Data.modules[entry.Key];
+                    list.Items.Add(m.title.Split(':')[0]+"   "+m.version+"   ·   "+entry.Value+(all.names.Contains(entry.Key)?"   ·   All 14":""));
+                }
+                foreach(var x in Geo.Data.profiles.OrderByDescending(p=>p.names.Length==4))if(x.names.All(n=>found[n]=="Verified")||x==activeGeo)choice.Items.Add(x);
+                choice.SelectedItem=activeGeo??(choice.Items.Contains(all)?all:null);
+                var info=new Label{Bounds=new Rectangle(20,317,550,275),ForeColor=ink};
+                var apply=new Button{Text="Apply",Bounds=new Rectangle(322,606,118,40),DialogResult=DialogResult.OK};
+                var cancel=new Button{Text="Cancel",Bounds=new Rectangle(452,606,118,40),DialogResult=DialogResult.Cancel};
+                Action refresh=()=>{
+                    choice.Enabled=enable.Checked;
+                    var selected=enable.Checked?choice.SelectedItem as Geo.Profile:null;
+                    apply.Enabled=selected!=activeGeo&&(!enable.Checked||selected!=null);
+                    info.Text=(enable.Checked&&selected==null?"All 14 needs the four marked Workshop items at the listed versions. Check missing or changed files, or choose a verified selection.":
+                        selected==null?"Standalone PPO uses its original saves and Frontline. Combined campaigns stay in their own folders. All 14 requires the four marked Workshop items.":
+                        selected.command?"GeoCommand replaces Frontline. Orders and automation require executive control. Start a separate campaign.":
+                        "PPO keeps Frontline. Only the selected local components will load.")+
+                        (selected!=null&&selected.names.Length==4?"\n\nChoose 2026 to keep GeoSaga. Starting in 1950 turns its story off and keeps modern PPO politics.":"")+
+                        (selected!=null&&(selected.names.Contains("geomods-complete")||selected.names.Contains("geomods"))?"\n\nCheats, Politics and Country Creator disable achievements.":"")+
+                        "\n\nGeoMods saves and autosaves are local to each selection, outside Steam Cloud. Keep the matching launcher and Workshop versions. Turn off GeoMods auto-install before applying.";
+                };
+                choice.SelectedIndexChanged+=(o,e)=>refresh();enable.CheckedChanged+=(o,e)=>refresh();
+                dialog.Controls.AddRange(new Control[]{enable,choice,list,info,apply,cancel});dialog.CancelButton=cancel;refresh();
+                if(dialog.ShowDialog(this)!=DialogResult.OK)return;
+                var key=enable.Checked?((Geo.Profile)choice.SelectedItem).Key:"off";
+                applying=true;Lock(false);Run("geo="+key);
+            }
+        }catch(Exception e){Error(e);}
+        finally{if(!applying)Lock(false);}
+    }
     void Module(bool rules){
         var name=rules?"Scenario Rules":"World Politics";
         if(!Confirm("Install "+name+" for your Windows profile?\n\n"+(rules?
@@ -156,7 +208,7 @@ internal sealed class Window:Form {
           "Optional diplomacy page and event log. This updates an unmodified older copy and keeps its backup.")+
           "\n\nReview and approve it separately in Manage Mods. PPO works without this module."))return;
         try{
-            Modules.Install(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"Geoplanetical"),rules);
+            Modules.Install(profileRoot(),rules);
             MessageBox.Show(this,"Open Manage Mods to review "+name+". No approvals were changed.","PPO");
         }catch(Exception e){Error(e);}
     }
