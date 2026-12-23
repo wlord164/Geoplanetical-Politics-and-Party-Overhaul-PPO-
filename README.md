@@ -4,15 +4,15 @@ PPO expands party politics, elections, uprisings and historical conflicts in Geo
 
 PPO and launcher by **Wlord**. Optional [GeoMods](https://steamcommunity.com/sharedfiles/filedetails/?id=3842291085) by **OmagaGod**.
 
-**PPO 1.3.0.2** runs on Windows x64 with Geoplanetical **1.3.0**. Update to Steam build 27629646, Windows depot 940231, manifest 1527616888553207334. The launcher verifies the game files before installing. Allow 5 GB free for standalone PPO or 6 GB for compatibility mode, plus space for Workshop items, on the Steam library drive.
+**PPO 1.3.0.3 Hotfix** runs on Windows x64 with Geoplanetical **1.3.0**. Update to Steam build 27629646, Windows depot 940231, manifest 1527616888553207334. The launcher verifies the game files before installing. Allow 5 GB free for standalone PPO or 6 GB for compatibility mode, plus space for Workshop items, on the Steam library drive.
 
 [Download PPO.exe](https://github.com/wlord164/Geoplanetical-Politics-and-Party-Overhaul-PPO-/releases/latest/download/PPO.exe) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3838163891)
 
-## 1.3.0.2 hotfix
+## 1.3.0.3 Hotfix
 
 This fixes the Parliament seat chart and a load error caused by repeated housing deposit references after territory transfers. Affected campaigns can be opened with the same GeoMods selection. Keep the original save and use a new slot.
 
-Already on 1.3.0.2? The old launcher only checks for higher version numbers. Download PPO.exe again or copy the updated Workshop file outside Steam. Open the copy marked **1.3.0.2 Hotfix** and choose **Update**.
+Close the game and back up your saves. Open PPO.exe, choose **Check for updates** if needed, then **Get update**. Open the new launcher marked **1.3.0.3 Hotfix**. Choose **Update** if offered. If you see **Play**, the fixes are already installed.
 
 ## Install or update
 
@@ -26,7 +26,7 @@ The launcher includes the patch. No ZIP extraction, Node.js or script approval i
 
 If you use Steam Workshop, copy PPO.exe to a writable folder outside Workshop before opening it. Check the version in the launcher. The GitHub link above always points to the latest release.
 
-## What’s new in 1.3.0.2
+## Included from 1.3.0.2
 
 The updated launcher uses the amber PPO Workshop cover for its icon and a black interface with a check mark beside the active setup.
 

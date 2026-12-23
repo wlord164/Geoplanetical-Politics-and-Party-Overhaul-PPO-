@@ -1,4 +1,4 @@
-# GeoMods compatibility for PPO 1.3.0.2
+# GeoMods compatibility for PPO 1.3.0.3
 
 [Installation, Workshop items and save rules](../README.md#play-with-all-14)
 
