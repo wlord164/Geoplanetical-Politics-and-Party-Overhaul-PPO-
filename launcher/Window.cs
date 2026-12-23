@@ -53,7 +53,7 @@ internal sealed partial class Window:Form {
         workshop=Application.StartupPath.IndexOf(@"\workshop\content\",StringComparison.OrdinalIgnoreCase)>=0;
         game=selected;
         Put(new Label(),125,17,455,38,"Politics and Party Overhaul",26,Color.White,true);
-        Put(new Label(),126,56,455,25,"PPO  "+r.version+"     /     Geoplanetical  "+r.game+"     /     Windows",14,amber);
+        Put(new Label(),126,56,455,25,"PPO  "+r.version+" Hotfix   /   Geoplanetical  "+r.game+"   /   Windows",14,amber);
         Put(heading,32,115,554,36,"Finding your game…",24,ink,true);
         Put(detail,33,155,550,59,"",15,muted);
         Put(path,34,219,423,34,"",14,muted);

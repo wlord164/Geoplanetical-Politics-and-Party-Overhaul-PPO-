@@ -134,7 +134,7 @@ for(let names of profiles){
  let profile={names,command,sources:ls.map(m=>[(names.includes('geomods-complete')&&complete.includes(m))?'geomods-complete':m.name,m.name==='geomods'?'patches.json':m.name+'.json']),target:[],edits:[]};
  let header=JSON.parse(orig),entries=header.files.renderer.files;
  profile.reader=sha(q(["ppo-geo-reader-1",r.geoReaderVersion,r.readerDepot,names.map(n=>plan.modules[n])])).slice(0,24);
- const prior=[...require('./geo-lab8.json'),...require('./geo-lab9.json'),...require('./geo-lab10.json'),...require('./geo-lab11.json'),...require('./geo-rc1.json'),...require('./geo-rc2.json'),...require('./geo-rc3.json'),...require('./geo-preflight.json')]
+ const prior=[...require('./geo-lab8.json'),...require('./geo-lab9.json'),...require('./geo-lab10.json'),...require('./geo-lab11.json'),...require('./geo-rc1.json'),...require('./geo-rc2.json'),...require('./geo-rc3.json'),...require('./geo-preflight.json'),...require('./geo-1302.json')]
    .filter(x=>x.reader===profile.reader&&q(x.names)===q(names));
  if(prior.length)profile.previous=prior.map(x=>x.target);
  const predecessor=require('./geo-1292.json').find(x=>q(x.names)===q(names));

@@ -968,6 +968,7 @@ function QKt(e,t,A){`);
     worker = replaceUnique(worker, "gpmFrontlineClose(sim, war, countryKey);", "");
     worker = replaceUnique(worker, "this.applyInto(g,o)}catch", 'if((o.manifest||o).sat?.wars?.wars?.some(w=>w?.gpmFrontline?.length))throw Error("This campaign has PPO Frontline orders. Return to standalone PPO to continue.");this.applyInto(g,o)}catch');
   }
+  worker = require("./housing-deposits.cjs").patchHousingDeposits(worker, replaceUnique);
   // Bind after translation to 1.3.0. Advance existing networks once, without
   // running monthly charges or crediting the new project before it starts.
   worker = replaceOnce.finish(worker).toString("utf8");

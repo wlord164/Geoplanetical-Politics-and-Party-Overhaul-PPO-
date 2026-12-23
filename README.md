@@ -8,6 +8,12 @@ PPO and launcher by **Wlord**. Optional [GeoMods](https://steamcommunity.com/sha
 
 [Download PPO.exe](https://github.com/wlord164/Geoplanetical-Politics-and-Party-Overhaul-PPO-/releases/latest/download/PPO.exe) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3838163891)
 
+## 1.3.0.2 hotfix
+
+This fixes the Parliament seat chart and a load error caused by repeated housing deposit references after territory transfers. Affected campaigns can be opened with the same GeoMods selection. Keep the original save and use a new slot.
+
+Already on 1.3.0.2? The old launcher only checks for higher version numbers. Download PPO.exe again or copy the updated Workshop file outside Steam. Open the copy marked **1.3.0.2 Hotfix** and choose **Update**.
+
 ## Install or update
 
 1. Close Geoplanetical and let Steam finish updating. Back up your campaign and use **Save As** in a fresh slot the first time you play.
@@ -31,7 +37,7 @@ The updated launcher uses the amber PPO Workshop cover for its icon and a black 
 
 ### Switching from a separate GeoMods installation
 
-Close the game and keep your backups. In Steam, open Geoplanetical → Properties → General → Launch Options. Remove only the GeoMods auto-install command. Leave unrelated options alone. PPO can detect common GeoMods launch commands and never edits Steam settings.
+Close the game and keep your backups. Only change Steam Launch Options if GeoMods is set to reinstall itself when the game starts. In Steam, open Geoplanetical → Properties → General → Launch Options. Remove only the GeoMods auto-install command. If there is no such command, leave the box alone.
 
 Choose **Review switch** if offered. Check the proposed selection, confirm the backup and choose **Switch to PPO**. Allow 11 GB plus the size of your saves and settings. PPO stores the backup under a folder beginning with `.ppo-migration-` inside the game's resources folder. Existing external campaigns stay in place. Start a new PPO campaign. The switch does not convert saves or run external installers.
 

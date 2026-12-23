@@ -150,7 +150,8 @@ internal sealed partial class Engine {
         bool refreshed=original&&v[3]!=null&&b.SequenceEqual(R.refreshOriginal);
         Active=backups?Geo.Known(v):null;
         if(original&&v[3]!=null&&(refreshed||backups)){
-            var matches=Geo.Data.profiles.Where(x=>refreshed?x.steamRenderer==v[3]:x.target[3]==v[3]).ToArray();
+            var matches=Geo.Data.profiles.Where(x=>refreshed?x.steamRenderer==v[3]:
+                x.target[3]==v[3]||x.previous?.Any(old=>old[3]==v[3])==true).ToArray();
             var last=Preferences.Last(Root);
             Active=matches.Length==1?matches[0]:matches.Contains(last)?last:null;
         }
