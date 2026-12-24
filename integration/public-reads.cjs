@@ -6,7 +6,7 @@
 function ppoGeo(sim) {
   let reads = ppoSessions.get(sim);
   if (!reads) {
-    const geo = OZi({ sim, views: new WeakMap() }, Object.freeze({ phase: "read" }));
+    const geo = QrA({ sim, views: new WeakMap() }, Object.freeze({ phase: "read" }));
     reads = Object.freeze({
       get player() { return geo.player; },
       get day() { return geo.day; },
@@ -28,7 +28,7 @@ function ppoCountry(sim, country) {
 
 function ppoGovernment(sim, country) {
   const view = ppoCountry(sim, country);
-  return view ? view.governmentPartyId : Vt(country);
+  return view ? view.governmentPartyId : Yt(country);
 }
 
 function ppoLaw(sim, country, id) {
@@ -38,7 +38,7 @@ function ppoLaw(sim, country, id) {
 
 function ppoLawChoices(sim, country, law, current) {
   if (ppoCountry(sim, country)) return ppoGeo(sim).choices(country.key, law.id) || [];
-  return I6(law, country, current);
+  return J6(law, country, current);
 }
 
 function ppoPopulation(sim, country) {
@@ -87,13 +87,13 @@ function bindPublicReads(source, geoCommand = false) {
   edit("country.laws[entry.law.id]", "ppoLaw(sim, country, entry.law.id)");
   edit("country.laws?.[id]", "ppoLaw(sim, country, id)");
   edit("country.laws?.[law]", "ppoLaw(sim, country, law)");
-  edit("br(country.laws[id])", "ppoLaw(sim, country, id)");
+  edit("Sr(country.laws[id])", "ppoLaw(sim, country, id)");
   edit("country.laws[lawId]", "ppoLaw(sim, country, lawId)", 2);
   edit("country.laws[law.id]", "ppoLaw(sim, country, law.id)");
   edit("gpmUprisingCharter(", "gpmUprisingCharter(sim, ", 3);
   edit("country.laws?.[law.id]", "ppoLaw(sim, country, law.id)");
   edit("country.laws?.[lawId]", "ppoLaw(querySim, country, lawId)");
-  edit("I6(law, country, current).filter", "ppoLawChoices(querySim, country, law, current).filter");
+  edit("J6(law, country, current).filter", "ppoLawChoices(querySim, country, law, current).filter");
   for (const [name, count] of Object.entries({partyCongressStanding:3, partyMovementParticipation:3,
     partyOrganizingMovementRate:2, gpmPoliticalCrisisReach:2, gpmDomesticMemberEstimate:4})) {
     edit(name+"(country,", name+"(sim, country,", count);
@@ -117,8 +117,8 @@ function bindPublicReads(source, geoCommand = false) {
     edit("side: war.participants[owner].side, status: war.status", "side: ppoWarSide(sim, war, owner), status: war.status");
     edit("war.startDay, war.status, war.participants[owner]?.side, owner,", "war.startDay, war.status, ppoWarSide(sim, war, owner), owner,");
   }
-  edit(/\bVt\((country|parent)\)/g, (_, key) => "ppoGovernment(sim, "+key+")", 8);
-  edit("vt(foreign)?.government?.leadPartyId!==donor.id", "ppoGovernment(sim, foreign)!==donor.id");
+  edit(/\bYt\((country|parent)\)/g, (_, key) => "ppoGovernment(sim, "+key+")", 8);
+  edit("St(foreign)?.government?.leadPartyId!==donor.id", "ppoGovernment(sim, foreign)!==donor.id");
   edit("!country?.pop || !region.disruption", "!country || !ppoPopulation(sim, country) || !region.disruption");
   edit("enemyPop0: parent.pop", "enemyPop0: ppoPopulation(sim, parent)");
   edit("(parent.gdp || 0)", "((ppoCountry(sim, parent)?.gdpBn ?? parent.gdp) || 0)");
@@ -127,8 +127,8 @@ function bindPublicReads(source, geoCommand = false) {
   edit("flagCode: country?.a2 || null", "flagCode: ppoCountry(sim, country)?.a2 || country?.a2 || null");
   edit("associatedFlagCode: associatedCountry.a2", "associatedFlagCode: ppoCountry(sim, associatedCountry)?.a2 || associatedCountry.a2");
   edit("const parentFlag = country.a2?.toLowerCase()", "const parentFlag = (ppoCountry(sim, country)?.a2 ?? country.a2)?.toLowerCase()");
-  edit("child.key, name: child.name, lead: vt(child)?.government?.leadPartyId", "child.key, name: ppoCountry(sim, child)?.name ?? child.name, lead: ppoGovernment(sim, child) ?? undefined");
-  edit("lead: vt(parent)?.government?.leadPartyId", "lead: ppoGovernment(sim, parent) ?? undefined");
+  edit("child.key, name: child.name, lead: St(child)?.government?.leadPartyId", "child.key, name: ppoCountry(sim, child)?.name ?? child.name, lead: ppoGovernment(sim, child) ?? undefined");
+  edit("lead: St(parent)?.government?.leadPartyId", "lead: ppoGovernment(sim, parent) ?? undefined");
   edit("|| parent.name;", "|| ppoCountry(sim, parent)?.name || parent.name;");
   edit("|| parent?.name,", "|| ppoCountry(sim, parent)?.name || parent?.name,");
   edit("|| child?.name || proposal.names", "|| ppoCountry(sim, child)?.name || child?.name || proposal.names");

@@ -24,7 +24,7 @@ function patchHousingDeposits(worker, replace) {
   worker = replace(worker, append, "s.cashAccountIds.includes(u)||" + append);
   // Normalize existing references before reconciliation. Keep native validation
   // of the portfolio, ownership, deposit claims and all monetary values.
-  const restore = 'dPr(a,"sim.construction"),dPr(o,"sim.extractProjects");';
+  const restore = 'LRr(a,"sim.construction"),LRr(o,"sim.extractProjects");';
   // The decoded view and the snapshot used for the final restore can be separate.
   const normalize = normalizeHousingDeposits.toString().replaceAll("\r\n", "\n");
   return replace(worker, restore, restore + normalize +

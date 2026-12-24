@@ -10,8 +10,9 @@ namespace PPO {
 internal sealed partial class Window {
     void Setup(Geo.Profile initial,bool launch=false){
         if(busy)return;
+        if(initial!=null){GeoNotice();return;}
         bool migrate=state=="External";
-        var choices=new Geo.Profile[]{null,Full}.Concat(Geo.Data.profiles.Where(p=>p!=Full).OrderBy(Title)).ToArray();
+        var choices=new Geo.Profile[]{null};
         using(var dialog=Sheet("PPO  ·  GeoMods Compatibility",620))
         using(var timer=new Timer{Interval=6000}){
             var pick=new ComboBox{Name="profiles",Bounds=new Rectangle(24,52,604,36),DropDownStyle=ComboBoxStyle.DropDownList,Font=Face(16),DropDownWidth=604};
@@ -27,10 +28,10 @@ internal sealed partial class Window {
             var consent=new CheckBox{Name="consent",Bounds=new Rectangle(24,488,604,56),ForeColor=ink,Visible=false,
                 Text=migrate?"I turned off GeoMods auto-install. Back up my campaigns and settings and switch to PPO. External saves stay with their original reader.":"I turned off the separate GeoMods auto-installer in Steam Launch Options."};
             dialog.Controls.AddRange(new Control[]{Caption(15,32,launch?"Choose the matching setup, then use Load Game":"Choose your setup",20,true),
-                pick,Caption(91,27,"Required Workshop items     ·     Use the same Steam library as the game",14,true),rows,status,info,consent,refresh,cancel,apply});
+                pick,Caption(91,27,"Standalone PPO     ·     No Workshop items required",14,true),rows,status,info,consent,refresh,cancel,apply});
             dialog.CancelButton=cancel;
             pick.SelectedIndex=Array.IndexOf(choices,initial);
-            pick.Enabled=!launch;
+            pick.Enabled=false;
             var selected=initial;
             bool ready=false,working=false,again=false;
             var snapshot="";
@@ -62,7 +63,7 @@ internal sealed partial class Window {
                         result.Values.Contains("Verified copy")?"Workshop changed. PPO will use the matching local patch copy and verified Workshop media.":
                         migrate?"Detected "+Title(activeGeo)+". Keep your original installer. Allow 11 GB plus your profile backup.":
                         target==null?"Ready to use standalone PPO.":"Ready. PPO will keep a verified local copy of the selected patch files.";
-                    info.Text=(target==null?"Combined campaigns stay in their own folders.": "Separate local saves and autosaves outside Steam Cloud. Use the same setup to resume.\n"+
+                    info.Text=(target==null?"Awaiting a GeoMods update from OmagaGod. Combined campaigns stay in their own folders.": "Separate local saves and autosaves outside Steam Cloud. Use the same setup to resume.\n"+
                         (target.command?"GeoCommand replaces Frontline. Orders require executive control.":"PPO keeps Frontline.")+
                         (target==Full?" Choose Play 2026 for GeoSaga. The 1950 start keeps modern political data.":"")+
                         (target.names.Any(n=>n=="geomods"||n=="geomods-complete")?"\nCheats, Politics and Country Creator disable achievements.":""))+

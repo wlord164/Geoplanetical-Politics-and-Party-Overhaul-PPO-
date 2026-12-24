@@ -137,38 +137,21 @@ internal sealed partial class Engine {
         var b=values.Skip(4).ToArray();
         bool original=v.Take(3).SequenceEqual(R.original), backups=b.SequenceEqual(R.original);
         bool allKnown=b.Select((h,i)=>h==null||h==R.original[i]).All(x=>x)||
-                      b.Select((h,i)=>h==null||h==R.legacyOriginal[i]).All(x=>x);
+                      b.Select((h,i)=>h==null||h==R.legacyOriginal[i]).All(x=>x)||
+                      b.Select((h,i)=>h==null||h==R.refreshOriginal[i]).All(x=>x);
         if(!allKnown&&!OlderOriginals(b))throw new IOException("Unrecognized original backups. Keep them and check the game folder before installing.");
         if(original&&v[3]==null){
             var state=InspectExternal(true,v,b);
-            if(state!=null)return state;
+            if(state!=null)return "ExternalHelp";
         }
         if(original && (v[3]==null||v[3]==R.target[3]||R.legacyRenderers.Contains(v[3])))
             return v[3]!=null||b.Any(x=>x!=null)?"Update":"Install";
-        // Steam may have replaced all three depot files while leaving the
-        // detached renderer, matching originals and media from PPO 1.2.9.2.
-        bool refreshed=original&&v[3]!=null&&b.SequenceEqual(R.refreshOriginal);
-        Active=backups?Geo.Known(v):null;
-        if(original&&v[3]!=null&&(refreshed||backups)){
-            var matches=Geo.Data.profiles.Where(x=>refreshed?x.steamRenderer==v[3]:
-                x.target[3]==v[3]||x.previous?.Any(old=>old[3]==v[3])==true).ToArray();
-            var last=Preferences.Last(Root);
-            Active=matches.Length==1?matches[0]:matches.Contains(last)?last:null;
-        }
-        if(Active!=null){
-            foreach(var item in Geo.Media(Active)){
-                string path=Path.Combine(resources,item.Key);Guard(path);
-                if(!File.Exists(path)&&!Directory.Exists(path)){missingMedia.Add(item.Key);continue;}
-                if(Hash(path)!=item.Value)throw new IOException("GeoMods media changed. Keep the matching files before switching.");
-            }
-            if(missingMedia.Count>0||v.Any(h=>h==null))return "Repair";
-            return v.SequenceEqual(Active.target)?"Play":"Update";
-        }
+        // Combined profiles are reader metadata only on this build. Leave their media in place.
         if(backups&&v.SequenceEqual(R.target))return "Play";
         if(backups&&R.previous.Any(old=>v.SequenceEqual(old)))return "Update";
         if(backups&&v.Select((h,i)=>h==null||h==R.target[i]||(i<3&&h==R.original[i])).All(x=>x))return "Repair";
         var externalStatus=InspectExternal(false,v,b);
-        if(externalStatus!=null)return externalStatus;
+        if(externalStatus!=null)return "ExternalHelp";
         throw new IOException("Unsupported game build or mixed files. No changes made. Check for a PPO update. Keep your backups before verifying the game in Steam.");
     }
     void Build(string[] originals,Geo.Profile next) {
@@ -294,6 +277,7 @@ internal sealed partial class Engine {
         bool select=command.StartsWith("geo=");
         if(select&&!migrate&&state!="Install"&&state!="Play"&&state!="Repair"&&state!="Update")throw new IOException("Review the game files first.");
         var next=restore?null:select?Geo.Find(command.Substring(4)):Active;
+        if(next!=null)throw new IOException(Geo.Pending);
         if(select&&state=="Play"&&next==Active)return state;
         if(next!=null)foreach(string name in next.names)
             if(!Geo.Ready(Geo.Check(Root,name)))throw new IOException("Check "+Geo.Label(name)+" in GeoMods setup. Let Steam finish downloading or check for a PPO update.");
@@ -344,7 +328,8 @@ internal sealed partial class Engine {
             File.Move(marker,Path.Combine(stage,"done"));
         }finally{Recover();}
         Active=next;
-        Preferences.Remember(Root,next?.Key??"off");
+        // Keep the last combined selection for a future supported release.
+        if(Preferences.Last(Root)==null)Preferences.Remember(Root,"off");
         return restore?"Restored":"Play";
     }
     internal ProcessStartInfo LaunchTarget(string steam) {

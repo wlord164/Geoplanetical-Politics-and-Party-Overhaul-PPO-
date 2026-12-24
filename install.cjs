@@ -7,26 +7,34 @@ const { execFileSync } = require("node:child_process");
 const { version, patchRenderer, patchWorker, sha256 } = require("./patch.cjs");
 const startup = require("./installer/startup.cjs");
 const { withInstallerTransaction } = require("./installer/transaction.cjs");
-// Windows Steam depot 940231, manifest 1527616888553207334.
+// Windows Steam depot 940231, manifest 2252195747799485406.
 const currentStock = {
   version,
+  build: 27653674,
+  archive: "18195e03a35e77b234ec67a91acac37582b4eab0132b6800c4b194f7535358d1",
+  payload: "cbffb3ec69727f783c471363690d37d8326a6a17743397bd0ea60b6ee0b9c255",
+  executable: "6c80f3c8a6fec61bf03a5fd6f22b1d7e30f9dd655ca2c624fff4c2783fd1585f",
+  renderer: "632da21f812ed164b7fb77b0e0635e477aac2e8531e6ba439c8e5c49181bbaff",
+  worker: "8ab7eea92d15c854f980ddfa11f1cb13cfa31bfc804c9f4393cf35d6348481af",
+};
+
+const stockDataHashes = {
+  "app.asar.unpacked/renderer/runtime-data/mod-api.json": "2d226df6bebb09f5450dc7f46d17c9289cda8bddf0f93c58e72a1bbfa21d71f2",
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "d9b4f351ac14a301ccbb38d5066908c832623f9aa9bfc5070732125e69b3cbcf",
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "c10314afdff4d373c8a4c0bc0a6508e10f4e87e1b73e8656b4897c64dfc6e68f",
+  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "73859081a9fa78416aefdbd0475b68482f9e6ee64d92b5bd9c9548bd55dbe3cf",
+  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "2173609ed190576c11e910607aead651066e74d1721b4f84b0b326ae2b18e4e2"
+};
+
+const previousStock = [{
+  version: "1.3.0",
   build: 27629646,
   archive: "5b597df6b90e383503995d1ace9df08749f221e3cf4002c69b993daf9d7d30c8",
   payload: "bbc8d2c1ad82cccb1717cebdb06bbca19ea852fe657667b68a63a55c34ea7032",
   executable: "92d84ca45a7850c5f28473270cb527f0d9a1e51377a0fd8747d53e07c32772b1",
   renderer: "5a2cbbed4cfabb51d99cc1f3ccad946f2f4a7da3d354108dd959d1871d376d8f",
   worker: "aff9b1c1399accc5d69e3d9eacbc6cbbc4290469de52f6f82a0c987b3e48d22a",
-};
-
-const stockDataHashes = {
-  "app.asar.unpacked/renderer/runtime-data/mod-api.json": "2d226df6bebb09f5450dc7f46d17c9289cda8bddf0f93c58e72a1bbfa21d71f2",
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "a495054853c9a3c111a8e04e6432ec4c91b809e449c7aa5379b54f8e28b3b28b",
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "c6b461f88a05a5d72e973ac879524e3507a8c0c636affcf6db2d67034a44f213",
-  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "c674bc8d2224ac23026dae0495f56f32a28d5c91a1dbc9f463a80df437551963",
-  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "15084a54ac69ea317f8f174afd2f9bf1a3c1e5f696ca7df3b1adeb1ef0b09a1d"
-};
-
-const previousStock = [{
+}, {
   version: "1.2.9",
   build: 27575319,
   archive: "6f47498a3052451f2e53b44932fcd0d7c619ea18bd47b1be839dde8037e00429",
@@ -118,6 +126,7 @@ const previousStock = [{
 
 const media = require("./installer/media.cjs");
 const previousPpo = [
+  ...require("./launcher/release.json").legacyRenderers.map(renderer => ({ renderer, archive: "detached" })),
   // Detached renderers after Steam replaces the 1.2.9 depot.
   ...[
   "004d71d27613317c6803fa841375fe5ceb212dca4a872d96a9b267849cce3001",

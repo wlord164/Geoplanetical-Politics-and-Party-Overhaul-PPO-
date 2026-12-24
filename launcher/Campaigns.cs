@@ -59,10 +59,10 @@ internal sealed partial class Window {
                 Slot chosen=null;
                 list.SelectedIndexChanged+=(o,e)=>{
                     chosen=list.SelectedIndices.Count==0?null:slots[list.SelectedIndices[0]];
-                    go.Enabled=chosen!=null&&chosen.known&&state!="ExternalHelp"&&state!="External"&&hook!=true;
+                    go.Enabled=chosen!=null&&chosen.known&&chosen.setup==null&&state!="ExternalHelp"&&state!="External"&&hook!=true;
                     go.Text=!go.Enabled?"Unavailable":state=="Play"&&chosen.setup==activeGeo?"Play":"Switch and play";
                     go.Invalidate();
-                    note.Text=!go.Enabled?"Keep this slot with its original reader. Resolve any installation warning before switching.":
+                    note.Text=chosen?.setup!=null?Title(chosen.setup)+" · "+Geo.Pending+". Keep this save with its original setup.":!go.Enabled?"Keep this slot with its original reader. Resolve any installation warning before switching.":
                         (chosen.setup==null?"Standard saves may also come from other mods. Use standalone PPO only for compatible campaigns.":Title(chosen.setup)+" · Local only, outside Steam Cloud.")+
                         "\nChoose Load Game and select this slot after launch. The game checks the full save.";
                 };

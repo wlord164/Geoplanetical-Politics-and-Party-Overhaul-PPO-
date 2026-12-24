@@ -8,7 +8,7 @@ using System.Web.Script.Serialization;
 using System.Security.Cryptography;
 
 namespace PPO {
-// Only coordinates, PPO's Frontline removal delta and pinned identities ship.
+// Only previous profile identities and recovery metadata ship in this build.
 // All GeoMods strings and media come from the selected local Workshop files.
 internal sealed class Geo {
     internal sealed class Item {
@@ -107,25 +107,8 @@ internal sealed class Geo {
     }
     public static string Label(string name)=>Data.modules[name].title.Split(':')[0]+" "+Data.modules[name].version;
     public static bool Ready(string status)=>status=="Verified"||status=="Verified copy";
-    public static string Check(string game,string name){
-        try{
-            var m=Data.modules[name];var dir=Source(game,name);
-            if(!Directory.Exists(dir))return "Missing";
-            bool saved=false;
-            foreach(var pair in m.files){
-                Engine.Guard(Path.Combine(dir,pair.Key));
-                if(!File.Exists(Path.Combine(dir,pair.Key)))return "Downloading or missing";
-                Input(game,dir,pair.Key,pair.Value,false,out bool fallback);saved|=fallback;
-            }
-            foreach(var pair in m.media){
-                var path=MediaSource(dir,pair.Key);
-                Engine.Guard(path);
-                if(!File.Exists(path))return "Missing media";
-                if(Engine.Hash(path)!=pair.Value)return "Changed media";
-            }
-            return saved?"Verified copy":"Verified";
-        }catch(UnauthorizedAccessException){return "Access denied";}catch(IOException){return "Changed";}
-    }
+    public const string Pending="Awaiting a GeoMods update";
+    public static string Check(string game,string name)=>Pending;
     static string MediaSource(string dir,string rel){
         var folder=rel.StartsWith("geolang/")?"lang":rel.StartsWith("geomusic/")?"music":"media";
         return Path.Combine(dir,folder,rel.Substring(rel.IndexOf('/')+1));

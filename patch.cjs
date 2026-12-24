@@ -44,8 +44,8 @@ const { patchPartyDomesticRenderer } = require("./party-domestic-ui.cjs");
 const { createNativePatcher } = require("./integration/native-hooks.cjs");
 
 const version = "1.3.0";
-const rendererHash = "5a2cbbed4cfabb51d99cc1f3ccad946f2f4a7da3d354108dd959d1871d376d8f";
-const workerHash = "aff9b1c1399accc5d69e3d9eacbc6cbbc4290469de52f6f82a0c987b3e48d22a";
+const rendererHash = "632da21f812ed164b7fb77b0e0635e477aac2e8531e6ba439c8e5c49181bbaff";
+const workerHash = "8ab7eea92d15c854f980ddfa11f1cb13cfa31bfc804c9f4393cf35d6348481af";
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const axes = [
   { id: "econ", title: "Economy", low: "Statist", high: "Market" },
@@ -974,15 +974,15 @@ function QKt(e,t,A){`);
   worker = replaceOnce.finish(worker).toString("utf8");
   // Territory splits and transfers scale three migration counts separately.
   // Community is derived from the other two, so compute it last on both sides.
-  const split = "A[s]=l*a,i[s]=l-A[s]}return r}var Umo=";
+  const split = "A[s]=l*a,i[s]=l-A[s]}return r}var r3o=";
   worker = replaceUnique(worker, split,
-    "A[s]=l*a,i[s]=l-A[s]}ppoMigrationTotal(e.migration);ppoMigrationTotal(r.migration);return r}var Umo=");
-  const transfer = "A.node[A.key]=tu(A.node[A.key])+s)}}function qmo(";
+    "A[s]=l*a,i[s]=l-A[s]}ppoMigrationTotal(e.migration);ppoMigrationTotal(r.migration);return r}var r3o=");
+  const transfer = "A.node[A.key]=mu(A.node[A.key])+s)}}function n3o(";
   worker = replaceUnique(worker, transfer,
-    "A.node[A.key]=tu(A.node[A.key])+s)}if(e&&t&&o>0){ppoMigrationTotal(e.migration);ppoMigrationTotal(t.migration)}}function qmo(");
+    "A.node[A.key]=mu(A.node[A.key])+s)}if(e&&t&&o>0){ppoMigrationTotal(e.migration);ppoMigrationTotal(t.migration)}}function n3o(");
   // Older saves may have only a rounding residual. Leave invalid inputs and
   // larger discrepancies to the native repair and reporting path.
-  const migration = "function UXr(e,t=1/0){";
+  const migration = "function Qta(e,t=1/0){";
   worker = replaceUnique(worker, migration,
     "function ppoMigrationTotal(m,legacy=false){if(!m)return;const p=m.asylumPendingM,d=m.asylumDetainedM,c=m.asylumCommunityM;" +
     "if(![p,d,c].every(Number.isFinite)||p<d||d<0||c<0)return;" +
@@ -990,18 +990,18 @@ function QKt(e,t,A){`);
     migration+"ppoMigrationTotal(e,true);");
   // Apply the same empty-account rule to older snapshots before native
   // restoration. The graveyard is loaded before the safe-haven accounts.
-  const restoreBanks = "a.gold=H6n(t.gold);let o=F3(t.cb)?t.cb:{};";
+  const restoreBanks = "a.gold=zbn(t.gold);let o=oh(t.cb)?t.cb:{};";
   worker = replaceUnique(worker, restoreBanks,
-    "if(F3(t.cb))gpmSaveRetiredBanks(e,t);" + restoreBanks);
+    "if(oh(t.cb))gpmSaveRetiredBanks(e,t);" + restoreBanks);
   const start = "state.project = { groupId, startDay: day, endDay, activistsK, domesticMembership: true };";
   worker = replaceUnique(worker, start,
-    "if (state.lastDay < day) sWt(state, day, new Set(Jq(country).map(group => group.id)));\n  " + start);
+    "if (state.lastDay < day) ZHt(state, day, new Set(KY(country).map(group => group.id)));\n  " + start);
   // Older PPO saves can stop between the AI order and the daily update.
   // Finish only that transition on an otherwise valid domestic project.
   const stale = "d&&E.lastDay<u.startDay&&(E.lastDay=u.startDay)";
   return Buffer.from(replaceUnique(worker, stale,
-    "d&&u.domesticMembership===true&&u.startDay===t&&l.lastStartedDay===t&&l.lastDay===t-1&&e$(l.offices)&&" +
-    "JSON.stringify(l)===JSON.stringify(E)&&(sWt(l,t,n),E.networks=l.networks,E.lastDay=l.lastDay)," + stale));
+    "d&&u.domesticMembership===true&&u.startDay===t&&l.lastStartedDay===t&&l.lastDay===t-1&&j$(l.offices)&&" +
+    "JSON.stringify(l)===JSON.stringify(E)&&(ZHt(l,t,n),E.networks=l.networks,E.lastDay=l.lastDay)," + stale));
 }
 
 module.exports = { version, patchRenderer, patchWorker, sha256 };

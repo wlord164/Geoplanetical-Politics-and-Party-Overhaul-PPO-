@@ -55,8 +55,8 @@ internal static class Preferences {
             state=="Choose"?"Confirm the game folder and Steam build. Check for a PPO update.":
             state=="Recover"?"Recover the interrupted setup before switching.":
             state=="Repair"?"Repair the installed profile.":
-            state=="Update"?"Update the installed profile.":
-            "For missing items, finish Workshop downloads. For changed files, check for a PPO update.");
+            state=="Update"?"Update standalone PPO. Keep combined saves for their matching release.":
+            "Awaiting a GeoMods update from OmagaGod. Use standalone PPO.");
         return String.Join(Environment.NewLine,lines);
     }
 }
