@@ -1,3 +1,4 @@
+const { declarePartyIdeology, partyDeclarationDialog } = require("./party-declaration.cjs");
 const { advancePartyModDay, retirePartyCongresses, partyOrganizationForMerger, gpmTransferPartyLifecycle, gpmPartyForCountryBirth, gpmCommitCountryBirthParties } = require("./party/lifecycle.cjs");
 const { patchUprisingWorker } = require("./party-uprising.cjs");
 const { patchUprisingRenderer } = require("./party-uprising-ui.cjs");
@@ -43,9 +44,9 @@ const { patchPartyDomesticRenderer } = require("./party-domestic-ui.cjs");
 
 const { createNativePatcher } = require("./integration/native-hooks.cjs");
 
-const version = "1.3.0";
-const rendererHash = "632da21f812ed164b7fb77b0e0635e477aac2e8531e6ba439c8e5c49181bbaff";
-const workerHash = "8ab7eea92d15c854f980ddfa11f1cb13cfa31bfc804c9f4393cf35d6348481af";
+const version = "1.3.1";
+const rendererHash = "d9d65e11887b91b8d8cb9c7c19828e22f1fbf869d6cf3f811eb1230c2313bb45";
+const workerHash = "c02924b02abea2398bd1e3d0012212fe4773572e188d567682bce04d28530aa8";
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const axes = [
   { id: "econ", title: "Economy", low: "Statist", high: "Market" },
@@ -157,7 +158,8 @@ function partyIdeologyBadge(party) {
   const registerTooltip = evidence?.endsWith("_estimate") ?
     ' data-tip="Closest PPO equivalent estimated from published party-position data."' :
     ' data-tip="Closest PPO equivalent from the opening register."';
-  const tooltip = opening && presetId === opening ? registerTooltip :
+  const tooltip = party.nameDesc?.gpmPlayerDeclaration ? ' data-tip="Declared by the player."' :
+    opening && presetId === opening ? registerTooltip :
     label === "Ideology unverified" ? ' data-tip="The register has no reliable party-wide ideology match."' :
     evidence === "game-model" ? ' data-tip="Estimated from this party’s existing game model."' :
     label !== preset?.label && estimatePartyIdeology(party.ideology) ? ' data-tip="Estimated from the party’s four current ideology scores."' : "";
@@ -376,8 +378,9 @@ function mountPartyButtons() {
   };
   let openingRename = false;
   document.addEventListener("click", async event => {
-    const trigger = event.target.closest?.("[data-gpm-rename]");
+    const trigger = event.target.closest?.("[data-gpm-rename],[data-gpm-declare]");
     if (!trigger || openingRename || document.querySelector(".gpm-party-dialog")) return;
+    const declaring = trigger.hasAttribute("data-gpm-declare");
     const session = He;
     const { countryKey, partyId, campaignId, controlRevision } = session?.playerControl || {};
     if (!partyId || !countryKey) return;
@@ -393,16 +396,19 @@ function mountPartyButtons() {
       if (!isCurrent() || !document.querySelector('[data-gpm-rename]')) return;
       const parties = (view?.player?.pol?.parties || []).filter(party => !gpmOpeningNonparty(party));
       if (view?.player?.key !== countryKey || !parties.some(party => party.id === partyId)) throw new Error("Your party could not be loaded.");
-      partyDialog({
+      const openDialog = declaring ? partyDeclarationDialog : partyDialog;
+      openDialog({
         parties, selectedPartyId: partyId, countryKey,
         submit: async draft => {
           if (!isCurrent()) throw new Error("The active campaign or party changed.");
           const result = await Ee(session, "applyPlayerAction", [{
-            verb: "gpm.party.rename", countryKey, expectedPartyId: partyId,
+            verb: declaring ? "gpm.party.declare" : "gpm.party.rename", countryKey, expectedPartyId: partyId,
             expectedCampaignId: campaignId, expectedControlRevision: controlRevision,
-            targetPartyId: draft.targetPartyId, rename: { name: draft.name, tag: draft.tag },
+            targetPartyId: draft.targetPartyId,
+            ...(declaring ? { ideologyId: draft.ideologyId } : { rename: { name: draft.name, tag: draft.tag } }),
           }]);
           if (!result?.ok) {
+            if (declaring) throw new Error("The declaration could not be saved. Reopen My Party and try again.");
             throw new Error(result?.reason === "name"
               ? "Enter a name of 1–100 characters and an optional abbreviation of up to 24 characters."
               : "The selected party could not be renamed. Close the dialog and try again.");
@@ -460,6 +466,7 @@ function renameDomesticParty(sim, country, input) {
 
 function registerPartyRename() {
   iRt("gpm.party.rename", { apply: renameDomesticParty });
+  iRt("gpm.party.declare", { apply: declarePartyIdeology });
 }
 
 function isCustomParty(party) {
@@ -657,7 +664,7 @@ function patchRenderer(bytes, { geoCommand = false } = {}) {
   js = replaceOnce(js, "s=r.nameDesc?.customTag||(i?Mk(`${i}:${r.id}`)?.tag:null);s&&n.add(s)", "s=r.nameDesc?.customTag||(r.nameDesc?.gpmName?r.nameDesc.gpmTag:i?Mk(`${i}:${r.id}`)?.tag:null);s&&n.add(s)");
   js = replaceOnce(js, "c=r.nameDesc?.customTag||s?.tag||xBt(l,n);n.add(c)", "c=r.nameDesc?.customTag||(r.nameDesc?.gpmName?r.nameDesc.gpmTag:s?.tag)||xBt(l,n);n.add(c)");
   const button = "<div class=\"mp-vd-name\">${y(a?_a(a):s)}</div>";
-  js = replaceOnce(js, button, button + '${a?`<button type="button" class="k" data-gpm-rename>Rename Party</button><div class="gpm-my-ideology">${partyIdeologyBadge(a)}</div>`:""}');
+  js = replaceOnce(js, button, button + '${a?`<button type="button" class="k" data-gpm-rename>Rename Party</button> <button type="button" class="k" data-gpm-declare>Change Ideology</button><div class="gpm-my-ideology">${partyIdeologyBadge(a)}</div>`:""}');
   js = replaceOnce(js, "<span>${o(\"pol.family.\"+GN(i))}</span>", '${partyIdeologyBadge(i)}');
   js = replaceOnce(js, "<div class=\"pa-axis\" data-tip=\"${y(k)}\"><div><span>${o(`political.ideology.${v}.neg`)}</span>", "<div class=\"pa-axis\" data-tip=\"${y(k)}\"><div><span>${o(`political.ideology.${v}.neg`)}</span><b class=\"gpm-axis-score\">${partyAxisScore(i.ideology?.[v])}</b>");
   js = replaceOnce(js, "h=d?\"pol.family.\"+GN(d):\"\",f=\"pol.role.\"+(u.role===\"partner\"?\"coalition\":u.role),g=[u.id===n?\"myparty.hero.titleParty\":h,f].filter(k=>Ze(k)).map(k=>o(k))", "h=d?partyIdeologyLabel(d):\"\",f=\"pol.role.\"+(u.role===\"partner\"?\"coalition\":u.role),g=[u.id===n?o(\"myparty.hero.titleParty\"):h,Ze(f)?o(f):\"\"].filter(Boolean)");
@@ -672,7 +679,7 @@ function patchRenderer(bytes, { geoCommand = false } = {}) {
     "const gpmAxes = " + JSON.stringify(axes) + ";",
     "const gpmPresets = " + JSON.stringify(rendererPresets) + ";",
     estimatePartyIdeology, partyIdeologyLabel, partyIdeologyBadge, partyAxisScore, setupIdeology, partyDialog,
-    mountPartyButtons, bindElectorateWidth,
+    partyDeclarationDialog, mountPartyButtons, bindElectorateWidth,
     ...congressDoctrines, ...congressVoting, ...congressRenderer, ...supportRenderer,
     renderPartyProfile, bindPartyProfile, ...organizingRenderer,
     "const gpmRegionalMapStyle = " + JSON.stringify(regionalMapStyle) + ";",
@@ -781,7 +788,7 @@ function patchWorker(bytes, { geoCommand = false } = {}) {
     ...campaignRules.declarations, ...campaignFounding, ...domesticForecast,
     "const gpmAxes = " + JSON.stringify(axes) + ";",
     "const gpmPresets = " + JSON.stringify(presets) + ";",
-    estimatePartyIdeology, validatePartyName, renameDomesticParty, registerPartyRename,
+    estimatePartyIdeology, validatePartyName, renameDomesticParty, declarePartyIdeology, registerPartyRename,
     ...ideologyIdentityWorker, createStartingParty, ...organizingWorker,
     ...congressWorker, ...congressDoctrines, ...congressVoting, ...congressVoteWorker,
     ...supportWorker, ...aiWorker, advancePartyModDay, retirePartyCongresses, partyOrganizationForMerger,
@@ -841,7 +848,7 @@ function QKt(e,t,A){`);
   js = replaceOnce(js, 'let E=n.find(B=>(B._starve||0)>=24);', 'let E=n.find(B=>!isCustomParty(B)&&(B._starve||0)>=24);');
   js = replaceOnce(js, "this.sim=g,LCe(M=>Ie(g,{domain:\"economy.finance\",code:\"finance-ledger.entries-off-grid\",repair:\"entries_settled_on_grid\",context:M})),t.profileWorldTrade===!0",
     "this.sim=g,r?retirePartyCongresses(g):t.playerControl?.partyModCreate&&createStartingParty(g,t.playerControl.partyModCreate),LCe(M=>Ie(g,{domain:\"economy.finance\",code:\"finance-ledger.entries-off-grid\",repair:\"entries_settled_on_grid\",context:M})),t.profileWorldTrade===!0");
-  js = replaceOnce(js, "comp:e.nameDesc.comp||null,...e.nameDesc.customName?{customName:e.nameDesc.customName}:{},...e.nameDesc.customTag?{customTag:e.nameDesc.customTag}:{}}:null}function bXa", "comp:e.nameDesc.comp||null,gpmName:e.nameDesc.gpmName||null,gpmTag:e.nameDesc.gpmTag||null,gpmIdeologyPreset:e.nameDesc.gpmIdeologyPreset||null,gpmDeclaredIdeology:e.nameDesc.gpmDeclaredIdeology||null,gpmHistoricalIdeology:e.nameDesc.gpmHistoricalIdeology||null,gpmHistoricalIdeologyEquivalent:e.nameDesc.gpmHistoricalIdeologyEquivalent||null,...e.nameDesc.customName?{customName:e.nameDesc.customName}:{},...e.nameDesc.customTag?{customTag:e.nameDesc.customTag}:{}}:null}function bXa");
+  js = replaceOnce(js, "comp:e.nameDesc.comp||null,...e.nameDesc.customName?{customName:e.nameDesc.customName}:{},...e.nameDesc.customTag?{customTag:e.nameDesc.customTag}:{}}:null}function bXa", "comp:e.nameDesc.comp||null,gpmName:e.nameDesc.gpmName||null,gpmTag:e.nameDesc.gpmTag||null,gpmIdeologyPreset:e.nameDesc.gpmIdeologyPreset||null,gpmDeclaredIdeology:e.nameDesc.gpmDeclaredIdeology||null,gpmPlayerDeclaration:!!e.nameDesc.gpmPlayerDeclaration,gpmHistoricalIdeology:e.nameDesc.gpmHistoricalIdeology||null,gpmHistoricalIdeologyEquivalent:e.nameDesc.gpmHistoricalIdeologyEquivalent||null,...e.nameDesc.customName?{customName:e.nameDesc.customName}:{},...e.nameDesc.customTag?{customTag:e.nameDesc.customTag}:{}}:null}function bXa");
   js = replaceOnce(js, 'top:u.slice(0,3).map(([B,p])=>({id:B,v:p}))', 'top:u.slice(0,3).map(([B,p])=>({id:B,v:p})),votes:u.map(([B,p])=>({id:B,v:p}))');
   js = patchLawVoteSnapshots(js, replaceOnce);
   js = replaceOnce(js, 'id:a.__provId,name:a.__name||"",pop:a.__pop||0,lean:a.__lean}));return{regions:A,partyPerf:',
@@ -969,20 +976,20 @@ function QKt(e,t,A){`);
     worker = replaceUnique(worker, "this.applyInto(g,o)}catch", 'if((o.manifest||o).sat?.wars?.wars?.some(w=>w?.gpmFrontline?.length))throw Error("This campaign has PPO Frontline orders. Return to standalone PPO to continue.");this.applyInto(g,o)}catch');
   }
   worker = require("./housing-deposits.cjs").patchHousingDeposits(worker, replaceUnique);
-  // Bind after translation to 1.3.0. Advance existing networks once, without
+  // Bind after translation to 1.3.1. Advance existing networks once, without
   // running monthly charges or crediting the new project before it starts.
   worker = replaceOnce.finish(worker).toString("utf8");
   // Territory splits and transfers scale three migration counts separately.
   // Community is derived from the other two, so compute it last on both sides.
-  const split = "A[s]=l*a,i[s]=l-A[s]}return r}var r3o=";
+  const split = "A[s]=l*a,i[s]=l-A[s]}return r}var Dyo=";
   worker = replaceUnique(worker, split,
-    "A[s]=l*a,i[s]=l-A[s]}ppoMigrationTotal(e.migration);ppoMigrationTotal(r.migration);return r}var r3o=");
-  const transfer = "A.node[A.key]=mu(A.node[A.key])+s)}}function n3o(";
+    "A[s]=l*a,i[s]=l-A[s]}ppoMigrationTotal(e.migration);ppoMigrationTotal(r.migration);return r}var Dyo=");
+  const transfer = "A.node[A.key]=Bu(A.node[A.key])+s)}}function Oyo(";
   worker = replaceUnique(worker, transfer,
-    "A.node[A.key]=mu(A.node[A.key])+s)}if(e&&t&&o>0){ppoMigrationTotal(e.migration);ppoMigrationTotal(t.migration)}}function n3o(");
+    "A.node[A.key]=Bu(A.node[A.key])+s)}if(e&&t&&o>0){ppoMigrationTotal(e.migration);ppoMigrationTotal(t.migration)}}function Oyo(");
   // Older saves may have only a rounding residual. Leave invalid inputs and
   // larger discrepancies to the native repair and reporting path.
-  const migration = "function Qta(e,t=1/0){";
+  const migration = "function $ra(e,t=1/0){";
   worker = replaceUnique(worker, migration,
     "function ppoMigrationTotal(m,legacy=false){if(!m)return;const p=m.asylumPendingM,d=m.asylumDetainedM,c=m.asylumCommunityM;" +
     "if(![p,d,c].every(Number.isFinite)||p<d||d<0||c<0)return;" +
@@ -990,18 +997,18 @@ function QKt(e,t,A){`);
     migration+"ppoMigrationTotal(e,true);");
   // Apply the same empty-account rule to older snapshots before native
   // restoration. The graveyard is loaded before the safe-haven accounts.
-  const restoreBanks = "a.gold=zbn(t.gold);let o=oh(t.cb)?t.cb:{};";
+  const restoreBanks = "a.gold=Ewn(t.gold);let o=uh(t.cb)?t.cb:{};";
   worker = replaceUnique(worker, restoreBanks,
-    "if(oh(t.cb))gpmSaveRetiredBanks(e,t);" + restoreBanks);
+    "if(uh(t.cb))gpmSaveRetiredBanks(e,t);" + restoreBanks);
   const start = "state.project = { groupId, startDay: day, endDay, activistsK, domesticMembership: true };";
   worker = replaceUnique(worker, start,
-    "if (state.lastDay < day) ZHt(state, day, new Set(KY(country).map(group => group.id)));\n  " + start);
+    "if (state.lastDay < day) EYt(state, day, new Set(HY(country).map(group => group.id)));\n  " + start);
   // Older PPO saves can stop between the AI order and the daily update.
   // Finish only that transition on an otherwise valid domestic project.
   const stale = "d&&E.lastDay<u.startDay&&(E.lastDay=u.startDay)";
   return Buffer.from(replaceUnique(worker, stale,
-    "d&&u.domesticMembership===true&&u.startDay===t&&l.lastStartedDay===t&&l.lastDay===t-1&&j$(l.offices)&&" +
-    "JSON.stringify(l)===JSON.stringify(E)&&(ZHt(l,t,n),E.networks=l.networks,E.lastDay=l.lastDay)," + stale));
+    "d&&u.domesticMembership===true&&u.startDay===t&&l.lastStartedDay===t&&l.lastDay===t-1&&iee(l.offices)&&" +
+    "JSON.stringify(l)===JSON.stringify(E)&&(EYt(l,t,n),E.networks=l.networks,E.lastDay=l.lastDay)," + stale));
 }
 
 module.exports = { version, patchRenderer, patchWorker, sha256 };

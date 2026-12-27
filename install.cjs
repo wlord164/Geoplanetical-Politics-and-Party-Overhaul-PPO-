@@ -7,26 +7,34 @@ const { execFileSync } = require("node:child_process");
 const { version, patchRenderer, patchWorker, sha256 } = require("./patch.cjs");
 const startup = require("./installer/startup.cjs");
 const { withInstallerTransaction } = require("./installer/transaction.cjs");
-// Windows Steam depot 940231, manifest 2252195747799485406.
+// Windows Steam depot 940231, manifest 3180192903541428117.
 const currentStock = {
   version,
+  build: 27688700,
+  archive: "3305dcecffb52ec8f0fed8692cccc1658bb38cb543e5df066fce94d0b1e03fd5",
+  payload: "01ff3783e9d90a656c03c685a074be6a2357e13c982313d9663f362408bd840f",
+  executable: "ebe97573aa0c71981c2982e74ae121a44ad1623d5cdc13ab01bf327c50d3417c",
+  renderer: "d9d65e11887b91b8d8cb9c7c19828e22f1fbf869d6cf3f811eb1230c2313bb45",
+  worker: "c02924b02abea2398bd1e3d0012212fe4773572e188d567682bce04d28530aa8",
+};
+
+const stockDataHashes = {
+  "app.asar.unpacked/renderer/runtime-data/mod-api.json": "2d226df6bebb09f5450dc7f46d17c9289cda8bddf0f93c58e72a1bbfa21d71f2",
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "0a9ee502f76c8595dab16ef637c6318d07fc82470dedcc4f7a123f72fe26bf05",
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "f3057f183026482a26625a36d537daa5939920960d0ba146f52e8ebf4572314a",
+  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "c674bc8d2224ac23026dae0495f56f32a28d5c91a1dbc9f463a80df437551963",
+  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "15084a54ac69ea317f8f174afd2f9bf1a3c1e5f696ca7df3b1adeb1ef0b09a1d"
+};
+
+const previousStock = [{
+  version: "1.3.0",
   build: 27653674,
   archive: "18195e03a35e77b234ec67a91acac37582b4eab0132b6800c4b194f7535358d1",
   payload: "cbffb3ec69727f783c471363690d37d8326a6a17743397bd0ea60b6ee0b9c255",
   executable: "6c80f3c8a6fec61bf03a5fd6f22b1d7e30f9dd655ca2c624fff4c2783fd1585f",
   renderer: "632da21f812ed164b7fb77b0e0635e477aac2e8531e6ba439c8e5c49181bbaff",
   worker: "8ab7eea92d15c854f980ddfa11f1cb13cfa31bfc804c9f4393cf35d6348481af",
-};
-
-const stockDataHashes = {
-  "app.asar.unpacked/renderer/runtime-data/mod-api.json": "2d226df6bebb09f5450dc7f46d17c9289cda8bddf0f93c58e72a1bbfa21d71f2",
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "d9b4f351ac14a301ccbb38d5066908c832623f9aa9bfc5070732125e69b3cbcf",
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "c10314afdff4d373c8a4c0bc0a6508e10f4e87e1b73e8656b4897c64dfc6e68f",
-  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "73859081a9fa78416aefdbd0475b68482f9e6ee64d92b5bd9c9548bd55dbe3cf",
-  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "2173609ed190576c11e910607aead651066e74d1721b4f84b0b326ae2b18e4e2"
-};
-
-const previousStock = [{
+}, {
   version: "1.3.0",
   build: 27629646,
   archive: "5b597df6b90e383503995d1ace9df08749f221e3cf4002c69b993daf9d7d30c8",

@@ -59,7 +59,7 @@ internal sealed partial class Window:Form {
         Put(path,34,219,423,34,"",14,muted);
         ButtonAt(browse,458,219,123,35,"Choose folder");
         ButtonAt(stand,35,269,161,39,"Standalone PPO");
-        ButtonAt(all,205,269,376,39,"GeoMods · Awaiting update");
+        ButtonAt(all,205,269,376,39,"GeoMods · Standalone only");
         custom.Visible=false;
         stand.Click+=(o,e)=>Setup(null);
         all.Click+=(o,e)=>GeoNotice();
@@ -181,7 +181,7 @@ internal sealed partial class Window:Form {
         }catch(Exception e){Lock(false);Error(e);RefreshGame();}
     }
     void GeoNotice(){
-        MessageBox.Show(this,"OmagaGod maintains GeoMods. Wlord maintains PPO and its launcher. PPO can address conflicts on its side after an official compatible GeoMods release is verified.\n\nUse standalone PPO for single-player. Keep combined saves with their original game, launcher and Workshop files. They cannot be opened in standalone PPO. See Campaigns for the setup each slot needs.","GeoMods compatibility",MessageBoxButtons.OK,MessageBoxIcon.Information);
+        MessageBox.Show(this,"OmagaGod maintains GeoMods. Wlord maintains PPO and its launcher. Wlord fixes PPO-side conflicts only. GeoMods supports 1.3.1. This combination is not verified.\n\nUse standalone PPO for single-player. Keep combined saves with their original game, launcher and Workshop files. They cannot be opened in standalone PPO. See Campaigns for the setup each slot needs.","GeoMods compatibility",MessageBoxButtons.OK,MessageBoxIcon.Information);
     }
     void Options(){
         menu.Items.Clear();menu.Font=Face(14);

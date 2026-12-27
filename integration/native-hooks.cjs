@@ -1,13 +1,13 @@
 "use strict";
 
 const { createHash } = require("node:crypto");
-const targets = require("./native-hooks-130.json");
+const targets = require("./native-hooks-131.json");
 
 const normalize = text => text.replaceAll("\r\n", "\n");
 const hash = text => createHash("sha256").update(text).digest("hex");
 
 // The source modules retain the authored PPO edits. This table retargets their
-// anchor strings and embedded engine bindings to the pinned 1.3.0 build 27653674 bundles.
+// anchor strings and embedded engine bindings to the pinned 1.3.1 build 27688700 bundles.
 function createNativePatcher(kind, replaceUnique, geoCommand = false) {
   const hooks = targets[kind];
   let index = 0;

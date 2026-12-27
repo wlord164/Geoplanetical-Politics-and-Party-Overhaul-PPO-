@@ -1,19 +1,19 @@
 {
- "version": "1.3.0.4",
+ "version": "1.3.1.1",
  "geoReaderVersion": "1.2.9.1",
- "game": "1.3.0",
- "build": 27653674,
- "depot": "2252195747799485406",
+ "game": "1.3.1",
+ "build": 27688700,
+ "depot": "3180192903541428117",
  "original": [
-  "d0c8e3ce5703577aa1c31537ea29d9faa7c435e47aded4bd90ec0972fbbe9c61",
-  "8ab7eea92d15c854f980ddfa11f1cb13cfa31bfc804c9f4393cf35d6348481af",
-  "6c80f3c8a6fec61bf03a5fd6f22b1d7e30f9dd655ca2c624fff4c2783fd1585f"
+  "3f32e6a6a96f4cc7c2388b517c139bc7ccd364896202880c7bf9285741dc50ed",
+  "c02924b02abea2398bd1e3d0012212fe4773572e188d567682bce04d28530aa8",
+  "ebe97573aa0c71981c2982e74ae121a44ad1623d5cdc13ab01bf327c50d3417c"
  ],
  "target": [
-  "255b0b3550460b69b47e201d019006c19a8b119bf4065bb410a2189d2092b4b3",
-  "e293b6ad5110a01dad649f6643ef54d9c79185c5a3019a757217f82381e72386",
-  "e0b5c59e5672657a86345445dcdd8bc0acffb78713ad169d7a585353cc80b878",
-  "60b44a52d7e144b96e77b709d1d942ef1f55952d1054e36f8cfb9c8d0bf1077b"
+  "fe1a42e575c873f4336b26f9e029c6217602b5c90a3b4915c75f93374def94c6",
+  "189b0b2b653d8efaedb101835a781c5d5d76a5d6ac9dc4778da88f06ad969f38",
+  "2f8162bc04f2ebf4855cffdf98371fdcf777cea060dc54df39ed156ffe0ce19c",
+  "0b7f29add2cea94de3be0d1864aaedeb0cb7fb75af78932274341e8dc88a9225"
  ],
  "legacyOriginal": [
   "7915f07cdfab3a275c4887573c485ecd5a6b4617044fba27b2319b329781d2ae",
@@ -21,6 +21,7 @@
   "cbac8f3172032e91c22e5e40dfc69349b8b74d7cb100029b00b555055407c82c"
  ],
  "legacyRenderers": [
+  "60b44a52d7e144b96e77b709d1d942ef1f55952d1054e36f8cfb9c8d0bf1077b",
   "be6204c9e81cf92808825125837d17f37d236584ed366b3394fc9b9870ea3ef7",
   "6dda196e88dded473ccd96dfa32a5cf1790d926bb639b5295d8633d314a393b0",
   "b07e14e2bb8a884f8ac0f9297a51ce409663a80beb97e616594a0e56023ee16e",
@@ -91,10 +92,10 @@
  ],
  "data": {
   "app.asar.unpacked/renderer/runtime-data/mod-api.json": "2d226df6bebb09f5450dc7f46d17c9289cda8bddf0f93c58e72a1bbfa21d71f2",
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "d9b4f351ac14a301ccbb38d5066908c832623f9aa9bfc5070732125e69b3cbcf",
-  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "c10314afdff4d373c8a4c0bc0a6508e10f4e87e1b73e8656b4897c64dfc6e68f",
-  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "73859081a9fa78416aefdbd0475b68482f9e6ee64d92b5bd9c9548bd55dbe3cf",
-  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "2173609ed190576c11e910607aead651066e74d1721b4f84b0b326ae2b18e4e2"
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.json.gz": "0a9ee502f76c8595dab16ef637c6318d07fc82470dedcc4f7a123f72fe26bf05",
+  "app.asar.unpacked/renderer/economic-t0-checkpoint.meta.json": "f3057f183026482a26625a36d537daa5939920960d0ba146f52e8ebf4572314a",
+  "app.asar.unpacked/renderer/runtime-data/law-defaults.json.gz": "c674bc8d2224ac23026dae0495f56f32a28d5c91a1dbc9f463a80df437551963",
+  "app.asar.unpacked/renderer/runtime-data/transport-calibration.json.gz": "15084a54ac69ea317f8f174afd2f9bf1a3c1e5f696ca7df3b1adeb1ef0b09a1d"
  },
  "worldV1": [
   "1f98a432382a8f631e12a4ece96254a304f9c563b83c767c3c4d6a2e042955a3",
@@ -173,6 +174,12 @@
    "0b0a8fb54fefd5e93ad741b1053d277c4a50c639af363ba196e9a5c8c252d1b5",
    "b134c040234f2d498966937972f2e4323c8f79f9acecd3cf32bf5675def648e7",
    "86d687aabb18785373b548b781c4e4e8a5f64311cf318296cf5d83844f5ce962"
+  ],
+  [
+   "18195e03a35e77b234ec67a91acac37582b4eab0132b6800c4b194f7535358d1",
+   "8ab7eea92d15c854f980ddfa11f1cb13cfa31bfc804c9f4393cf35d6348481af",
+   "6c80f3c8a6fec61bf03a5fd6f22b1d7e30f9dd655ca2c624fff4c2783fd1585f",
+   "cbffb3ec69727f783c471363690d37d8326a6a17743397bd0ea60b6ee0b9c255"
   ]
  ],
  "readerDepot": "2280322723786490696",

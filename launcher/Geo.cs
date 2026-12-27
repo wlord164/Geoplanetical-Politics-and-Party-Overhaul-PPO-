@@ -107,7 +107,7 @@ internal sealed class Geo {
     }
     public static string Label(string name)=>Data.modules[name].title.Split(':')[0]+" "+Data.modules[name].version;
     public static bool Ready(string status)=>status=="Verified"||status=="Verified copy";
-    public const string Pending="Awaiting a GeoMods update";
+    public const string Pending="GeoMods combination not verified";
     public static string Check(string game,string name)=>Pending;
     static string MediaSource(string dir,string rel){
         var folder=rel.StartsWith("geolang/")?"lang":rel.StartsWith("geomusic/")?"music":"media";

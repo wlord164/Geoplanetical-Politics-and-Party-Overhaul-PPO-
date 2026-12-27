@@ -13,6 +13,7 @@ const inferredCurrentPresets = {
 
 function gpmPartyIdentity(party, foundingPresetId) {
   const saved = party?.gpmIdeologyIdentity?.version === 1 ? party.gpmIdeologyIdentity : null;
+  if (saved?.declared?.source === "player") return saved;
   const opening = party?.nameDesc?.gpmOpeningIdeology;
   const presetId = saved?.declared?.id ?? foundingPresetId ?? party?.nameDesc?.gpmDeclaredIdeology ?? party?.nameDesc?.gpmIdeologyPreset ?? opening;
   const fromRegister = Boolean(opening && opening === presetId && foundingPresetId === undefined);
