@@ -63,7 +63,7 @@ internal sealed partial class Window {
                         result.Values.Contains("Verified copy")?"Workshop changed. PPO will use the matching local patch copy and verified Workshop media.":
                         migrate?"Detected "+Title(activeGeo)+". Keep your original installer. Allow 11 GB plus your profile backup.":
                         target==null?"Ready to use standalone PPO.":"Ready. PPO will keep a verified local copy of the selected patch files.";
-                    info.Text=(target==null?"GeoMods combinations are not verified with PPO 1.3.1.1. Combined campaigns stay in their own folders.": "Separate local saves and autosaves outside Steam Cloud. Use the same setup to resume.\n"+
+                    info.Text=(target==null?"GeoMods combinations are not verified with PPO 1.3.2.1. Combined campaigns stay in their own folders.": "Separate local saves and autosaves outside Steam Cloud. Use the same setup to resume.\n"+
                         (target.command?"GeoCommand replaces Frontline. Orders require executive control.":"PPO keeps Frontline.")+
                         (target==Full?" Choose Play 2026 for GeoSaga. The 1950 start keeps modern political data.":"")+
                         (target.names.Any(n=>n=="geomods"||n=="geomods-complete")?"\nCheats, Politics and Country Creator disable achievements.":""))+

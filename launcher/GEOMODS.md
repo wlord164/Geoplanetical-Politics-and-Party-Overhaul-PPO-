@@ -1,6 +1,6 @@
 # GeoMods compatibility
 
-Wlord maintains PPO and its launcher. OmagaGod maintains [GeoMods](https://steamcommunity.com/sharedfiles/filedetails/?id=3842291085). GeoMods now targets Geoplanetical 1.3.1. This PPO release supports standalone play only. Combined play remains disabled because GeoCore and GeoCommand overlap PPO changes in the simulation. Wlord addresses PPO conflicts only. There is no estimated date for combined support.
+Use standalone PPO for single-player. Online multiplayer is unverified. Combined campaigns require an official GeoMods update for 1.3.2 and verification with PPO. Wlord maintains PPO and its launcher and fixes PPO-side conflicts. OmagaGod maintains [GeoMods](https://steamcommunity.com/sharedfiles/filedetails/?id=3842291085). There is no estimated date for combined support.
 
 ## Existing campaigns
 

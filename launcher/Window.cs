@@ -181,7 +181,7 @@ internal sealed partial class Window:Form {
         }catch(Exception e){Lock(false);Error(e);RefreshGame();}
     }
     void GeoNotice(){
-        MessageBox.Show(this,"OmagaGod maintains GeoMods. Wlord maintains PPO and its launcher. Wlord fixes PPO-side conflicts only. GeoMods supports 1.3.1. This combination is not verified.\n\nUse standalone PPO for single-player. Keep combined saves with their original game, launcher and Workshop files. They cannot be opened in standalone PPO. See Campaigns for the setup each slot needs.","GeoMods compatibility",MessageBoxButtons.OK,MessageBoxIcon.Information);
+        MessageBox.Show(this,"OmagaGod maintains GeoMods. Wlord maintains PPO and its launcher. Wlord fixes PPO-side conflicts only. Combined play requires a GeoMods release for Geoplanetical 1.3.2 and verification with PPO.\n\nUse standalone PPO for single-player. Keep combined saves with their original game, launcher and Workshop files. They cannot be opened in standalone PPO. See Campaigns for the setup each slot needs.","GeoMods compatibility",MessageBoxButtons.OK,MessageBoxIcon.Information);
     }
     void Options(){
         menu.Items.Clear();menu.Font=Face(14);

@@ -56,7 +56,7 @@ internal static class Preferences {
             state=="Recover"?"Recover the interrupted setup before switching.":
             state=="Repair"?"Repair the installed profile.":
             state=="Update"?"Update standalone PPO. Keep combined saves for their matching release.":
-            "GeoMods combinations are not verified with PPO 1.3.1.1. Use standalone PPO.");
+            "GeoMods combinations are not verified with PPO 1.3.2.1. Use standalone PPO.");
         return String.Join(Environment.NewLine,lines);
     }
 }

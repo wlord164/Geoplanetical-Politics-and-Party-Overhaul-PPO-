@@ -44,9 +44,9 @@ const { patchPartyDomesticRenderer } = require("./party-domestic-ui.cjs");
 
 const { createNativePatcher } = require("./integration/native-hooks.cjs");
 
-const version = "1.3.1";
-const rendererHash = "d9d65e11887b91b8d8cb9c7c19828e22f1fbf869d6cf3f811eb1230c2313bb45";
-const workerHash = "c02924b02abea2398bd1e3d0012212fe4773572e188d567682bce04d28530aa8";
+const version = "1.3.2";
+const rendererHash = "52a54690e25b09e8768858b2a09990b31f1ccc24d918932fd024c82f1179a151";
+const workerHash = "e4f42e24e6cff1e1987a892fa2174323758cd412d931b583102ea037e44b1027";
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const axes = [
   { id: "econ", title: "Economy", low: "Statist", high: "Market" },
@@ -976,20 +976,20 @@ function QKt(e,t,A){`);
     worker = replaceUnique(worker, "this.applyInto(g,o)}catch", 'if((o.manifest||o).sat?.wars?.wars?.some(w=>w?.gpmFrontline?.length))throw Error("This campaign has PPO Frontline orders. Return to standalone PPO to continue.");this.applyInto(g,o)}catch');
   }
   worker = require("./housing-deposits.cjs").patchHousingDeposits(worker, replaceUnique);
-  // Bind after translation to 1.3.1. Advance existing networks once, without
+  // Bind after translation to 1.3.2. Advance existing networks once, without
   // running monthly charges or crediting the new project before it starts.
   worker = replaceOnce.finish(worker).toString("utf8");
   // Territory splits and transfers scale three migration counts separately.
   // Community is derived from the other two, so compute it last on both sides.
-  const split = "A[s]=l*a,i[s]=l-A[s]}return r}var Dyo=";
+  const split = "A[s]=l*a,i[s]=l-A[s]}return r}var vbo=";
   worker = replaceUnique(worker, split,
-    "A[s]=l*a,i[s]=l-A[s]}ppoMigrationTotal(e.migration);ppoMigrationTotal(r.migration);return r}var Dyo=");
-  const transfer = "A.node[A.key]=Bu(A.node[A.key])+s)}}function Oyo(";
+    "A[s]=l*a,i[s]=l-A[s]}ppoMigrationTotal(e.migration);ppoMigrationTotal(r.migration);return r}var vbo=");
+  const transfer = "A.node[A.key]=Du(A.node[A.key])+s)}}function wbo(";
   worker = replaceUnique(worker, transfer,
-    "A.node[A.key]=Bu(A.node[A.key])+s)}if(e&&t&&o>0){ppoMigrationTotal(e.migration);ppoMigrationTotal(t.migration)}}function Oyo(");
+    "A.node[A.key]=Du(A.node[A.key])+s)}if(e&&t&&o>0){ppoMigrationTotal(e.migration);ppoMigrationTotal(t.migration)}}function wbo(");
   // Older saves may have only a rounding residual. Leave invalid inputs and
   // larger discrepancies to the native repair and reporting path.
-  const migration = "function $ra(e,t=1/0){";
+  const migration = "function D0a(e,t=1/0){";
   worker = replaceUnique(worker, migration,
     "function ppoMigrationTotal(m,legacy=false){if(!m)return;const p=m.asylumPendingM,d=m.asylumDetainedM,c=m.asylumCommunityM;" +
     "if(![p,d,c].every(Number.isFinite)||p<d||d<0||c<0)return;" +
@@ -997,18 +997,18 @@ function QKt(e,t,A){`);
     migration+"ppoMigrationTotal(e,true);");
   // Apply the same empty-account rule to older snapshots before native
   // restoration. The graveyard is loaded before the safe-haven accounts.
-  const restoreBanks = "a.gold=Ewn(t.gold);let o=uh(t.cb)?t.cb:{};";
+  const restoreBanks = "a.gold=BLn(t.gold);let o=Jh(t.cb)?t.cb:{};";
   worker = replaceUnique(worker, restoreBanks,
-    "if(uh(t.cb))gpmSaveRetiredBanks(e,t);" + restoreBanks);
+    "if(Jh(t.cb))gpmSaveRetiredBanks(e,t);" + restoreBanks);
   const start = "state.project = { groupId, startDay: day, endDay, activistsK, domesticMembership: true };";
   worker = replaceUnique(worker, start,
-    "if (state.lastDay < day) EYt(state, day, new Set(HY(country).map(group => group.id)));\n  " + start);
+    "if (state.lastDay < day) DXt(state, day, new Set(xz(country).map(group => group.id)));\n  " + start);
   // Older PPO saves can stop between the AI order and the daily update.
   // Finish only that transition on an otherwise valid domestic project.
   const stale = "d&&E.lastDay<u.startDay&&(E.lastDay=u.startDay)";
   return Buffer.from(replaceUnique(worker, stale,
-    "d&&u.domesticMembership===true&&u.startDay===t&&l.lastStartedDay===t&&l.lastDay===t-1&&iee(l.offices)&&" +
-    "JSON.stringify(l)===JSON.stringify(E)&&(EYt(l,t,n),E.networks=l.networks,E.lastDay=l.lastDay)," + stale));
+    "d&&u.domesticMembership===true&&u.startDay===t&&l.lastStartedDay===t&&l.lastDay===t-1&&ore(l.offices)&&" +
+    "JSON.stringify(l)===JSON.stringify(E)&&(DXt(l,t,n),E.networks=l.networks,E.lastDay=l.lastDay)," + stale));
 }
 
 module.exports = { version, patchRenderer, patchWorker, sha256 };

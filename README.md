@@ -2,22 +2,23 @@
 
 Lead a party, build a coalition, organize an uprising or command armies in historical conflicts.
 
-**PPO 1.3.1.1** targets Geoplanetical **1.3.1** on Windows x64, Steam build **27688700** (Windows depot 940231, manifest 3180192903541428117). Use the current public Steam branch and allow 5 GB free on the library drive.
+**PPO 1.3.2.1** targets Geoplanetical **1.3.2** on Windows x64, Steam build **27758665** (Windows depot 940231, manifest 6557064205938147011). Use the current public Steam branch and allow 5 GB free on the library drive.
 
 [Download PPO.exe](https://github.com/wlord164/Geoplanetical-Politics-and-Party-Overhaul-PPO-/releases/latest/download/PPO.exe) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3838163891) · [Release archive](https://github.com/wlord164/Geoplanetical-Politics-and-Party-Overhaul-PPO-/releases)
 
-## December 27 update
+## December 29 update
 
-- Open **My Party → Change Ideology**. Choose one of all 40 PPO ideologies, review its description and select **Save**. Cancel leaves your declaration alone. This changes the label for your party only. It preserves your policy scores, founding history and Congress membership.
-- Updated the political screens, map labels, laws and simulation for the new Steam build. The game now handles the initial window reveal.
-- Use standalone PPO for single-player campaigns. Online multiplayer and synchronization are unverified.
-- GeoMods now targets Geoplanetical 1.3.1. This PPO release supports standalone play only. Combined play remains disabled because GeoCore and GeoCommand overlap PPO changes in the simulation. Wlord maintains PPO and its launcher and addresses PPO-side conflicts. OmagaGod maintains [GeoMods](https://steamcommunity.com/sharedfiles/filedetails/?id=3842291085).
+- Updated the party screens, political borders, law controls and simulation for Geoplanetical 1.3.2.
+- When a currency changes, company credit now follows each company’s deposit to the correct bank, even when several banks receive deposits.
+- PPO now uses the game’s new capitulation rules when calculating surrender terms. Historical civil war outcomes still use PPO’s settlement logic.
+
+Use standalone PPO for single-player. Online multiplayer is unverified. Combined campaigns require an official GeoMods update for 1.3.2 and verification with PPO. Wlord maintains PPO and its launcher and fixes PPO-side conflicts. OmagaGod maintains [GeoMods](https://steamcommunity.com/sharedfiles/filedetails/?id=3842291085).
 
 ## Install or update
 
 1. Close the game. Back up your Geoplanetical profile, saves and previous launcher. Let Steam finish updating the game.
 2. Download **PPO.exe**, or use **Check for updates → Get update** in the old launcher. Workshop subscribers should copy the refreshed PPO.exe from steamapps/workshop/content/940230/3838163891 to a writable folder outside Steam. Subscription alone does not apply the overhaul.
-3. Open the **1.3.1.1** launcher outside Steam. Confirm the game folder. Choose **Install** or **Update**, then **Play**. If you already see **Play**, the installed files match. Save to a new slot after an update.
+3. Open the **1.3.2.1** launcher outside Steam. Confirm the game folder. Choose **Install** or **Update**, then **Play**. If you already see **Play**, the installed files match. Save to a new slot after an update.
 
 The portable launcher includes the patch. No extraction, Node.js or optional code approval is needed. For older builds keep the matching previous release. Never mix builds.
 

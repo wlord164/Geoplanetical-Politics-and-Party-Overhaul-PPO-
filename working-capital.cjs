@@ -22,20 +22,27 @@ function gpmWorkingCapitalTransfer(finance, from, to, amountBn, day, reason) {
   return { kind, day, refs: { fromBankId: from.id, toBankId: to.id, amountBn, reason }, entries };
 }
 
-function gpmTransferCurrencyWorkingCapital(finance, moves, receivingBank, day) {
-  const byLender = new Map();
+function gpmTransferCurrencyWorkingCapital(finance, moves, settlementBank, day) {
+  // Each company follows its own deposit. Only unassigned moves use the settlement bank.
+  const byRecipient = new Map();
   for (const move of moves) {
     if (!move.relink || move.target.ownerType !== "company") continue;
+    const receivingBank = move.bank || settlementBank;
     const company = finance.companies[move.target.ownerId];
     if (!company || company.cashAccountId !== move.target.id || company.bankId === receivingBank.id) continue;
     const amountBn = gpmWorkingCapitalAccount(finance, company)?.balanceBn || 0;
     if (!amountBn) continue;
     const lender = finance.banks[company.bankId];
     if (lender?.id !== move.link.bankId) throw new Error("ppo-working-capital:invalid-relink-creditor");
+    if (!byRecipient.has(receivingBank)) byRecipient.set(receivingBank, new Map());
+    const byLender = byRecipient.get(receivingBank);
     byLender.set(lender, Z([byLender.get(lender) || 0, amountBn]));
   }
-  const transfers = Array.from(byLender, ([bank, amountBn]) =>
-    gpmWorkingCapitalTransfer(finance, bank, receivingBank, amountBn, day, "currency-transition"));
+  const transfers = [];
+  for (const [recipient, creditors] of byRecipient) {
+    for (const [bank, amountBn] of creditors) transfers.push(
+    gpmWorkingCapitalTransfer(finance, bank, recipient, amountBn, day, "currency-transition"));
+  }
   if (transfers.length) d$(finance, transfers);
 }
 
