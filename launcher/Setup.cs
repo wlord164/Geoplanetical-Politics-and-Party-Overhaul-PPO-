@@ -13,7 +13,7 @@ internal sealed partial class Window {
     bool? hook;
     static Geo.Profile Full=>Geo.Data.profiles.Single(p=>p.names.Length==4);
     const string HookAdvice="Steam → Geoplanetical → Properties → General → Launch Options. Remove only the GeoMods launcher command. Leave other options intact.";
-    static string Title(Geo.Profile p)=>p==null?"Standalone PPO":p==Full?"All 14 GeoMods":String.Join(" + ",p.names.Select(n=>Geo.Data.modules[n].title.Split(':')[0]));
+    static string Title(Geo.Profile p)=>p==null?"Standalone PPO":p.Key==Full.Key?"All 14 GeoMods":String.Join(" + ",p.names.Select(n=>Geo.Data.modules[n].title.Split(':')[0]));
     static Button ActionButton(string text,int x,int y,int width,bool primary=false){
         return new Tile{Text=text,Bounds=new Rectangle(x,y,width,40),Font=Face(14,true),primary=primary};
     }

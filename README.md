@@ -6,25 +6,27 @@ Lead a party, build a coalition, organize an uprising or command armies in histo
 
 [Download PPO.exe](https://github.com/wlord164/Geoplanetical-Politics-and-Party-Overhaul-PPO-/releases/latest/download/PPO.exe) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3838163891) · [Release archive](https://github.com/wlord164/Geoplanetical-Politics-and-Party-Overhaul-PPO-/releases)
 
-## December 29 update
+## December 29 cumulative update
+
+- **Same version, refreshed launcher.** Download PPO.exe again or recopy it from Steam. Look for **GeoMods · Check compatibility**. Checking for a newer version will skip this refresh.
 
 - Updated the party screens, political borders, law controls and simulation for Geoplanetical 1.3.2.
 - When a currency changes, company credit now follows each company’s deposit to the correct bank, even when several banks receive deposits.
 - PPO now uses the game’s new capitulation rules when calculating surrender terms. Historical civil war outcomes still use PPO’s settlement logic.
 
-Use standalone PPO for single-player. Online multiplayer is unverified. Combined campaigns require an official GeoMods update for 1.3.2 and verification with PPO. Wlord maintains PPO and its launcher and fixes PPO-side conflicts. OmagaGod maintains [GeoMods](https://steamcommunity.com/sharedfiles/filedetails/?id=3842291085).
+Use standalone PPO for single-player. Online multiplayer is unverified. Open **GeoMods** to check an optional selection. Compatible official updates can pass automatically without a new PPO release. Mismatched builds, incomplete downloads or conflicting edits block that selection. You must approve the code before applying it. Wlord maintains PPO and its launcher and fixes PPO-side conflicts. OmagaGod maintains [GeoMods](https://steamcommunity.com/sharedfiles/filedetails/?id=3842291085).
 
 ## Install or update
 
 1. Close the game. Back up your Geoplanetical profile, saves and previous launcher. Let Steam finish updating the game.
-2. Download **PPO.exe**, or use **Check for updates → Get update** in the old launcher. Workshop subscribers should copy the refreshed PPO.exe from steamapps/workshop/content/940230/3838163891 to a writable folder outside Steam. Subscription alone does not apply the overhaul.
+2. Download a fresh **PPO.exe**. Workshop subscribers should copy the refreshed PPO.exe from steamapps/workshop/content/940230/3838163891 to a writable folder outside Steam. Subscription alone does not apply the overhaul.
 3. Open the **1.3.2.1** launcher outside Steam. Confirm the game folder. Choose **Install** or **Update**, then **Play**. If you already see **Play**, the installed files match. Save to a new slot after an update.
 
-The portable launcher includes the patch. No extraction, Node.js or optional code approval is needed. For older builds keep the matching previous release. Never mix builds.
+The portable launcher includes the patch. Standalone play needs no extraction, Node.js or optional code approval. For older builds keep the matching previous release. Never mix builds.
 
 ## Existing GeoMods campaigns
 
-Open **Campaigns** to identify the setup. Keep the original game, launcher, Workshop files and the entire ppo-geomods folder. Combined saves and autosaves are local, outside Steam Cloud. This release keeps them separate and cannot open or convert them. Use a standalone campaign while you wait. [Compatibility and recovery details](launcher/GEOMODS.md)
+Open **Campaigns** to identify the setup. Keep the original game, launcher, Workshop files and the entire ppo-geomods folder. Combined saves and autosaves are local, outside Steam Cloud. Older combined saves require their original versions. PPO never converts them. New combinations use a separate folder per verified setup. [Compatibility and recovery details](launcher/GEOMODS.md)
 
 If you ran a separate GeoMods installer, restore its changes with the original installer first. Only remove a GeoMods auto-install command from Steam Launch Options if present. Keep other options and backups intact.
 

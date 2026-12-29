@@ -14,14 +14,15 @@ internal sealed partial class Window {
         public bool known;
         public DateTime modified;
     }
-    static IEnumerable<Slot> Slots(string profile){
+    static IEnumerable<Slot> Slots(string profile)=>ReadSlots(profile,Geo.Data.profiles);
+    static IEnumerable<Slot> ReadSlots(string profile,IEnumerable<Geo.Profile> profiles){
         Engine.Guard(profile);
         var combined=Path.Combine(profile,"ppo-geomods");
         Engine.Guard(combined);
         var folders=Directory.Exists(combined)?Directory.GetDirectories(combined):new string[0];
         foreach(string dir in new[]{profile}.Concat(folders)){
             Engine.Guard(dir);
-            var setup=dir==profile?null:Geo.Data.profiles.SingleOrDefault(x=>x.reader==Path.GetFileName(dir));
+            var setup=dir==profile?null:profiles.SingleOrDefault(x=>x.reader==Path.GetFileName(dir));
             foreach(var kind in new[]{"saves","autosaves-local"}){
                 string path=Path.Combine(dir,kind);Engine.Guard(path);
                 if(!Directory.Exists(path))continue;
@@ -44,7 +45,7 @@ internal sealed partial class Window {
     void Campaigns(){
         if(busy)return;
         try{
-            var slots=Slots(profileRoot()).OrderByDescending(x=>x.modified).ToArray();
+            var slots=ReadSlots(profileRoot(),Geo.Data.profiles.Concat(Geo.Records(game)).ToArray()).OrderByDescending(x=>x.modified).ToArray();
             using(var sheet=Sheet("PPO  ·  Campaigns",500)){
                 var list=new ListView{Bounds=new Rectangle(24,55,604,280),View=View.Details,MultiSelect=false,FullRowSelect=true,HideSelection=false,Name="slots"};
                 ListStyle(list);
@@ -59,17 +60,17 @@ internal sealed partial class Window {
                 Slot chosen=null;
                 list.SelectedIndexChanged+=(o,e)=>{
                     chosen=list.SelectedIndices.Count==0?null:slots[list.SelectedIndices[0]];
-                    go.Enabled=chosen!=null&&chosen.known&&chosen.setup==null&&state!="ExternalHelp"&&state!="External"&&hook!=true;
-                    go.Text=!go.Enabled?"Unavailable":state=="Play"&&chosen.setup==activeGeo?"Play":"Switch and play";
+                    go.Enabled=chosen!=null&&chosen.known&&(chosen.setup==null||chosen.setup.target!=null)&&state!="ExternalHelp"&&state!="External"&&hook!=true;
+                    go.Text=!go.Enabled?"Unavailable":state=="Play"&&chosen.setup?.reader==activeGeo?.reader?"Play":"Switch and play";
                     go.Invalidate();
-                    note.Text=chosen?.setup!=null?Title(chosen.setup)+" · "+Geo.Pending+". Keep this save with its original setup.":!go.Enabled?"Keep this slot with its original reader. Resolve any installation warning before switching.":
+                    note.Text=chosen?.setup!=null&&!go.Enabled?Title(chosen.setup)+" · "+"Original versions required"+". Keep this save with its original setup.":!go.Enabled?"Keep this slot with its original reader. Resolve any installation warning before switching.":
                         (chosen.setup==null?"Standard saves may also come from other mods. Use standalone PPO only for compatible campaigns.":Title(chosen.setup)+" · Local only, outside Steam Cloud.")+
                         "\nChoose Load Game and select this slot after launch. The game checks the full save.";
                 };
                 sheet.Shown+=(o,e)=>list.Columns[2].Width=Math.Max(145,list.ClientSize.Width-list.Columns[0].Width-list.Columns[1].Width);
                 if(slots.Length!=0)list.Items[0].Selected=true;
                 if(sheet.ShowDialog(this)!=DialogResult.OK||chosen==null||!go.Enabled)return;
-                if(state=="Play"&&chosen.setup==activeGeo)Run();else Setup(chosen.setup,true);
+                if(state=="Play"&&chosen.setup?.reader==activeGeo?.reader)Run();else Setup(chosen.setup,true);
             }
         }catch(Exception ex){Error(ex);}
     }

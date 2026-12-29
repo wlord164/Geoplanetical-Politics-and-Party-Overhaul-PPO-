@@ -59,11 +59,11 @@ internal sealed partial class Window:Form {
         Put(path,34,219,423,34,"",14,muted);
         ButtonAt(browse,458,219,123,35,"Choose folder");
         ButtonAt(stand,35,269,161,39,"Standalone PPO");
-        ButtonAt(all,205,269,376,39,"GeoMods · Standalone only");
+        ButtonAt(all,205,269,376,39,"GeoMods · Check compatibility");
         custom.Visible=false;
         stand.Click+=(o,e)=>Setup(null);
-        all.Click+=(o,e)=>GeoNotice();
-        custom.Click+=(o,e)=>GeoNotice();
+        all.Click+=(o,e)=>Setup(activeGeo??Preferences.Last(game)??Full);
+        custom.Click+=(o,e)=>Setup(activeGeo??Preferences.Last(game)??Full);
         ButtonAt(campaigns,35,318,261,37,"Campaigns");
         ButtonAt(report,306,318,275,37,"Copy diagnostic report");
         report.Click+=(o,e)=>Diagnostics();
@@ -121,7 +121,7 @@ internal sealed partial class Window:Form {
             default:title="Check your installation";desc=reason??"Select the Geoplanetical folder that contains Geoplanetical.exe.";button="Choose game folder";break;
         }
         if((state=="Install"||state=="Update")&&activeGeo==null&&Preferences.Last(game)!=null){
-            desc="Standalone PPO only. Your previous GeoMods selection and saves will be kept. Combined campaigns must wait for a compatible release.";
+            desc="Standalone PPO is the default. Open GeoMods to recheck your previous selection. Combined saves stay separate.";
         }
         if(hook==true&&state!="Recover"&&state!="Copy"&&state!="Choose"){
             title="Turn off GeoMods auto-install";desc=HookAdvice;button="Check again";
@@ -129,7 +129,7 @@ internal sealed partial class Window:Form {
         heading.ForeColor=state=="ExternalHelp"||state=="Choose"?red:ink;
         bool installed=state=="Play"||state=="Repair";
         ((Tile)stand).current=installed&&activeGeo==null;
-        ((Tile)all).current=installed&&activeGeo==Full;
+        ((Tile)all).current=installed&&activeGeo!=null;
         ((Tile)custom).current=installed&&activeGeo!=null&&activeGeo!=Full;
         foreach(var tile in new[]{stand,all,custom})tile.Invalidate();
         heading.Text=title;detail.Text=desc;tip.SetToolTip(detail,desc);main.Text=button;
@@ -149,7 +149,7 @@ internal sealed partial class Window:Form {
     }
     bool Confirm(string text)=>MessageBox.Show(this,text,"Politics and Party Overhaul",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)==DialogResult.OK;
     void Error(Exception e)=>MessageBox.Show(this,Program.Explain(e),"PPO",MessageBoxButtons.OK,MessageBoxIcon.Warning);
-    async void Run(string action=null,bool launch=false,string consentKey=null){
+    async void Run(string action=null,bool launch=false,string consentKey=null,string expectedReader=null){
         if(busy)return;
         if(state=="Choose"){Choose();return;}
         if(workshop){Process.Start("explorer.exe","/select,\""+Application.ExecutablePath+"\"");return;}
@@ -157,7 +157,7 @@ internal sealed partial class Window:Form {
             if(hook==true){RefreshGame();return;}
             if(state=="ExternalHelp"){HelpExternal();return;}
             if(state=="External"&&consentKey==null){Setup(activeGeo);return;}
-            if(action==null&&(state=="Update"||state=="Repair")&&activeGeo!=null){Setup(activeGeo);return;}
+            if((action=="repair"||action==null&&(state=="Update"||state=="Repair"))&&activeGeo!=null){Setup(activeGeo);return;}
         }
         if(action=="restore"&&activeGeo!=null&&!Confirm("GeoMods will be removed too. Keep your original saves and the matching versions of PPO and GeoMods. Do not open combined campaigns in stock."))return;
         if(action=="restore"&&!Confirm("Restore the original game files? Saves and optional modules will stay where they are."))return;
@@ -168,6 +168,7 @@ internal sealed partial class Window:Form {
                 var engine=new Engine(game,Progress);
                 if(play){if(checkHook()==true)throw new IOException(HookAdvice);start(engine.Play(locate));return "Play";}
                 if(state!="Recover"&&checkHook()==true)throw new IOException(HookAdvice);
+                engine.ExpectedReader=expectedReader;
                 var status=engine.Apply(action??(state=="Repair"?"repair":"install"),consentKey==null?null:profileRoot(),consentKey);
                 activeGeo=engine.Active;
                 if(launch&&status=="Play"){
@@ -179,9 +180,6 @@ internal sealed partial class Window:Form {
             if(play||(launch&&result=="Play")){Lock(false);Close();}
             else if(result=="Recovered")RefreshGame();else ShowState(result);
         }catch(Exception e){Lock(false);Error(e);RefreshGame();}
-    }
-    void GeoNotice(){
-        MessageBox.Show(this,"OmagaGod maintains GeoMods. Wlord maintains PPO and its launcher. Wlord fixes PPO-side conflicts only. Combined play requires a GeoMods release for Geoplanetical 1.3.2 and verification with PPO.\n\nUse standalone PPO for single-player. Keep combined saves with their original game, launcher and Workshop files. They cannot be opened in standalone PPO. See Campaigns for the setup each slot needs.","GeoMods compatibility",MessageBoxButtons.OK,MessageBoxIcon.Information);
     }
     void Options(){
         menu.Items.Clear();menu.Font=Face(14);

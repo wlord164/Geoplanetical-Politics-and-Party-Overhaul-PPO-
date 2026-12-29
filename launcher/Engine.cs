@@ -29,6 +29,7 @@ internal sealed class Release {
 internal sealed partial class Engine {
     static readonly Release R=Release.Current;
     public readonly string Root;
+    internal string ExpectedReader;
     public Geo.Profile Active {get;private set;}
     readonly HashSet<string> missingMedia=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     readonly string resources,stage,marker;
@@ -80,7 +81,7 @@ internal sealed partial class Engine {
         if(!Directory.Exists(resources))throw new IOException("Select the Geoplanetical folder in your Steam library.");
         foreach(var f in live.Concat(backup).Concat(new[]{stage})) Guard(f);
         if(Directory.Exists(stage)){
-            var known=new HashSet<string>(new[]{"pending","prepared","done","owner","new0","new1","new2","new3","old0","old1","old2","old3","old4","old5","old6","stock0","stock1","stock2"});
+            var known=new HashSet<string>(new[]{"combined","pending","prepared","done","owner","new0","new1","new2","new3","old0","old1","old2","old3","old4","old5","old6","stock0","stock1","stock2"});
             foreach(var f in Directory.GetFileSystemEntries(stage)){
                 Guard(f);
                 if(Directory.Exists(f)&&(Path.GetFileName(f)=="media"||Path.GetFileName(f)=="held")){
@@ -99,7 +100,7 @@ internal sealed partial class Engine {
             else {
                 string rel=f.Substring(f.LastIndexOf(".ppo-setup",StringComparison.OrdinalIgnoreCase)+11).Replace('\\','/');
                 rel=rel.Substring(rel.IndexOf('/')+1);
-                if(!Geo.Data.modules.Values.Any(x=>x.media.ContainsKey(rel)))throw new IOException("Unknown setup media. Keep "+dir);
+                if(!Geo.MediaPath(rel))throw new IOException("Unknown setup media. Keep "+dir);
             }
         }
     }
@@ -144,9 +145,23 @@ internal sealed partial class Engine {
             var state=InspectExternal(true,v,b);
             if(state!=null)return "ExternalHelp";
         }
+        if(backups||original)foreach(var profile in Geo.Records(Root)){
+            if(backups&&v.SequenceEqual(profile.target)){
+                Active=profile;
+                foreach(var m in profile.media.Concat(profile.borrowed)){
+                    var path=Path.Combine(resources,m.Key);Guard(path);
+                    if(!File.Exists(path)){missingMedia.Add(m.Key);continue;}
+                    if(Hash(path)!=m.Value)throw new IOException("GeoMods media changed. Preserve the original files.");
+                }
+                return missingMedia.Count==0?"Play":"Repair";
+            }
+            if(original&&v[3]==profile.target[3])return "Update";
+            if(backups&&v[1]==profile.target[1]&&v.Select((h,i)=>h==null||h==profile.target[i]||(i<3&&h==R.original[i])).All(x=>x)){
+                Active=profile;return "Repair";
+            }
+        }
         if(original && (v[3]==null||v[3]==R.target[3]||R.legacyRenderers.Contains(v[3])))
             return v[3]!=null||b.Any(x=>x!=null)?"Update":"Install";
-        // Combined profiles are reader metadata only on this build. Leave their media in place.
         if(backups&&v.SequenceEqual(R.target))return "Play";
         if(backups&&R.previous.Any(old=>v.SequenceEqual(old)))return "Update";
         if(backups&&v.Select((h,i)=>h==null||h==R.target[i]||(i<3&&h==R.original[i])).All(x=>x))return "Repair";
@@ -155,7 +170,7 @@ internal sealed partial class Engine {
         throw new IOException("Unsupported game build or mixed files. No changes made. Check for a PPO update. Keep your backups before verifying the game in Steam.");
     }
     void Build(string[] originals,Geo.Profile next) {
-        Space(Root,next==null?4600000000L:5700000000L);
+        Space(Root,next==null?4600000000L:11000000000L);
         Geo.PrepareMedia(next,Root,stage);
         var buffer=new byte[4194304];
         using(var zip=new GZipStream(Release.Asset("changes.gz"),CompressionMode.Decompress))
@@ -164,8 +179,6 @@ internal sealed partial class Engine {
                 tell("Preparing "+(i+1)+" of 4 · "+names[i]);
                 using(var src=File.OpenRead(originals[i==3?0:i]))
                 using(var dst=new FileStream(New(i),FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None,1048576)){
-                    var head=i==0&&next!=null?new byte[Geo.Data.headerSize]:null;
-                    int collected=0,headerSize=0;
                     for(int n;(n=plan.ReadInt32())!=0;){
                         Stream input;
                         if(n>0){src.Position=plan.ReadInt64();input=src;}
@@ -173,27 +186,15 @@ internal sealed partial class Engine {
                         while(n>0){
                             int read=input.Read(buffer,0,Math.Min(buffer.Length,n));
                             if(read<=0)throw new EndOfStreamException("Incomplete PPO package or game files.");
-                            int take=0;
-                            if(head!=null){
-                                take=Math.Min(read,head.Length-collected);
-                                Buffer.BlockCopy(buffer,0,head,collected,take);collected+=take;
-                                if(collected==head.Length){
-                                    byte[] updated=Geo.Header(next,head);dst.Write(updated,0,updated.Length);headerSize=updated.Length;head=null;
-                                }
-                            }
-                            dst.Write(buffer,take,read-take);n-=read;
+                            dst.Write(buffer,0,read);n-=read;
                         }
                     }
-                    if(i==0&&next!=null)Geo.AppendService(next,dst,headerSize);
                     dst.Flush(true);
                 }
-                if(next!=null&&i!=0){
-                    if(Hash(New(i))!=R.target[i])throw new IOException("PPO source verification failed.");
-                    Geo.Compose(next,Root,New(i),i);
-                }
-                if(Hash(New(i))!=(next?.target??R.target)[i])throw new IOException("Verification failed for "+names[i]+". Download PPO again.");
+                if(Hash(New(i))!=R.target[i])throw new IOException("Verification failed for "+names[i]+". Download PPO again.");
             }
         }
+        if(next!=null)Geo.Activate(Root,next,New);
     }
     sealed class Journal {
         public string[] before;
@@ -230,8 +231,8 @@ internal sealed partial class Engine {
             for(int i=0;i<4;i++)if(j.before[i]!=null)move(live[i],Hold(i),j.before[i]);
             if(j.restore)for(int i=0;i<3;i++)move(backup[i],live[i],R.original[i]);
         }
-        var next=Geo.Find(j.to);
-        var old=Geo.Media(Geo.Find(j.from));
+        var next=Geo.Record(Root,j.to);
+        var old=Geo.Media(Geo.Record(Root,j.from));
         foreach(var pair in old)if(j.missing==null||!j.missing.Contains(pair.Key))
             move(Path.Combine(resources,pair.Key),Path.Combine(j.externalState==null?stage:Shelf(j),"held",pair.Key),pair.Value);
         foreach(var pair in Geo.Media(next))move(Path.Combine(stage,"media",pair.Key),Path.Combine(resources,pair.Key),pair.Value);
@@ -277,14 +278,17 @@ internal sealed partial class Engine {
         bool select=command.StartsWith("geo=");
         if(select&&!migrate&&state!="Install"&&state!="Play"&&state!="Repair"&&state!="Update")throw new IOException("Review the game files first.");
         var next=restore?null:select?Geo.Find(command.Substring(4)):Active;
-        if(next!=null)throw new IOException(Geo.Pending);
-        if(select&&state=="Play"&&next==Active)return state;
-        if(next!=null)foreach(string name in next.names)
-            if(!Geo.Ready(Geo.Check(Root,name)))throw new IOException("Check "+Geo.Label(name)+" in GeoMods setup. Let Steam finish downloading or check for a PPO update.");
+        if(next!=null){
+            if(migrate)throw new IOException("Restore the external setup first.");
+            var reviewed=ExpectedReader??(!select?Active?.reader:null);
+            next=Geo.Preview(Root,next,Active);
+            if(reviewed!=null&&next.reader!=reviewed)throw new IOException("Workshop changed. Review this selection again.");
+        }
+        if(select&&state=="Play"&&next?.reader==Active?.reader)return state;
         if(!select&&!restore&&command!="install"&&command!="repair")throw new IOException("Choose Install, Repair or Restore.");
         if((restore&&state=="Install")||(!restore&&command=="install"&&state=="Play"))return state;
         bool steam=before.Take(3).SequenceEqual(R.original);
-        var j=new Journal{before=before,missing=missingMedia.ToArray(),from=Active?.Key,to=next?.Key,id=Guid.NewGuid(),restore=restore};
+        var j=new Journal{before=before,missing=missingMedia.ToArray(),from=migrate?null:Active?.reader,to=next?.reader,id=Guid.NewGuid(),restore=restore};
         if(migrate){
             j.externalState=Hash(ExternalFile("state.json"))??throw new IOException("GeoMods state changed. Check the installation again.");
             Space(Root,steam?6000000000L:10500000000L);
@@ -299,6 +303,11 @@ internal sealed partial class Engine {
             if(migrate&&Hash(ExternalFile("state.json"))!=j.externalState)throw new IOException("GeoMods was changed during setup. Check the installation again.");
             if(!before.SequenceEqual(live.Concat(backup).Select(Hash)))throw new IOException("Steam changed a file. Let the update finish and try again.");
             Closed();
+            Geo.Recheck(Root,next);
+            if(next!=null)foreach(var m in next.borrowed){
+                var path=Path.Combine(resources,m.Key);Guard(path);
+                if(Hash(path)!=m.Value)throw new IOException("Existing media changed. Check again.");
+            }
             var plan=Plan(j);
             var media=Geo.Media(Active);
             foreach(var m in media){
@@ -328,7 +337,7 @@ internal sealed partial class Engine {
             File.Move(marker,Path.Combine(stage,"done"));
         }finally{Recover();}
         Active=next;
-        // Keep the last combined selection for a future supported release.
+        if(next!=null)Preferences.Remember(Root,next.Key);
         if(Preferences.Last(Root)==null)Preferences.Remember(Root,"off");
         return restore?"Restored":"Play";
     }

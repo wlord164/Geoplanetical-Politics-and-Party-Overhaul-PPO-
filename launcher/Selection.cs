@@ -10,9 +10,8 @@ namespace PPO {
 internal sealed partial class Window {
     void Setup(Geo.Profile initial,bool launch=false){
         if(busy)return;
-        if(initial!=null){GeoNotice();return;}
         bool migrate=state=="External";
-        var choices=new Geo.Profile[]{null};
+        var choices=new Geo.Profile[]{null}.Concat(Geo.Data.profiles).ToArray();
         using(var dialog=Sheet("PPO  ·  GeoMods Compatibility",620))
         using(var timer=new Timer{Interval=6000}){
             var pick=new ComboBox{Name="profiles",Bounds=new Rectangle(24,52,604,36),DropDownStyle=ComboBoxStyle.DropDownList,Font=Face(16),DropDownWidth=604};
@@ -26,13 +25,13 @@ internal sealed partial class Window {
             var apply=ActionButton(launch?"Switch and play":migrate?"Switch to PPO":state=="Repair"?"Repair selection":state=="Install"?"Install selection":"Apply selection",372,555,256,true);
             apply.Name="apply";apply.Enabled=false;cancel.DialogResult=DialogResult.Cancel;
             var consent=new CheckBox{Name="consent",Bounds=new Rectangle(24,488,604,56),ForeColor=ink,Visible=false,
-                Text=migrate?"I turned off GeoMods auto-install. Back up my campaigns and settings and switch to PPO. External saves stay with their original reader.":"I turned off the separate GeoMods auto-installer in Steam Launch Options."};
+                Text=migrate?"I turned off GeoMods auto-install. Back up my campaigns and settings and switch to PPO. External saves stay with their original reader.":"I trust this third-party code and have disabled GeoMods auto-install. I have backed up my saves."};
             dialog.Controls.AddRange(new Control[]{Caption(15,32,launch?"Choose the matching setup, then use Load Game":"Choose your setup",20,true),
-                pick,Caption(91,27,"Standalone PPO     ·     No Workshop items required",14,true),rows,status,info,consent,refresh,cancel,apply});
+                pick,Caption(91,27,"OmagaGod updates GeoMods. Wlord fixes PPO conflicts only.",14,true),rows,status,info,consent,refresh,cancel,apply});
             dialog.CancelButton=cancel;
-            pick.SelectedIndex=Array.IndexOf(choices,initial);
-            pick.Enabled=false;
-            var selected=initial;
+            pick.SelectedIndex=Array.FindIndex(choices,x=>x?.Key==initial?.Key);
+            string reviewed=null;
+            var selected=choices[pick.SelectedIndex];
             bool ready=false,working=false,again=false;
             var snapshot="";
             Action enable=()=>{
@@ -49,26 +48,40 @@ internal sealed partial class Window {
                 try{
                     var folder=game;
                     var stamp=Stamp(folder,target);
-                    var result=await Task.Run(()=>Scan(folder,Names(target)));
+                    string reason=null,reader=null;
+                    var result=await Task.Run(()=>{
+                        var found=Scan(folder,Names(target));
+                        if(target!=null&&found.Values.All(Geo.Ready)){
+                            try{reader=Geo.Preview(folder,target,activeGeo).reader;}
+                            catch(IOException ex){reason=ex.Message;}
+                            catch(Exception){reason="Unsupported package. Check the selected files and game build.";}
+                        }
+                        return found;
+                    });
                     if(dialog.IsDisposed||!dialog.Visible)return;
                     hook=checkHook();
                     if(target!=selected)return;
                     snapshot=stamp;
                     PackageRows(rows,result);
-                    ready=result.Values.All(Geo.Ready);
-                    bool changed=result.Values.Any(x=>x.StartsWith("Changed"));
+                    if(reviewed!=reader)consent.Checked=false;
+                    reviewed=reader;
+                    if(launch&&initial!=null&&initial.reader!=reviewed)reason="This campaign needs its original Workshop files.";
+                    if(migrate&&target!=null)reason="Restore the external setup first.";
+                    ready=result.Values.All(Geo.Ready)&&reason==null;
                     status.ForeColor=!ready||hook==true||state=="ExternalHelp"?red:ink;
                     status.Text=hook==true?HookAdvice:state=="ExternalHelp"?"Review Recovery steps on the main screen before applying any changes.":
-                        !ready?(changed?"Workshop files changed. Check for a PPO update. Your current installation stays intact.":"Open the listed Workshop items, subscribe and wait for Steam. PPO checks again automatically."):
-                        result.Values.Contains("Verified copy")?"Workshop changed. PPO will use the matching local patch copy and verified Workshop media.":
+                        reason!=null?reason:
+                        result.Values.Contains(Geo.Pending)?"Awaiting GeoMods update. Steam must install files for "+Release.Current.game+" (build "+Release.Current.build+"). PPO checks again automatically.":
+                        !ready?"Check subscriptions and let Steam finish downloading. PPO checks again automatically.":
                         migrate?"Detected "+Title(activeGeo)+". Keep your original installer. Allow 11 GB plus your profile backup.":
-                        target==null?"Ready to use standalone PPO.":"Ready. PPO will keep a verified local copy of the selected patch files.";
-                    info.Text=(target==null?"GeoMods combinations are not verified with PPO 1.3.2.1. Combined campaigns stay in their own folders.": "Separate local saves and autosaves outside Steam Cloud. Use the same setup to resume.\n"+
+                        target==null?"Ready to use standalone PPO.":"Build and patch checks passed. Gameplay is unverified. Allow 11 GB free.";
+                    info.Text=(target==null?"Combined campaigns stay in their own folders. Standalone PPO does not need GeoMods.": "Separate local saves and autosaves outside Steam Cloud. Use the same setup to resume.\n"+
                         (target.command?"GeoCommand replaces Frontline. Orders require executive control.":"PPO keeps Frontline.")+
-                        (target==Full?" Choose Play 2026 for GeoSaga. The 1950 start keeps modern political data.":"")+
+                        (target.Key==Full.Key?" Choose Play 2026 for GeoSaga. The 1950 start keeps modern political data.":"")+
                         (target.names.Any(n=>n=="geomods"||n=="geomods-complete")?"\nCheats, Politics and Country Creator disable achievements.":""))+
                         (migrate?"\nBackups stay in the game’s resources folder under .ppo-migration-…":"");
-                    consent.Visible=migrate||(target!=null&&hook==null);
+                    consent.Visible=migrate||target!=null;
+                    consent.Enabled=ready;
                     if(hook==true)consent.Checked=false;
                 }catch(Exception ex){ready=false;if(!dialog.IsDisposed)status.Text=Program.Explain(ex);}
                 finally{
@@ -79,6 +92,7 @@ internal sealed partial class Window {
                     }
                 }
             };
+            if(launch)pick.Enabled=false;
             pick.SelectedIndexChanged+=(o,e)=>{selected=choices[pick.SelectedIndex];ready=false;consent.Checked=false;scan();};
             refresh.Click+=(o,e)=>scan();
             timer.Tick+=(o,e)=>{
@@ -89,12 +103,13 @@ internal sealed partial class Window {
             var resultCode=dialog.ShowDialog(this);timer.Stop();
             if(resultCode!=DialogResult.OK)return;
             if(migrate&&!Confirm("Switch from "+Title(activeGeo)+" to "+Title(selected)+"?\n\nPPO will verify the original game, archive the previous files and back up your profile. Start a new campaign. Your external saves are not converted."))return;
-            Run("geo="+(selected?.Key??"off"),launch,migrate?activeGeo.Key:null);
+            Run("geo="+(selected?.Key??"off"),launch,migrate?activeGeo.Key:null,reviewed);
         }
     }
     static string Stamp(string game,Geo.Profile p){
         var b=new StringBuilder();
         try{
+            b.Append(File.GetLastWriteTimeUtc(Workshop.Index(game)).Ticks);
             foreach(var name in Names(p)){
                 var dir=Geo.Source(game,name);
                 foreach(var namePart in Geo.Data.modules[name].files.Keys.Concat(new[]{"mod.json"})){

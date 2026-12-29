@@ -15,7 +15,7 @@ $data=$x.GetType('PPO.Geo').GetField('Data',$flags).GetValue($null)
 $complete=@($data.modules.Keys|Where-Object {$_ -notin 'geomods-complete','geomusic','geoera','geosaga'})
 foreach($entry in $data.profiles){
     $keys=foreach($name in $entry.names){if($name -eq 'geomods-complete'){$complete}else{$name}}
-    $parts=foreach($name in $keys){$data.modules[$name].title.Split(':')[0]+' '+$data.modules[$name].version}
+    $parts=foreach($name in $keys){$data.modules[$name].title.Split(':')[0]+' 1.0.0'}
     $expected=$entry.names -join '+'
     $found=$match.Invoke($null,@(($parts -join ' + ')))
     if(!$found -or ($found.names -join '+') -ne $expected){throw "Mapping $expected"}
