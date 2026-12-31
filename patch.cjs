@@ -813,9 +813,9 @@ function patchWorker(bytes, { geoCommand = false } = {}) {
   js = replaceOnce(js, "qVe(t,o,i),yWe(t,o,i),",
     "qVe(t,o,i),yWe(t,o,i),gpmTransferPartyLifecycle(e,t,o,i),");
   js = replaceOnce(js, 'b.pol.parties=(n.pol.parties||[]).map(P=>({...JSON.parse(JSON.stringify(P)),campaigns:{},parliament:{lastProposalDay:null,lastConfidenceDay:null}}))',
-    'b.pol.parties=(n.pol.parties||[]).map(P=>gpmPartyForCountryBirth(P,typeof t.gpmUprisingFounderId==="string"?null:y))');
+    'b.pol.parties=(n.pol.parties||[]).map(P=>gpmPartyForCountryBirth(P,typeof t.gpmUprisingFounderId==="string"?null:t.share))');
   js = replaceOnce(js, "e.people&&ICt(e,b),v&&(v.__bornIdentity=vD(Dtt(b,v))),b}function _Bo",
-    "e.people&&ICt(e,b),v&&(v.__bornIdentity=vD(Dtt(b,v))),gpmCommitCountryBirthParties(n,b,t.gpmUprisingFounderId,y),b}function _Bo");
+    "e.people&&ICt(e,b),v&&(v.__bornIdentity=vD(Dtt(b,v))),gpmCommitCountryBirthParties(n,b,t.gpmUprisingFounderId,t.share),b}function _Bo");
   // Preserve existing balances and exact refunds in base currency units.
   js = replaceOnce(js, "A.treasuryM=nj(QN(A.treasuryM||0,0,1e4))", "A.treasuryM=nj(QN(A.treasuryM||0,0,1e4),6)");
   js = replaceOnce(js, "md=1e3,M5e=1e4,p0a=10", "md=1e6,M5e=1e4,p0a=10");

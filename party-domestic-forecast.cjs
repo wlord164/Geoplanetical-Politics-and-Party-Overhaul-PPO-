@@ -74,34 +74,35 @@ function gpmProjectedOrganization(sim, country, party, through, extra = null, fo
     party.gpmDomestic?.membership || extra || force;
   if (!active) return null;
   const groups = new Map(hWe(country).map(group => [group.id, group]));
-  const governor = Mc(sim, country, "head_of_gov");
-  const charisma = governor ? ZV(1 + (governor.traits.charisma - .5) * .3 +
-    (governor.traits.notoriety || 0) * .12, .5, 1.7) : 1;
-  const options = { blocs, salience: country.pol.salience, charisma, growthGainPct: czr(sim, country) };
+  const options = partyForecastOptions(sim, country, blocs);
   const rules = gpmCampaignRulesFor(sim);
   const clock = { day: sim.day, world: sim.world, gpmCampaignRules: rules, playerKey: null, gpmDomesticForecast: canRecruit };
-  const members = country.pol.parties.map(member => ({ ...member }));
+  const members = country.pol.parties.map(member =>
+    member.id === party.id || member.outreach ? partyForecastCopy(member) : { ...member });
   const expected = members.find(member => member.id === party.id);
-  expected.gpmOrganizing = party.gpmOrganizing && structuredClone(party.gpmOrganizing);
-  expected.gpmRegional = party.gpmRegional && structuredClone(party.gpmRegional);
-  expected.outreach = party.outreach && structuredClone(party.outreach);
-  expected.organization = { ...party.organization };
-  expected.gpmDomestic = party.gpmDomestic?.membership ? { membership: { ...party.gpmDomestic.membership } } : null;
   if (extra) {
     const record = expected.gpmOrganizing ??= { version: 2, groups: {}, projects: [], day: sim.day };
     record.projects.push(extra);
   }
   const polity = { ...country.pol, parties: members };
+  // Credit each day's contacts after that day's decay, even between polls.
+  const advanceTo = day => {
+    while (clock.day + 1 < day && expected.gpmOrganizing?.projects?.length) {
+      clock.day++;
+      advancePartyOrganizing(clock, country, expected, groups);
+    }
+    clock.day = day;
+    advancePartyOrganizing(clock, country, expected, groups);
+  };
   let nextRecruitment = 0;
   let month = P5e(sim);
   for (let tick = sim.day + 7 - sim.day % 7; tick <= last; tick += 7) {
-    clock.day = tick;
-    advancePartyOrganizing(clock, country, expected, groups);
+    advanceTo(tick);
     while (recruitment[nextRecruitment]?.endDay <= tick) {
       const { kind, activistsK, endDay } = recruitment[nextRecruitment++];
       gpmDomesticEarnMembers(clock, country, expected, kind, activistsK, endDay);
     }
-    hbt(clock, country, expected);
+    for (const member of members) if (member.outreach) hbt(clock, country, member);
     const currentMonth = P5e(clock);
     const membership = expected.gpmDomestic?.membership;
     if (membership && currentMonth !== month) membership.members = gpmDomesticRetainedMembers(membership, tick);
@@ -110,8 +111,10 @@ function gpmProjectedOrganization(sim, country, party, through, extra = null, fo
   }
   // Organizers may finish after the final weekly poll and still return activists
   // and add members before the election.
-  clock.day = last;
-  advancePartyOrganizing(clock, country, expected, groups);
+  if (clock.day < last) {
+    advanceTo(last);
+    hbt(clock, country, expected);
+  }
   return { support: Object.fromEntries(members.map(member => [member.id, member.support])),
     members: gpmDomesticMembership(expected).members };
 }

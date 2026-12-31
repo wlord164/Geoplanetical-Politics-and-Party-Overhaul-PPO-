@@ -839,7 +839,8 @@ function gpmUprisingOpen(sim, country, input) {
   const deployed = gpmUprisingDeployPreparations(sim, child, province, divisions, stockpile);
   delete founder.gpmUprisingPreparations;
   const target = bm(sim, parentKey);
-  const war = lBa(sim, parent, { id: sim.conflicts?.has("player:" + parentKey) ? "player:" + childKey : undefined,
+  // The operational war constructor allocates its own collision-free ID.
+  const war = bSr(sim, child, parent, {
     selectedTargetActorKey: parentKey,
     targetDefenseAuthorityKeys: target.defenseAuthorityKeys,
     targetDiplomacyAuthorityKeys: target.diplomacyAuthorityKeys,

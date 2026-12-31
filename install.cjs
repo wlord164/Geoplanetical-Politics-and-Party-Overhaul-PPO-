@@ -142,6 +142,14 @@ const previousStock = [{
 
 const media = require("./installer/media.cjs");
 const previousPpo = [
+  // Released PPO 1.3.2.1 on Steam build 27758665. The installer checks the
+  // ASAR header here and verifies the packed payload independently.
+  {
+    archive: "edc53ea17df96c0381abedc4d81f60fcd9f9105a2a09dd1a3e0b1cbc3ec0a12f",
+    worker: "e14d0fb00877a47e09bf8816c4bce5696539a1d789e1c70eebea8391b6ac9e1a",
+    executable: "72c8ef85f652eb96115527593c70823402078f22638e7d344bfb24fe16584784",
+    renderer: "93f1d67bf8d47c615db504eff6d6701ab0a860cd7aa0c51a7a84e500b4dc04bb",
+  },
   ...require("./launcher/release.json").legacyRenderers.map(renderer => ({ renderer, archive: "detached" })),
   // Detached renderers after Steam replaces the 1.2.9 depot.
   ...[

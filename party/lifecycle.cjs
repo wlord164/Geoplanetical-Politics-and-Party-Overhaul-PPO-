@@ -70,6 +70,11 @@ function gpmPartyForCountryBirth(party, share) {
 }
 
 function gpmCommitCountryBirthParties(parent, child, founderId, share) {
+  // Country creation shallow-copies its parent. Only the declaration itself
+  // can establish a new breakaway's link, after the split has succeeded.
+  delete child.gpmUprising;
+  delete child.gpmUprisingParentKey;
+  delete child.gpmUprisingStartingIdentity;
   if (typeof founderId === "string") return;
   for (const copy of child.pol?.parties || []) {
     if (!copy.organization) continue;

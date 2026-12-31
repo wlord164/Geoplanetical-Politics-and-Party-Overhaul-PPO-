@@ -305,6 +305,26 @@ function partyOrganizingForecast(sim, country, party, quote, through = quote.end
   return partyOrganizingForecasts(sim, country, party, [{ quote, through }], context)[0];
 }
 
+function partyForecastCopy(member) {
+  // Native outreach can charge monthly office upkeep, append cash entries
+  // and consume unspent foreign grants. Keep all of that on the forecast.
+  return {
+    ...member, organization: member.organization && structuredClone(member.organization),
+    outreach: member.outreach && structuredClone(member.outreach),
+    gpmForeignFunding: member.gpmForeignFunding && structuredClone(member.gpmForeignFunding),
+    gpmOrganizing: member.gpmOrganizing && structuredClone(member.gpmOrganizing),
+    gpmRegional: member.gpmRegional && structuredClone(member.gpmRegional),
+    gpmDomestic: member.gpmDomestic?.membership ? { membership: { ...member.gpmDomestic.membership } } : null,
+  };
+}
+
+function partyForecastOptions(sim, country, blocs) {
+  const governor = Mc(sim, country, "head_of_gov");
+  const charisma = governor ? ZV(1 + (governor.traits.charisma - .5) * .3 +
+    (governor.traits.notoriety || 0) * .12, .5, 1.7) : 1;
+  return { blocs, salience: country.pol.salience, charisma, growthGainPct: czr(country) };
+}
+
 // Within one decision every candidate starts from the same polity. Advance
 // the unchanged parties once, and keep separate support histories per option.
 function partyOrganizingForecasts(sim, country, party, requests, context) {
@@ -315,23 +335,13 @@ function partyOrganizingForecasts(sim, country, party, requests, context) {
   const blocs = context?.blocs ?? sim._voterBlocs?.(country);
   if (!blocs?.length) return results;
   const groups = context?.groups ?? new Map(hWe(country).map(group => [group.id, group]));
-  const governor = Mc(sim, country, "head_of_gov");
-  const charisma = governor ? ZV(1 + (governor.traits.charisma - .5) * .3 +
-    (governor.traits.notoriety || 0) * .12, .5, 1.7) : 1;
-  const options = { blocs, salience: country.pol.salience, charisma, growthGainPct: czr(sim, country) };
+  const options = partyForecastOptions(sim, country, blocs);
   // Project with the shared earnings and native weekly support functions in a private simulation clock.
   const clock = { day: sim.day, world: sim.world, gpmCampaignRules: gpmCampaignRulesFor(sim), playerKey: null, gpmDomesticForecast: true };
-  const copy = member => ({
-    ...member, organization: member.organization && { ...member.organization },
-    outreach: member.outreach && structuredClone(member.outreach),
-    gpmOrganizing: member.gpmOrganizing && structuredClone(member.gpmOrganizing),
-    gpmRegional: member.gpmRegional && structuredClone(member.gpmRegional),
-    gpmDomestic: member.gpmDomestic?.membership ? { membership: { ...member.gpmDomestic.membership } } : null,
-  });
-  const baseline = { ...country.pol, parties: country.pol.parties.map(copy) };
+  const baseline = { ...country.pol, parties: country.pol.parties.map(partyForecastCopy) };
   const partyIndex = baseline.parties.findIndex(member => member.id === party.id);
   for (const row of pending) {
-    const projected = copy(party);
+    const projected = partyForecastCopy(party);
     const record = projected.gpmOrganizing ??= { version: 2, groups: {}, projects: [], day: sim.day };
     record.projects.push(partyOrganizingProjectedProject(row.quote));
     row.projected = projected;
@@ -512,7 +522,7 @@ module.exports = {
     partyMovementParticipants, partyMovementParticipation, partyOrganizingTaper,
     partyMovementDemandFit, partyOrganizingQuote, applyPartyOrganizing, partyOrganizingMovementRate,
     creditPartyOrganizingContacts, finishPartyOrganizing, advancePartyOrganizing, registerPartyOrganizing,
-    partyOrganizingProjectedProject, partyOrganizingForecast, partyOrganizingForecasts,
+    partyOrganizingProjectedProject, partyForecastCopy, partyForecastOptions, partyOrganizingForecast, partyOrganizingForecasts,
     partyOrganizingView, ...issueWorker],
   rendererFunctions: [partyOrganizingDetail, renderPartyOrganizing, bindPartyOrganizing, ...issueRenderer],
 };

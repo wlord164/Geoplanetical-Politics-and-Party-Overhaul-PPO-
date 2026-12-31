@@ -679,7 +679,18 @@ function gpmHistoricalLinkNativeWar(sim, war) {
   // Reports with overlapping participants or geography can describe distinct wars.
   const matches = gpmHistoricalDefinitions(state).filter(definition => {
     const row = state.conflicts[definition.id];
-    if (!definition.openingGovernment || !row || row.nativeId || !gpmHistoricalVisibleStatuses.has(row.status)) return false;
+    if (!row?.nativeActors || !(definition.openingGovernment || definition.native)) return false;
+    if (row.nativeId) {
+      // A white peace leaves both administrations in place. Strategic wars
+      // close with the generic "peace" record. Never supersede a winner,
+      // pending transfer or live war, even when the native ID is reused.
+      const last = row.history.at(-1);
+      if (row.status !== "settled" || row.settlement || row.winnerActor || row.pendingOpeningOutcome ||
+          row.pendingReunification || last?.term !== "native-settlement" || !["white", "peace"].includes(last.outcome) ||
+          war.startDay < row.settledDay) return false;
+      const previous = sim.conflicts?.get(row.nativeId);
+      if (previous && previous !== war && previous.status !== "ended") return false;
+    } else if (!definition.openingGovernment || !gpmHistoricalVisibleStatuses.has(row.status)) return false;
     const [first, second] = definition.sides;
     const aActor = row.nativeActors?.[a];
     const bActor = row.nativeActors?.[b];
@@ -691,6 +702,7 @@ function gpmHistoricalLinkNativeWar(sim, war) {
   row.pending = null;
   row.ceasefireUntil = null;
   row.transitionReview = false;
+  delete row.settledDay;
   row.nativeId = war.id;
   row.status = gpmHistoricalNativeStatus(war);
   row.history.push({ day: war.startDay ?? sim.day, term: "native-conflict", outcome: "native conflict began" });

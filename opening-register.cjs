@@ -158,11 +158,12 @@ function gpmAssemblyPartyName(party) {
 function gpmOpenAssemblyParty(event, assembly) {
   const partyId = event.target.closest?.("[data-gpm-assembly-party]")?.dataset.gpmAssemblyParty;
   if (!partyId) return;
-  const details = [...assembly.querySelectorAll("details[data-pa-party]")].find(row => row.dataset.paParty === partyId);
-  if (!details) return;
-  details.open = true;
-  details.querySelector("summary")?.focus({ preventScroll: true });
-  details.scrollIntoView({ block: "nearest" });
+  const card = [...assembly.querySelectorAll(".pa-party-card[data-pa-party]")].find(row => row.dataset.paParty === partyId);
+  const button = card?.querySelector("button[data-pa-profile]");
+  if (!button || button.disabled) return;
+  if (button.getAttribute("aria-expanded") !== "true") button.click();
+  button.focus({ preventScroll: true });
+  card.scrollIntoView({ block: "nearest" });
 }
 
 function seedDeclaration() {
